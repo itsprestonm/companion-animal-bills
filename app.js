@@ -1,0 +1,437 @@
+/* National Companion Animal Bill Action Tracker - static front end. Reads data/bills.json and data/news.json. */
+(function () {
+  "use strict";
+
+  var state = { stance: "all", stage: "all", jurisdiction: "all", issue: "all", q: "" };
+  var data = null;
+  var FYL = "https://www.congress.gov/members/find-your-member";
+
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function stanceClass(s) { return String(s || "").toLowerCase(); }
+
+  function actionHeading(stance) {
+    if (stance === "Support") return "How you can take action to help pass this proposal";
+    if (stance === "Oppose") return "How you can take action to help stop this proposal";
+    return "How you can take action on this proposal";
+  }
+
+  function realEmails(members) {
+    return (members || []).map(function (m) { return m.email || ""; })
+      .filter(function (e) { return e && e.indexOf("[") === -1 && e.indexOf("@") !== -1; });
+  }
+
+  function peopleList(members) {
+    if (!members || !members.length) return '<p class="meta-line">Members not posted yet.</p>';
+    return '<ul class="people">' + members.map(function (m) {
+      var email = m.email || "";
+      var isPlaceholder = !email || email.indexOf("[") !== -1;
+      var emailHtml;
+      if (!isPlaceholder) {
+        emailHtml = '<a class="email" href="mailto:' + esc(email) + '">' + esc(email) + "</a>";
+      } else if (m.contact_url) {
+        emailHtml = '<a class="email" href="' + esc(m.contact_url) + '" target="_blank" rel="noopener">Official contact page</a>' +
+          (email ? '<span class="email"> ' + esc(email) + "</span>" : "");
+      } else {
+        emailHtml = '<span class="email">' + esc(email || "No public email listed on the official page") + "</span>";
+      }
+      return "<li><strong>" + esc(m.name) + "</strong>" +
+        (m.role ? '<span class="role">' + esc(m.role) + (m.party_district ? " &middot; " + esc(m.party_district) : "") + "</span>" : "") +
+        emailHtml + "</li>";
+    }).join("") + "</ul>";
+  }
+
+  function emailButtons(members, subject) {
+    var emails = realEmails(members);
+    var hasPlaceholders = (members || []).some(function (m) { return (m.email || "").indexOf("[") !== -1; });
+    if (!emails.length) {
+      return '<div class="btn-row"><button class="btn secondary" type="button" disabled>Copy all emails</button>' +
+        '<span class="meta-line">' + (hasPlaceholders ? "No verified public email is listed yet. Use the official contact page where one is linked." : "No public email listed on the official page. Use the official contact page where one is linked.") + "</span></div>";
+    }
+    var joined = emails.join(", ");
+    return '<div class="btn-row">' +
+      '<button class="btn" type="button" data-copy="' + esc(joined) + '">Copy all emails</button>' +
+      '<a class="btn secondary" href="mailto:?bcc=' + encodeURIComponent(emails.join(",")) + "&subject=" + encodeURIComponent(subject) + '">Email them (BCC)</a>' +
+      "</div>";
+  }
+
+  function talking(points) {
+    if (!points || !points.length) return "";
+    return '<div class="talk"><h5>Here\'s what you could say (but use your own words)</h5><ul>' +
+      points.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul></div>";
+  }
+
+  function hearingInfo(h, label) {
+    if (!h) return "";
+    var out = '<div class="info"><span class="k">' + esc(label) + ':</span> ' + esc(h.date_time || h.date_time_ct || "Not scheduled yet");
+    if (h.location) out += " &middot; " + esc(h.location);
+    if (h.meeting_url) out += ' &middot; <a href="' + esc(h.meeting_url) + '" target="_blank" rel="noopener">Meeting details</a>';
+    if (h.note) out += '<div class="meta-line">' + esc(h.note) + "</div>";
+    return out + "</div>";
+  }
+
+  function stageDetails(bill, key, label, isCurrent) {
+    var s = bill.actions && bill.actions[key];
+    if (!s) return "";
+    var past = s.active === false;
+    var body = "";
+    var fylB = bill.find_legislator_url || FYL;
+    var fylLabel = bill.find_legislator_label || "Find Your Legislator";
+    function fylBlock(verb) {
+      return '<p>' + verb + ' Use the official <a href="' + esc(fylB) + '" target="_blank" rel="noopener">' + esc(fylLabel) + '</a> tool for ' + esc(bill.jurisdiction || "your area") + '.</p>' +
+        '<div class="btn-row"><a class="btn secondary" href="' + esc(fylB) + '" target="_blank" rel="noopener">' + esc(fylLabel) + '</a></div>';
+    }
+    if (key === "introduced") {
+      if (s.status) body += '<div class="info"><span class="k">Status:</span> ' + esc(s.status) + "</div>";
+      if (s.committee) body += '<p class="meta-line"><strong>Referred to:</strong> ' + esc(s.committee) + "</p>";
+      body += "<h5>Sponsor</h5>";
+      body += peopleList(s.sponsors);
+      body += emailButtons(s.sponsors, bill.number + ": " + (bill.title || ""));
+      body += fylBlock("You can also contact your own members of Congress.");
+    } else if (key === "prefiled") {
+      if (s.status) body += '<div class="info"><span class="k">Status:</span> ' + esc(s.status) + "</div>";
+      body += "<h5>Sponsor</h5>";
+      body += peopleList(s.sponsors);
+      body += emailButtons(s.sponsors, bill.number + ": " + (bill.title || ""));
+      body += fylBlock("You can also contact your own legislators.");
+    } else if (key === "subcommittee" || key === "committee") {
+      if (s.status && !s.pending) body += '<div class="info"><span class="k">Status:</span> ' + esc(s.status) + "</div>";
+      if (s.pending) {
+        body += '<div class="info">' + esc(s.pending) + "</div>";
+        body += talking(s.talking_points);
+        return stageWrap(label, isCurrent, past, body);
+      }
+      if (s.committee) body += '<p class="meta-line"><strong>Committee:</strong> ' + esc(s.committee) + "</p>";
+      if (s.members && s.members.length) {
+        body += "<h5>" + (key === "subcommittee" ? "Subcommittee members" : "Committee members and leadership") + "</h5>";
+        body += peopleList(s.members);
+      } else if (s.members_note) {
+        body += '<p class="meta-line">' + esc(s.members_note) + "</p>";
+      }
+      if (s.sponsors && s.sponsors.length) {
+        body += "<h5>Sponsor</h5>";
+        body += peopleList(s.sponsors);
+        body += emailButtons(s.sponsors, bill.number + ": " + (bill.title || ""));
+      } else {
+        body += emailButtons(s.members, bill.number + ": " + (bill.title || ""));
+      }
+      body += hearingInfo(s.hearing, key === "subcommittee" ? "Upcoming subcommittee hearing" : "Upcoming committee hearing or vote");
+      body += fylBlock("You can also contact your own legislators.");
+      if (key === "subcommittee" && s.public_comment) {
+        var pc = s.public_comment;
+        body += '<div class="info"><span class="k">Public comment:</span> ' + (pc.open ? "Open" : "Not open");
+        if (pc.open && pc.url) body += ' &middot; <a href="' + esc(pc.url) + '" target="_blank" rel="noopener">Submit a public comment</a>';
+        if (pc.note) body += '<div class="meta-line">' + esc(pc.note) + "</div>";
+        body += "</div>";
+      }
+    } else if (key === "floor") {
+      if (s.pending) {
+        body += '<div class="info">' + esc(s.pending) + "</div>";
+        body += talking(s.talking_points);
+        return stageWrap(label, isCurrent, past, body);
+      }
+      body += '<div class="info"><span class="k">' + esc(s.chamber || bill.chamber || "") + ' floor status:</span> ' + esc(s.status || "Not on the floor yet") + "</div>";
+      if (s.sponsors && s.sponsors.length) {
+        body += "<h5>Sponsor</h5>";
+        body += peopleList(s.sponsors);
+        body += emailButtons(s.sponsors, bill.number + ": " + (bill.title || ""));
+      }
+      body += fylBlock("Contact your own legislators.");
+    }
+    body += talking(s.talking_points);
+    return stageWrap(label, isCurrent, past, body);
+  }
+
+  function stageWrap(label, isCurrent, past, body) {
+    return '<details class="stage' + (isCurrent ? " current" : "") + '"' + (isCurrent ? " open" : "") + ">" +
+      "<summary>" + esc(label) + (isCurrent ? ' <span class="badge stage">Current stage</span>' : "") +
+      (past ? ' <span class="past">(stage complete)</span>' : "") + "</summary>" +
+      '<div class="stage-body">' + body + "</div></details>";
+  }
+
+  function card(bill) {
+    var st = bill.stance || "Watch";
+    var html = '<article class="card" id="' + esc(bill.id) + '">';
+    html += '<div class="card-top">';
+    if (bill.jurisdiction) html += '<span class="badge jurisdiction">' + esc(bill.jurisdiction) + "</span>";
+    html += '<h2 class="bill-number">' + esc(bill.number) + "</h2>";
+    html += '<span class="badge ' + stanceClass(st) + '">' + esc(st) + "</span>";
+    if (bill.stage) html += '<span class="badge stage">' + esc(bill.stage) + "</span>";
+    if (bill.chamber) html += '<span class="badge chamber">' + esc(bill.chamber) + "</span>";
+    if (bill.issue) html += '<span class="badge issue">' + esc(bill.issue) + "</span>";
+    html += "</div>";
+    html += '<h3 class="title">' + esc(bill.title) + "</h3>";
+    html += '<p class="summary">' + esc(bill.summary) + "</p>";
+    html += '<p class="meta-line"><strong>Status:</strong> ' + esc(bill.status || "") + "</p>";
+    if (bill.last_action) html += '<p class="meta-line"><strong>Last action:</strong> ' + esc(bill.last_action) + (bill.last_action_date ? " (" + esc(bill.last_action_date) + ")" : "") + "</p>";
+    if (bill.official_url) {
+      html += '<p class="meta-line"><a href="' + esc(bill.official_url) + '" target="_blank" rel="noopener">' + esc(bill.official_url_label || 'Official bill page') + '</a>' +
+        (bill.official_url_note ? " <span>(" + esc(bill.official_url_note) + ")</span>" : "") + "</p>";
+    }
+    if (bill.stance_note) html += '<p class="meta-line">' + esc(bill.stance_note) + "</p>";
+    html += '<div class="action-block"><h4>' + esc(actionHeading(st)) + "</h4>";
+    if (bill.actions && bill.actions.prefiled) html += stageDetails(bill, "prefiled", "Pre-filed", bill.stage === "Pre-filed");
+    if (bill.actions && bill.actions.introduced) html += stageDetails(bill, "introduced", "Introduced", bill.stage === "Introduced");
+    html += stageDetails(bill, "subcommittee", "Subcommittee", bill.stage === "Subcommittee");
+    html += stageDetails(bill, "committee", "Committee", bill.stage === "Committee");
+    html += stageDetails(bill, "floor", "Floor", bill.stage === "Floor");
+    html += "</div></article>";
+    return html;
+  }
+
+  function matches(bill) {
+    if (state.stance !== "all" && bill.stance !== state.stance) return false;
+    if (state.stage !== "all" && bill.stage !== state.stage) return false;
+    if (state.jurisdiction !== "all" && bill.jurisdiction !== state.jurisdiction) return false;
+    if (state.issue !== "all" && bill.issue !== state.issue) return false;
+    if (state.q) {
+      var hay = [bill.number, bill.title, bill.summary, bill.status, bill.stance, bill.stage, bill.chamber, bill.jurisdiction, bill.issue].join(" ").toLowerCase();
+      if (hay.indexOf(state.q) === -1) return false;
+    }
+    return true;
+  }
+
+  function render() {
+    var list = document.getElementById("bill-list");
+    var bills = (data.bills || []).filter(matches);
+    list.innerHTML = bills.length ? bills.map(card).join("") :
+      '<div class="empty">No bills match these filters.</div>';
+    document.getElementById("result-count").textContent =
+      "Showing " + bills.length + " of " + (data.bills || []).length + " bill" + ((data.bills || []).length === 1 ? "" : "s");
+  }
+
+  function setChip(groupId, attr, value) {
+    var btns = document.querySelectorAll("#" + groupId + " .chip");
+    Array.prototype.forEach.call(btns, function (b) {
+      var on = b.getAttribute(attr) === value;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2200);
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve, reject) {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy") ? resolve() : reject(); } catch (e) { reject(e); }
+      document.body.removeChild(ta);
+    });
+  }
+
+  function buildJurisdictions() {
+    var sel = document.getElementById("jurisdiction");
+    var names = [];
+    (data.bills || []).forEach(function (b) { if (b.jurisdiction && names.indexOf(b.jurisdiction) === -1) names.push(b.jurisdiction); });
+    names.sort(function (a, b) { if (a === "Federal") return -1; if (b === "Federal") return 1; return a.localeCompare(b); });
+    names.forEach(function (n) {
+      var o = document.createElement("option"); o.value = n; o.textContent = n; sel.appendChild(o);
+    });
+  }
+
+  function bind() {
+    document.getElementById("stance-chips").addEventListener("click", function (e) {
+      var b = e.target.closest(".chip"); if (!b) return;
+      state.stance = b.getAttribute("data-stance"); setChip("stance-chips", "data-stance", state.stance); render();
+    });
+    document.getElementById("stage-chips").addEventListener("click", function (e) {
+      var b = e.target.closest(".chip"); if (!b) return;
+      state.stage = b.getAttribute("data-stage"); setChip("stage-chips", "data-stage", state.stage); render();
+    });
+    document.getElementById("jurisdiction").addEventListener("change", function (e) { state.jurisdiction = e.target.value; render(); });
+    document.getElementById("issue-chips").addEventListener("click", function (e) {
+      var b = e.target.closest(".chip"); if (!b) return;
+      state.issue = b.getAttribute("data-issue"); setChip("issue-chips", "data-issue", state.issue); render();
+    });
+    document.getElementById("search").addEventListener("input", function (e) { state.q = e.target.value.trim().toLowerCase(); render(); });
+    document.getElementById("bill-list").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-copy]"); if (!b) return;
+      copyText(b.getAttribute("data-copy")).then(function () { toast("Emails copied"); }, function () { toast("Could not copy. Please copy manually."); });
+    });
+  }
+
+
+  // ----- News & Updates + tab routing -----
+  var news = null;
+  var TABS = ["bills", "news"];
+
+  function findBill(ref) {
+    if (!ref || !data) return null;
+    var needle = String(ref).trim().toLowerCase();
+    var bills = data.bills || [];
+    return bills.filter(function (b) { return String(b.id).toLowerCase() === needle; })[0] ||
+      bills.filter(function (b) { return String(b.number || "").toLowerCase() === needle; })[0] ||
+      bills.filter(function (b) { return String(b.prefile_id || "").toLowerCase() === needle; })[0] ||
+      null;
+  }
+
+  function newsPost(p) {
+    var html = '<article class="card post" id="post-' + esc(p.id) + '">';
+    html += '<div class="post-meta">';
+    if (p.date) html += "<time>" + esc(p.date) + "</time>";
+    if (p.category) html += '<span class="badge category">' + esc(p.category) + "</span>";
+    html += "</div>";
+    html += '<h3 class="post-title">' + esc(p.title) + "</h3>";
+    if (p.summary) html += '<p class="lede">' + esc(p.summary) + "</p>";
+    (p.body || []).forEach(function (para) { html += "<p>" + esc(para) + "</p>"; });
+    var links = "";
+    var rel = p.related_bills || (p.related_bill ? [p.related_bill] : []);
+    rel.forEach(function (ref) {
+      var bill = findBill(ref);
+      var label = bill ? (bill.jurisdiction && bill.jurisdiction !== "Federal" ? bill.jurisdiction + " " : "") + bill.number : ref;
+      var href = bill ? "#bills/" + encodeURIComponent(bill.id) : "#bills";
+      links += '<a class="btn secondary" href="' + esc(href) + '">View ' + esc(label) + " on the Bill Tracker</a>";
+    });
+    if (p.source && p.source.url) {
+      links += '<a class="btn secondary" href="' + esc(p.source.url) + '" target="_blank" rel="noopener">Source: ' + esc(p.source.label || "Source") + "</a>";
+    }
+    if (links) html += '<div class="post-links">' + links + "</div>";
+    html += "</article>";
+    return html;
+  }
+
+  function renderNews() {
+    var list = document.getElementById("news-list");
+    if (!news) {
+      list.innerHTML = '<div class="empty">News posts could not be loaded right now. Please try again later.</div>';
+      return;
+    }
+    var posts = news.posts || [];
+    list.innerHTML = posts.length ? posts.map(newsPost).join("") : '<div class="empty">No news posts yet. Check back soon.</div>';
+    var count = document.getElementById("news-count");
+    count.textContent = String(posts.length);
+    count.hidden = false;
+    count.setAttribute("aria-label", posts.length + (posts.length === 1 ? " post" : " posts"));
+    var nu = news.updated || news.updated_ct; if (nu) document.getElementById("news-updated").textContent = "News last updated: " + nu + ".";
+  }
+
+  function setCount(id, n, word) {
+    var el = document.getElementById(id);
+    el.textContent = String(n);
+    el.hidden = false;
+    el.setAttribute("aria-label", n + " " + word + (n === 1 ? "" : "s"));
+  }
+
+  function parseHash() {
+    var h = (location.hash || "").replace(/^#/, "");
+    try { h = decodeURIComponent(h); } catch (e) {}
+    h = h.trim();
+    if (h === "news" || h.indexOf("news/") === 0 || h.indexOf("post-") === 0) {
+      return { tab: "news", bill: null, post: h.indexOf("post-") === 0 ? h.slice(5) : (h.indexOf("news/") === 0 ? h.slice(5) : null) };
+    }
+    if (h.indexOf("bills/") === 0) return { tab: "bills", bill: h.slice(6), post: null };
+    if (h.indexOf("bill=") === 0) return { tab: "bills", bill: h.slice(5), post: null };
+    if (h && data && document.getElementById(h) && findBill(h)) return { tab: "bills", bill: h, post: null };
+    return { tab: "bills", bill: null, post: null };
+  }
+
+  function setTab(tab) {
+    var onNews = tab === "news";
+    TABS.forEach(function (t) {
+      var el = document.getElementById("tab-" + t);
+      var on = t === tab;
+      el.classList.toggle("active", on);
+      el.setAttribute("aria-selected", on ? "true" : "false");
+      el.tabIndex = on ? 0 : -1;
+    });
+    document.getElementById("panel-bills").hidden = onNews;
+    document.getElementById("panel-news").hidden = !onNews;
+    document.title = onNews ? "News & Updates | National Companion Animal Bill Action Tracker" : "National Companion Animal Bill Action Tracker";
+  }
+
+  function resetFilters() {
+    state = { stance: "all", stage: "all", jurisdiction: "all", issue: "all", q: "" };
+    setChip("stance-chips", "data-stance", "all");
+    setChip("stage-chips", "data-stage", "all");
+    document.getElementById("jurisdiction").value = "all";
+    setChip("issue-chips", "data-issue", "all");
+    document.getElementById("search").value = "";
+  }
+
+  function jumpToBill(ref) {
+    var bill = findBill(ref);
+    if (!bill) return;
+    resetFilters();
+    render();
+    var el = document.getElementById(bill.id);
+    if (!el) return;
+    el.classList.remove("highlight");
+    void el.offsetWidth;
+    el.classList.add("highlight");
+    el.setAttribute("tabindex", "-1");
+    el.scrollIntoView({ block: "start" });
+    try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+  }
+
+  function applyRoute() {
+    var route = parseHash();
+    setTab(route.tab);
+    if (route.tab === "bills" && route.bill) {
+      setTimeout(function () { jumpToBill(route.bill); }, 0);
+    } else if (route.tab === "news" && route.post) {
+      var el = document.getElementById("post-" + route.post);
+      if (el) el.scrollIntoView({ block: "start" });
+    } else if (location.hash) {
+      window.scrollTo(0, 0);
+    }
+  }
+
+  function bindTabs() {
+    window.addEventListener("hashchange", applyRoute);
+    document.querySelector(".tablist").addEventListener("keydown", function (e) {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      var current = document.activeElement && document.activeElement.getAttribute("role") === "tab" ? document.activeElement : null;
+      if (!current) return;
+      e.preventDefault();
+      var other = current.id === "tab-bills" ? document.getElementById("tab-news") : document.getElementById("tab-bills");
+      other.focus();
+      if (location.hash !== other.getAttribute("href")) location.hash = other.getAttribute("href");
+      else applyRoute();
+    });
+  }
+
+  function init() {
+    bindTabs();
+    var billsReq = fetch("data/bills.json", { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (json) {
+        data = json;
+        var meta = json.meta || {};
+        if (meta.last_updated) document.getElementById("updated").textContent = "Last updated: " + meta.last_updated + ".";
+        bind();
+        buildJurisdictions();
+        render();
+        setCount("bills-count", (json.bills || []).length, "bill");
+      })
+      .catch(function (err) {
+        document.getElementById("bill-list").innerHTML = '<div class="empty">Could not load bill data (' + esc(err.message) + "). If you opened this file directly, run a local web server instead.</div>";
+      });
+    var newsReq = fetch("data/news.json", { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (json) { news = json; })
+      .catch(function () { news = null; });
+    Promise.all([billsReq, newsReq]).then(function () {
+      renderNews();
+      applyRoute();
+    });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();

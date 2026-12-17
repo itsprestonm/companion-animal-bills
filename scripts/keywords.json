@@ -1,0 +1,46 @@
+{
+  "_comment": "Keyword rules for the National Companion Animal Bill Action Tracker monitor. Matching is case-insensitive. A bill is flagged when it matches at least one include category and no hard exclude term. Soft exclude terms flag the bill for manual review instead of dropping it.",
+  "include": {
+    "pet-inclusive housing": [
+      "pet deposit", "pet deposits", "pet fee", "pet fees", "pet rent", "pets in rental", "pets in housing",
+      "pet-inclusive", "pet inclusive", "pet-friendly housing", "pets in public housing", "breed restriction",
+      "breed restrictions", "weight restriction", "companion animals in housing", "pets belong with families"
+    ],
+    "veterinary access to care": [
+      "veterinary technician", "veterinary technicians", "registered veterinary technician", "vet tech",
+      "veterinary telemedicine", "veterinary telehealth", "telemedicine", "veterinarian-client-patient",
+      "access to veterinary care", "veterinary care", "spay", "neuter", "spaying", "neutering",
+      "sterilization", "low-cost veterinary", "veterinary professional", "veterinarians"
+    ],
+    "community cats": [
+      "community cat", "community cats", "trap-neuter-return", "trap, neuter", "trap neuter return", "tnr",
+      "feral cat", "feral cats", "free-roaming cat", "free-roaming cats", "stray cat", "stray cats", "stray dog and cat"
+    ],
+    "cat declawing": [
+      "declaw", "declawing", "onychectomy", "tendonectomy", "cat claw", "claw functioning"
+    ],
+    "breed-specific legislation": [
+      "breed-specific", "breed specific legislation", "breed-neutral", "specific breed", "breed of dog", "dangerous dog"
+    ],
+    "companion animals and shelter/rescue access": [
+      "companion animal", "companion animals", "pet", "pets", "dog", "dogs", "cat", "cats", "kitten", "kittens",
+      "animal shelter", "animal shelters", "animal rescue", "shelter animal", "releasing agency", "animal control",
+      "service animal", "assistance animal", "emotional support animal", "pet food", "animal cruelty", "animal abuse",
+      "tethering", "dog fighting"
+    ]
+  },
+  "exclude": {
+    "hard": [
+      "puppy mill", "puppy mills", "commercial breeder", "commercial breeders", "commercial dog breeder",
+      "dog breeder", "cat breeder", "breeding facility", "pet store", "pet stores", "pet shop", "pet shops",
+      "sold by pet stores", "retail sale of dogs", "retail sale of cats"
+    ],
+    "livestock_agriculture": [
+      "livestock", "cattle", "bovine", "swine", "poultry", "dairy", "equine", "horse racing", "concentrated animal feeding",
+      "slaughter", "meat", "farm animal", "farm animals", "breeder deer", "aquaculture", "chronic wasting"
+    ]
+  },
+  "soft_review": [
+    "wildlife", "hunting", "game animal", "endangered species"
+  ]
+}

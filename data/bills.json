@@ -1,0 +1,339 @@
+{
+  "meta": {
+    "site_title": "National Companion Animal Bill Action Tracker",
+    "scope": "Federal and state bills on companion animals, pet-inclusive housing, veterinary access to care, community cats, cat declawing, and breed-specific legislation. Excludes puppy mill, commercial breeder, pet store sale, and livestock bills.",
+    "find_your_legislator_url": "https://www.congress.gov/members/find-your-member",
+    "last_updated": "December 17, 2026 (CT)",
+    "jurisdictions": {
+      "Federal": {
+        "find_legislator_url": "https://www.congress.gov/members/find-your-member",
+        "label": "Find Your Member (Congress.gov)"
+      },
+      "Texas": {
+        "find_legislator_url": "https://wrm.capitol.texas.gov/",
+        "label": "Who Represents Me? (Texas)"
+      },
+      "Missouri": {
+        "find_legislator_url": "https://www.senate.mo.gov/BillTracking/LegislatorLookup/",
+        "label": "Missouri Legislator Lookup"
+      },
+      "Florida": {
+        "find_legislator_url": "https://www.flsenate.gov/Senators/Find",
+        "label": "Find Your Senator (Florida Senate)"
+      }
+    }
+  },
+  "bills": [
+    {
+      "id": "us-s4361",
+      "jurisdiction": "Federal",
+      "chamber": "Senate",
+      "number": "S. 4361",
+      "title": "Pets Belong with Families Act",
+      "issue": "Pet-Inclusive Housing",
+      "official_url": "https://www.congress.gov/bill/119th-congress/senate-bill/4361",
+      "official_url_label": "Official bill page on congress.gov",
+      "summary": "This bill changes the rules for pets in federal public housing. It says the reasonable requirements a public housing agency may place on pet owners can include a pet deposit, but the deposit could not be more than 10 percent of the tenant's monthly base rent and would be spread over at least 3 months of rent. Any unused deposit would be returned within 30 days after the tenant moves out. Agencies could still limit the number of animals based on unit size, and could bar species or individual animals prohibited by law or declared a threat by a court. The requirements could not include any ban based on an animal's breed, size, or weight.",
+      "status": "Introduced in the Senate on April 21, 2026, and referred to the Senate Committee on Banking, Housing, and Urban Affairs. An identical House bill, H.R. 8378, was referred to the House Committee on Financial Services.",
+      "stage": "Committee",
+      "stance": "Watch",
+      "stance_note": "Stance: Watch. No Support or Oppose position has been set yet.",
+      "last_action": "Read twice and referred to the Committee on Banking, Housing, and Urban Affairs",
+      "last_action_date": "April 21, 2026",
+      "find_legislator_url": "https://www.congress.gov/members/find-your-member",
+      "find_legislator_label": "Find Your Member (Congress.gov)",
+      "actions": {
+        "introduced": {
+          "active": false,
+          "status": "Introduced April 21, 2026.",
+          "committee": "Senate Committee on Banking, Housing, and Urban Affairs",
+          "sponsors": [
+            {
+              "name": "Sen. Adam B. Schiff",
+              "role": "Sponsor (Senate)",
+              "party_district": "Democrat, California",
+              "email": "",
+              "contact_url": "https://www.schiff.senate.gov/contact/"
+            }
+          ]
+        },
+        "committee": {
+          "active": true,
+          "committee": "Senate Committee on Banking, Housing, and Urban Affairs",
+          "status": "Referred to committee on April 21, 2026. No hearing or vote is scheduled.",
+          "members": [],
+          "members_note": "Committee members will be listed here if the bill is scheduled for a hearing or vote.",
+          "sponsors": [
+            {
+              "name": "Sen. Adam B. Schiff",
+              "role": "Sponsor (Senate)",
+              "party_district": "Democrat, California",
+              "email": "",
+              "contact_url": "https://www.schiff.senate.gov/contact/"
+            }
+          ],
+          "hearing": {
+            "date_time": "Not scheduled yet"
+          },
+          "talking_points": [
+            "I am following S. 4361, the Pets Belong with Families Act, which deals with pets in public housing.",
+            "As I understand it, the bill would limit public housing pet deposits and would not allow bans based on a pet's breed, size, or weight.",
+            "Please let me know if the committee plans a hearing or vote on this bill."
+          ]
+        },
+        "floor": {
+          "active": true,
+          "pending": "Not on the Senate floor yet."
+        }
+      }
+    },
+    {
+      "id": "us-hres985",
+      "jurisdiction": "Federal",
+      "chamber": "House",
+      "number": "H. Res. 985",
+      "title": "Expressing opposition to the use of onychectomy, also known as declawing, for elective surgery in cats",
+      "issue": "Cat Declawing",
+      "official_url": "https://www.congress.gov/bill/119th-congress/house-resolution/985",
+      "official_url_label": "Official bill page on congress.gov",
+      "summary": "This is a House resolution, which expresses the opinion of the House and does not change the law. It expresses opposition to declawing cats (onychectomy) as an elective surgery. It describes declawing and tendonectomy as painful procedures that can lead to lasting pain and behavior problems, and it notes that scratching is a normal cat behavior.",
+      "status": "Submitted in the House on January 9, 2026, and referred to the House Committee on Agriculture. Referred to the Subcommittee on Livestock, Dairy, and Poultry on January 13, 2026.",
+      "stage": "Subcommittee",
+      "stance": "Watch",
+      "stance_note": "Stance: Watch. No Support or Oppose position has been set yet.",
+      "last_action": "Referred to the Subcommittee on Livestock, Dairy, and Poultry",
+      "last_action_date": "January 13, 2026",
+      "find_legislator_url": "https://www.congress.gov/members/find-your-member",
+      "find_legislator_label": "Find Your Member (Congress.gov)",
+      "actions": {
+        "introduced": {
+          "active": false,
+          "status": "Submitted January 9, 2026."
+        },
+        "subcommittee": {
+          "active": true,
+          "committee": "House Agriculture Committee, Subcommittee on Livestock, Dairy, and Poultry",
+          "status": "Referred to the subcommittee on January 13, 2026. No hearing is scheduled.",
+          "members": [],
+          "members_note": "Subcommittee members will be listed here if a hearing is scheduled.",
+          "sponsors": [
+            {
+              "name": "Rep. Jerrold Nadler",
+              "role": "Sponsor (House)",
+              "party_district": "Democrat, New York District 12",
+              "email": "",
+              "contact_url": "https://nadler.house.gov/contact/"
+            }
+          ],
+          "hearing": {
+            "date_time": "Not scheduled yet"
+          },
+          "talking_points": [
+            "I am following H. Res. 985, which expresses opposition to declawing cats as an elective surgery.",
+            "As I understand it, the resolution describes declawing as a painful procedure that can cause lasting problems for cats.",
+            "Please share whether you support the resolution."
+          ]
+        },
+        "committee": {
+          "active": true,
+          "pending": "Referred to subcommittee. No full committee action yet."
+        },
+        "floor": {
+          "active": true,
+          "pending": "Not on the House floor yet."
+        }
+      }
+    },
+    {
+      "id": "us-s1939",
+      "jurisdiction": "Federal",
+      "chamber": "Senate",
+      "number": "S. 1939",
+      "title": "Bring Animals Relief and Kibble Act of 2025 (BARK Act of 2025)",
+      "issue": "Companion Animals",
+      "official_url": "https://www.congress.gov/bill/119th-congress/senate-bill/1939",
+      "official_url_label": "Official bill page on congress.gov",
+      "summary": "This bill gives liability protection to people and businesses that donate pet food and pet supplies in good faith to nonprofit organizations, such as animal shelters, or to state or local governments. The protection applies to donated food and supplies that meet quality and labeling standards.",
+      "status": "Passed the Senate without amendment by unanimous consent on December 8, 2026. Passed the House on December 16, 2026, by voice vote under suspension of the rules. As of December 17, 2026 (CT), the bill status record does not show it signed into law.",
+      "stage": "Floor",
+      "stance": "Watch",
+      "stance_note": "Stance: Watch. No Support or Oppose position has been set yet.",
+      "last_action": "Passed the House by voice vote under suspension of the rules",
+      "last_action_date": "December 16, 2026",
+      "find_legislator_url": "https://www.congress.gov/members/find-your-member",
+      "find_legislator_label": "Find Your Member (Congress.gov)",
+      "actions": {
+        "introduced": {
+          "active": false,
+          "status": "Introduced June 4, 2025."
+        },
+        "committee": {
+          "active": false,
+          "committee": "Senate Committee on the Judiciary",
+          "status": "Discharged from committee December 8, 2026.",
+          "members": []
+        },
+        "floor": {
+          "active": true,
+          "chamber": "House and Senate",
+          "status": "Passed the Senate on December 8, 2026, and the House on December 16, 2026. Next step would be presentation to the President.",
+          "sponsors": [
+            {
+              "name": "Sen. Raphael G. Warnock",
+              "role": "Sponsor (Senate)",
+              "party_district": "Democrat, Georgia",
+              "email": "",
+              "contact_url": "https://www.warnock.senate.gov/contact/"
+            }
+          ],
+          "talking_points": [
+            "I am following S. 1939, the BARK Act, which passed both the Senate and the House in December 2026.",
+            "As I understand it, the bill protects people who donate pet food and supplies in good faith to shelters and other nonprofits.",
+            "Thank you for your attention to bills that help pets and the shelters that care for them."
+          ]
+        }
+      }
+    },
+    {
+      "id": "tx-hb1128",
+      "jurisdiction": "Texas",
+      "chamber": "House",
+      "number": "HB 1128",
+      "title": "Relating to the prohibited performance of certain procedures affecting cat claw functioning; providing a civil penalty",
+      "issue": "Cat Declawing",
+      "official_url": "https://capitol.texas.gov/BillLookup/History.aspx?LegSess=90R&Bill=HB1128",
+      "official_url_label": "Official bill page on capitol.texas.gov",
+      "summary": "This bill would ban procedures that prevent a cat's claw from working normally, including onychectomy (declawing), tendonectomy, and removing part of a paw or toe to remove the claw. Nail filing, nail trimming, and temporary nail caps would still be allowed. An exception applies when a licensed veterinarian documents that the procedure is medically necessary for the cat's health, or when it is done to protect the life or health of an owner or household member with a diagnosed condition that could worsen if the cat scratches them. A violation would carry a civil penalty of $500.",
+      "status": "Pre-filed in the Texas House on November 12, 2026, for the 90th Legislature, which convenes in January 2027. Not yet referred to a committee.",
+      "stage": "Pre-filed",
+      "stance": "Watch",
+      "stance_note": "Stance: Watch. No Support or Oppose position has been set yet.",
+      "last_action": "Filed (House)",
+      "last_action_date": "November 12, 2026",
+      "find_legislator_url": "https://wrm.capitol.texas.gov/",
+      "find_legislator_label": "Who Represents Me? (Texas)",
+      "actions": {
+        "prefiled": {
+          "active": true,
+          "status": "Pre-filed. The 90th Texas Legislature convenes January 12, 2027. The bill has not been referred to a committee yet.",
+          "sponsors": [
+            {
+              "name": "Rep. Salman Bhojani",
+              "role": "Author (House)",
+              "email": "",
+              "contact_url": "https://house.texas.gov/members/4115",
+              "contact_note": "Contact form on the official member page."
+            }
+          ],
+          "talking_points": [
+            "I am following Texas HB 1128, which would prohibit elective procedures that stop a cat's claws from working normally, such as declawing.",
+            "As I understand it, the bill keeps exceptions for procedures a veterinarian documents as medically necessary.",
+            "Please let me know when the bill is referred to a committee and scheduled for a hearing."
+          ]
+        },
+        "committee": {
+          "active": true,
+          "pending": "Not referred to a committee yet."
+        },
+        "floor": {
+          "active": true,
+          "pending": "Not on the House floor yet."
+        }
+      }
+    },
+    {
+      "id": "tx-sb420",
+      "jurisdiction": "Texas",
+      "chamber": "Senate",
+      "number": "SB 420",
+      "title": "Relating to the stray dog and cat sterilization grant program and county and municipal sterilization operations",
+      "issue": "Community Cats",
+      "official_url": "https://capitol.texas.gov/BillLookup/History.aspx?LegSess=90R&Bill=SB420",
+      "official_url_label": "Official bill page on capitol.texas.gov",
+      "summary": "This bill would create a state grant program, run by the Department of State Health Services or its designee, to award grants to counties and cities to help control local stray dog and cat populations through sterilization. It would also let counties and cities run or fund voluntary dog and cat sterilization programs. Counties and cities could not require an owner to surrender a dog or cat for sterilization. Grant recipients would report each year on grant money spent and the number of stray dogs and cats sterilized.",
+      "status": "Pre-filed in the Texas Senate on November 18, 2026, for the 90th Legislature, which convenes in January 2027. Not yet referred to a committee.",
+      "stage": "Pre-filed",
+      "stance": "Watch",
+      "stance_note": "Stance: Watch. No Support or Oppose position has been set yet.",
+      "last_action": "Filed (Senate)",
+      "last_action_date": "November 18, 2026",
+      "find_legislator_url": "https://wrm.capitol.texas.gov/",
+      "find_legislator_label": "Who Represents Me? (Texas)",
+      "actions": {
+        "prefiled": {
+          "active": true,
+          "status": "Pre-filed. The 90th Texas Legislature convenes January 12, 2027. The bill has not been referred to a committee yet.",
+          "sponsors": [
+            {
+              "name": "Sen. Juan \"Chuy\" Hinojosa",
+              "role": "Author (Senate)",
+              "party_district": "District 20",
+              "email": "",
+              "contact_url": "https://senate.texas.gov/member.php?d=20",
+              "contact_note": "Contact form on the official member page."
+            }
+          ],
+          "talking_points": [
+            "I am following Texas SB 420, which would create a grant program to help counties and cities sterilize stray dogs and cats.",
+            "As I understand it, sterilization helps manage stray and community cat populations humanely.",
+            "Please let me know when the bill is referred to a committee and scheduled for a hearing."
+          ]
+        },
+        "committee": {
+          "active": true,
+          "pending": "Not referred to a committee yet."
+        },
+        "floor": {
+          "active": true,
+          "pending": "Not on the Senate floor yet."
+        }
+      }
+    },
+    {
+      "id": "mo-hb188",
+      "jurisdiction": "Missouri",
+      "chamber": "House",
+      "number": "HB 188",
+      "title": "Establishes the offense of unlawful dog tethering or chaining",
+      "issue": "Companion Animals",
+      "official_url": "https://house.mo.gov/Bill.aspx?bill=HB188&year=2027&code=R",
+      "official_url_label": "Official bill page on house.mo.gov",
+      "summary": "This bill would make it a class B misdemeanor to tether or chain a dog in certain ways. It covers keeping a dog tethered while no competent person is there to supervise, tethering without shelter from extreme weather, adequate food, or unfrozen water, tethering in an unsafe or unsanitary area, tethering for at least 30 minutes at a time and more than 3 hours in a day, and using a tether that is too short or not attached with a proper collar or harness. It would not apply to dogs restrained at camping or recreation areas or temporarily while hunting. Walking a dog on a leash is not tethering under the bill.",
+      "status": "Pre-filed in the Missouri House on December 1, 2026, for the 2027 session. No hearing is scheduled.",
+      "stage": "Pre-filed",
+      "stance": "Watch",
+      "stance_note": "Stance: Watch. No Support or Oppose position has been set yet.",
+      "last_action": "Prefiled (H)",
+      "last_action_date": "December 1, 2026",
+      "find_legislator_url": "https://www.senate.mo.gov/BillTracking/LegislatorLookup/",
+      "find_legislator_label": "Missouri Legislator Lookup",
+      "actions": {
+        "prefiled": {
+          "active": true,
+          "status": "Pre-filed. The Missouri 2027 session opens in January 2027. No hearing is scheduled.",
+          "sponsors": [
+            {
+              "name": "Rep. Jo Doll",
+              "role": "Sponsor (House)",
+              "party_district": "Democrat, District 91",
+              "email": "Jo.Doll@house.mo.gov"
+            }
+          ],
+          "talking_points": [
+            "I am following Missouri HB 188, which would set limits on tethering or chaining dogs.",
+            "As I understand it, the bill focuses on unsupervised tethering and tethering without shelter, food, or water.",
+            "Please let me know when the bill is assigned to a committee and scheduled for a hearing."
+          ]
+        },
+        "committee": {
+          "active": true,
+          "pending": "Not assigned to a committee yet."
+        },
+        "floor": {
+          "active": true,
+          "pending": "Not on the House floor yet."
+        }
+      }
+    }
+  ]
+}

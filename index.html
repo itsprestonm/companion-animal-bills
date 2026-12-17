@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Plain-language tracker of federal and state bills on companion animals, pet-inclusive housing, veterinary access to care, community cats, cat declawing, and breed laws, with ways to take action.">
+  <title>National Companion Animal Bill Action Tracker</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <p class="eyebrow">Federal and state legislation &middot; 2027 sessions</p>
+      <h1>National Companion Animal Bill Action Tracker</h1>
+      <p class="sub">Plain-language updates on bills about companion animals, pet-inclusive housing, veterinary access to care, community cats, cat declawing, and breed laws, and how you can take action at each stage.</p>
+      <p class="sub note">Bills are checked on official legislature and Congress websites. Puppy mill, commercial breeder, pet store sale, and livestock bills are not tracked here.</p>
+    </div>
+  </header>
+
+  <nav class="site-tabs" aria-label="Site sections">
+    <div class="wrap">
+      <div class="tablist" role="tablist" aria-label="Site sections">
+        <a class="tab active" id="tab-bills" href="#bills" role="tab" aria-controls="panel-bills" aria-selected="true"><span class="tab-label">Bill Tracker</span> <span class="tab-count" id="bills-count" hidden></span></a>
+        <a class="tab" id="tab-news" href="#news" role="tab" aria-controls="panel-news" aria-selected="false" tabindex="-1"><span class="tab-label">News &amp; Updates</span> <span class="tab-count" id="news-count" hidden></span></a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <div id="panel-bills" class="panel" role="tabpanel" aria-labelledby="tab-bills">
+    <section class="filters" aria-label="Filter bills">
+      <div class="filter-group">
+        <label for="search">Search</label>
+        <input id="search" type="search" placeholder="Bill number, state, topic, or keyword">
+      </div>
+      <div class="filter-group">
+        <label for="jurisdiction">State / Jurisdiction</label>
+        <select id="jurisdiction">
+          <option value="all">All</option>
+        </select>
+      </div>
+      <div class="filter-group filter-wide">
+        <span class="label" id="issue-label">Issue</span>
+        <div class="chips" role="group" aria-labelledby="issue-label" id="issue-chips">
+          <button type="button" data-issue="all" class="chip active" aria-pressed="true">All</button>
+          <button type="button" data-issue="Pet-Inclusive Housing" class="chip" aria-pressed="false">Pet-Inclusive Housing</button>
+          <button type="button" data-issue="Vet Access to Care" class="chip" aria-pressed="false">Vet Access to Care</button>
+          <button type="button" data-issue="Community Cats" class="chip" aria-pressed="false">Community Cats</button>
+          <button type="button" data-issue="Cat Declawing" class="chip" aria-pressed="false">Cat Declawing</button>
+          <button type="button" data-issue="BSL / Breed Laws" class="chip" aria-pressed="false">BSL / Breed Laws</button>
+          <button type="button" data-issue="Companion Animals" class="chip" aria-pressed="false">Companion Animals</button>
+        </div>
+      </div>
+      <div class="filter-group">
+        <span class="label" id="stance-label">Stance</span>
+        <div class="chips" role="group" aria-labelledby="stance-label" id="stance-chips">
+          <button type="button" data-stance="all" class="chip active" aria-pressed="true">All</button>
+          <button type="button" data-stance="Support" class="chip" aria-pressed="false">Support</button>
+          <button type="button" data-stance="Oppose" class="chip" aria-pressed="false">Oppose</button>
+          <button type="button" data-stance="Watch" class="chip" aria-pressed="false">Watch</button>
+        </div>
+      </div>
+      <div class="filter-group">
+        <span class="label" id="stage-label">Stage</span>
+        <div class="chips" role="group" aria-labelledby="stage-label" id="stage-chips">
+          <button type="button" data-stage="all" class="chip active" aria-pressed="true">All</button>
+          <button type="button" data-stage="Pre-filed" class="chip" aria-pressed="false">Pre-filed</button>
+          <button type="button" data-stage="Subcommittee" class="chip" aria-pressed="false">Subcommittee</button>
+          <button type="button" data-stage="Committee" class="chip" aria-pressed="false">Committee</button>
+          <button type="button" data-stage="Floor" class="chip" aria-pressed="false">Floor</button>
+        </div>
+      </div>
+    </section>
+
+    <p id="result-count" class="result-count" aria-live="polite"></p>
+    <section id="bill-list" class="bill-list" aria-label="Bills"></section>
+    </div>
+
+    <div id="panel-news" class="panel" role="tabpanel" aria-labelledby="tab-news" hidden>
+      <div class="news-head">
+        <h2>News &amp; Updates</h2>
+        <p class="meta-line">Updates, hearing alerts, and plain-language explainers. Hearing times list their time zone. <span id="news-updated"></span></p>
+      </div>
+      <section id="news-list" class="news-list" aria-label="News posts" aria-live="polite"></section>
+    </div>
+    <noscript><p>Please turn on JavaScript to view the bill list and news posts.</p></noscript>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Bill details link to official sources such as <a href="https://www.congress.gov/" target="_blank" rel="noopener">congress.gov</a> and state legislature websites. Find your members of Congress: <a href="https://www.congress.gov/members/find-your-member" target="_blank" rel="noopener">Find Your Member</a>.</p>
+      <p>Each bill is set to Watch until a Support or Oppose position is confirmed. Always check the official bill page for the latest status.</p>
+      <p><span id="updated"></span></p>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
