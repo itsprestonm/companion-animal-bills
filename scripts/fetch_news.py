@@ -13,12 +13,20 @@ find the direct publisher URL. Only matches with the same headline and a
 compatible date are used. Items that cannot be resolved keep their Google News
 link, which still opens the article.
 
-New items are never published automatically. By default the script writes a
-review file (candidates) into the private data directory, resolving direct
-publisher URLs only for the top --resolve-limit candidates. With --apply it
-merges items listed in a selection file (written after a person reviews the
-candidates) into news.json. With --auto (daily job) it only removes feed items
-older than --keep-days. Existing items, saved swipe decisions, and the
+Default mode writes a review file (candidates) into the private data directory,
+resolving direct publisher URLs only for the top --resolve-limit candidates.
+With --apply it merges items listed in a selection file (written after a person
+reviews the candidates) into news.json.
+
+Daily mode (--auto) inserts the highest-signal new filtered items straight into
+news.json (they appear in Needs Review on the site), adds at most --max-add
+items per run, resolves at most --resolve-limit Google News links, and prunes
+feed-added items older than --keep-days (default 60). Existing items keep their
+ids and metadata; if a feed item cannot be resolved to a direct publisher URL,
+or has no usable feed date, it is left out rather than guessed. bills.json and
+config.json are never read or written. news.json is rewritten only when items
+were added or pruned, and the script prints "news.json changed: yes" or
+"news.json changed: no". Existing items, saved swipe decisions, and the
 tracker changelog posts are kept. The script never touches bills.json or
 config.json and never prints secrets.
 
@@ -91,7 +99,7 @@ MASTODON_TAGS = ["trapneuterreturn", "spayneuter", "communitycats", "petfriendly
 
 # Strict exclusions: puppy mills, commercial breeders, pet store retail sales, livestock/ag/hunting/wildlife.
 EXCLUDE = re.compile(
-    r"puppy mill|puppymill|breeders?\b|breeding|pet stores?|pet shops?|retail sales? of|commercially bred|"
+    r"puppy mill|puppymill|breeders?\b|breeding|pet stores?|pet shops?|retail sales?|retailers?|pet sales|sales of (dogs|cats|pets)|commercially bred|"
     r"livestock|farm|cattle|ranch|dairy|agricultur|large[- ]animal|food[- ]producing|food animal|herd|horse|equine|"
     r"poultry|hunting|hunter|wildlife|turkey|deer|fishing|cow country|\bcows?\b",
     re.I,
@@ -99,11 +107,28 @@ EXCLUDE = re.compile(
 # Non-US and off-topic sources / subjects.
 OFF_TOPIC = re.compile(
     r"Kyiv|Ukraine|Singapore|China|Beijing|Calgary|Vancouver|Mexico|Ibiza|Langley|Edmonton|Kenya|Rome\b|"
+    r"AFCD|Hong Kong|Papuashvili|Tbilisi|Georgian|\bGeorgia(?:'s|’s)? (?:toughened|to jail|passes|passed) |stray dogs in Georgia|hemp|cannabi|CBD|\bGeorgia(?:'s|’s)? (?:toughened|to jail)|"
     r"\bUK\b|Britain|British|England|London|Scotland|Wales|Canada|Canadian|Ontario|Quebec|B\.C\.|Nova Scotia|"
     r"Australia|European|EU\b|India|Nigeria|Philippines|Georgia’s|Parliament of Georgia|Trinidad|Fiji|Greece|Dubai|"
     r"Qatar|South African|Ireland|Hong Kong|Renters. Rights|obituary|NewsBreak|Facebook|market size|stocks? to watch|"
     r"veterans? day|veterans affairs|obituar", re.I,
 )
+# Extra noise for automatically added items: opinion pieces, market reports, listicles, sponsored posts.
+AUTO_NOISE = re.compile(
+    r"poll\b|sharks?\b|raccoons?|exotic pets?|house fire|die after|dies after|killed in|petition|change\.org|house of horrors|rooster|hurricane katrina|years ago|anniversary|history of|fundraiser|raffle|gala|giveaway|contest|"
+    r"\bopinion\b|editorial|\bmarket\b|forecast|\bCAGR\b|stocks?\b|review:|best pet insurance|"
+    r"sponsored|press release|webinar|podcast|horoscope|recipe|\bvs\.?\b|coupon|\bdeals?\b|gift guide|"
+    r"newsletter|obituar|weekly roundup|calendar", re.I)
+NON_US_SOURCE = re.compile(
+    r"\.co\.uk|\.uk\b|\.com\.au|\.ca\b|Brockville|Recorder and Times|Pet Gazette|Meduza|JAMnews|OC Media|SOVA|1TV|Civil.ge|Agenda.ge|"
+    r"CBC|CTV|Global News|Toronto|Vancouver|Calgary|Montreal|BBC|Guardian|Telegraph|Independent\b|"
+    r"Sky News|Mirror|Express|Mail Online|Daily Mail|Irish|Australia|Sydney|Melbourne|NZ|India|Times of India|"
+    r"Philippine|Manila|China Daily|Kyiv|Georgia Today|Jamaica|Trinidad|South China|Straits Times", re.I)
+STRONG_POLICY = re.compile(
+    r"\bbills?\b|\blaws?\b|legislat\w*|ordinance|council|commissioners|supervisors|policy|\bbans?\b|banned|"
+    r"regulat\w*|senate|\bhouse\b|governor|\bact\b|\brules?\b|grant|fund\w*|voucher|program|shortage|"
+    r"telehealth|telemedicine|malpractice|liability|passes|passed|approves?|approved|vote[sd]?|proposal|proposed", re.I)
+
 OFF_TOPIC_SOURCES = re.compile(r"NewsBreak|Humane World|Facebook|BBC|Daily Mail|Property118|Mirror|Express|Guardian", re.I)
 
 PET_WORDS = re.compile(
@@ -237,10 +262,16 @@ def parse_rss(data):
     return out
 
 
+SPECIFIC_DEFAULTS = {"Community Cats", "Spay/Neuter", "Cat Declawing", "BSL / Breed Laws",
+                     "Dog Bite & Dangerous Dog", "Pet-Inclusive Housing", "Vet Access to Care"}
+
+
 def classify_issue(title, default):
     for issue, rx in ISSUE_HINTS:
         if rx.search(title):
             return issue
+    if default in SPECIFIC_DEFAULTS:
+        return "Companion Animals"
     return default
 
 
@@ -253,54 +284,120 @@ def relevant(title, source):
 
 
 def collect(days, log):
+    from concurrent.futures import ThreadPoolExecutor
     cutoff = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=days)
-    cands = []
+    jobs = []
     for issue, queries in GOOGLE_QUERIES.items():
         for q in queries:
             url = "https://news.google.com/rss/search?" + urllib.parse.urlencode(
                 {"q": "%s when:%dd" % (q, days), "hl": "en-US", "gl": "US", "ceid": "US:en"})
-            try:
-                items = parse_rss(fetch(url))
-            except Exception as e:  # network errors should not stop the run
-                log.append("google news query failed: %s (%s)" % (q, type(e).__name__))
+            jobs.append(("google", issue, q, url))
+    for name, url in PUBLISHER_FEEDS:
+        jobs.append(("publisher", "Companion Animals", name, url))
+    for tag in MASTODON_TAGS:
+        jobs.append(("mastodon", "Misc", tag, "https://mastodon.social/tags/%s.rss" % tag))
+
+    def run(job):
+        kind, issue, label, url = job
+        try:
+            return job, parse_rss(fetch(url)), None
+        except Exception as e:  # network errors should not stop the run
+            return job, [], type(e).__name__
+
+    cands = []
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        results = list(pool.map(run, jobs))
+    for (kind, issue, label, url), items, err in results:
+        if err:
+            log.append("%s feed failed: %s (%s)" % (kind, label, err))
+            continue
+        for it in items:
+            d = parse_date(it["pub"])
+            if not d or d < cutoff or not it["link"]:
                 continue
-            for it in items:
+            if kind == "google":
                 title, source = split_title_source(it["title"], it["source"])
-                d = parse_date(it["pub"])
-                if not title or not it["link"] or not d or d < cutoff:
+                if not title:
                     continue
                 cands.append({"title": title, "source": source, "url": it["link"], "date": d,
-                              "issue": classify_issue(title, issue), "type": "News", "via": "google-news", "query": q})
-            time.sleep(0.4)
-    for name, url in PUBLISHER_FEEDS:
-        try:
-            items = parse_rss(fetch(url))
-        except Exception as e:
-            log.append("publisher feed failed: %s (%s)" % (name, type(e).__name__))
-            continue
-        for it in items:
-            title = clean_text(it["title"])
-            d = parse_date(it["pub"])
-            if not title or not it["link"] or not d or d < cutoff:
-                continue
-            cands.append({"title": title, "source": name, "url": it["link"], "date": d,
-                          "issue": classify_issue(title, "Companion Animals"), "type": "News", "via": "publisher-rss",
-                          "desc": clean_text(it["desc"])[:400]})
-    for tag in MASTODON_TAGS:
-        try:
-            items = parse_rss(fetch("https://mastodon.social/tags/%s.rss" % tag))
-        except Exception as e:
-            log.append("mastodon feed failed: %s (%s)" % (tag, type(e).__name__))
-            continue
-        for it in items:
-            text = clean_text(it["desc"]) or clean_text(it["title"])
-            d = parse_date(it["pub"])
-            if not text or not it["link"] or not d or d < cutoff:
-                continue
-            host = urllib.parse.urlsplit(it["link"]).netloc
-            cands.append({"title": text[:140], "source": "Mastodon (" + host + ")", "url": it["link"], "date": d,
-                          "issue": classify_issue(text, "Misc"), "type": "Social Buzz", "via": "mastodon", "desc": text[:400]})
+                              "issue": classify_issue(title, issue), "type": "News", "via": "google-news", "query": label})
+            elif kind == "publisher":
+                title = clean_text(it["title"])
+                if not title:
+                    continue
+                cands.append({"title": title, "source": label, "url": it["link"], "date": d,
+                              "issue": classify_issue(title, issue), "type": "News", "via": "publisher-rss",
+                              "desc": clean_text(it["desc"])[:600]})
+            else:
+                text = clean_text(it["desc"]) or clean_text(it["title"])
+                if not text:
+                    continue
+                host = urllib.parse.urlsplit(it["link"]).netloc
+                cands.append({"title": text[:140], "source": "Mastodon (" + host + ")", "url": it["link"], "date": d,
+                              "issue": classify_issue(text, "Misc"), "type": "Social Buzz", "via": "mastodon",
+                              "desc": text[:600]})
     return cands
+
+
+def feed_summary(c):
+    """Plain-language summary built only from feed text: the publisher excerpt when the feed
+    provides one, otherwise the headline itself. No facts are added."""
+    desc = c.get("desc") or ""
+    desc = re.sub(r"The post .*? appeared first on .*?\.?$", "", desc).strip()
+    title = c["title"].strip()
+    if desc and c["via"] == "publisher-rss":
+        if norm_title(desc).startswith(norm_title(title)):
+            desc = desc[len(title):].strip(" -:.|")
+        sentences = re.split(r"(?<=[.!?])\s+", desc)
+        out = ""
+        for sent in sentences:
+            if not sent:
+                continue
+            if out and len(out) + len(sent) > 320:
+                break
+            out = (out + " " + sent).strip()
+            if len(out) > 120 and len(re.findall(r"[.!?](\s|$)", out)) >= 2:
+                break
+        if len(out) >= 40:
+            return out.replace("\u2014", ", ").replace("\u2013", "-")
+    base = title if re.search(r"[.!?]$", title) else title + "."
+    return base.replace("\u2014", ", ").replace("\u2013", "-")
+
+
+def auto_ok(c):
+    title, source = c["title"], c.get("source") or ""
+    if c["via"] == "mastodon":
+        return False  # social posts are not auto-added; they are too noisy without review
+    if AUTO_NOISE.search(title) or NON_US_SOURCE.search(source):
+        return False
+    if re.search(r"£|€|pence|quid", title):
+        return False
+    letters = [ch for ch in (title + source) if ch.isalpha()]
+    if letters and sum(1 for ch in letters if ord(ch) > 0x24F) / len(letters) > 0.2:
+        return False
+    if not STRONG_POLICY.search(title):
+        return False
+    # "vets" often means veterans; require an animal context in that case.
+    if re.search(r"\bvets\b", title, re.I) and not re.search(
+            r"veterinar|animal|\bpets?\b|\bdogs?\b|\bcats?\b|clinic|care act", title, re.I):
+        return False
+    return True
+
+
+AUTO_MIN_SCORE = 5.0
+
+
+def auto_score(c):
+    title = c["title"]
+    score = 0.0
+    score += 2.0 * len(set(m.lower() for m in STRONG_POLICY.findall(title)))
+    if c["via"] == "publisher-rss":
+        score += 1.0
+    if c.get("issue") != "Misc":
+        score += 0.5
+    age_days = (dt.datetime.now(dt.timezone.utc) - c["date"]).total_seconds() / 86400
+    score += max(0.0, 3.0 - age_days / 5.0)
+    return score
 
 
 def resolve_publisher_url(google_url):
@@ -400,16 +497,143 @@ def item_record(c, summary=None, issue=None):
     }
 
 
+STOPWORDS = set("""a an the and or of to in on for with at by from as is are was were be been it its this that these those
+new news says say said after before over into about more most than their they them has have had will would could can may
+up out how what why who which when where not no all also just now first year years day days week""".split())
+
+
+def story_tokens(title):
+    words = re.findall(r"[a-z0-9]+", norm_title(title))
+    return {w for w in words if len(w) > 2 and w not in STOPWORDS}
+
+
+def named_acts(title):
+    """Named laws in a headline, e.g. 'bark act', 'pets over profits act'."""
+    out = set()
+    for m in re.finditer(r"((?:[A-Z][\w'-]*|Over|the)\s+){1,4}(Act|Law|Bill)\b", title):
+        name = norm_title(m.group(0))
+        name = re.sub(r"^(the )", "", name)
+        if len(name.split()) >= 2:
+            out.add(name)
+    return out
+
+
+def same_story(title_a, title_b):
+    a, b = story_tokens(title_a), story_tokens(title_b)
+    if a and b:
+        inter = len(a & b)
+        if inter / len(a | b) >= 0.5 or (inter >= 3 and inter / min(len(a), len(b)) >= 0.6):
+            return True
+    for x in named_acts(title_a):
+        for y in named_acts(title_b):
+            if x == y or x.endswith(" " + y) or y.endswith(" " + x):
+                return True
+    # The BARK Act is widely covered as a bill about donations to animal shelters.
+    la, lb = title_a.lower(), title_b.lower()
+    def bark(t):
+        return "bark act" in t or ("shelter" in t and ("donat" in t or "feed shelter" in t or "pet food" in t))
+    if bark(la) and bark(lb):
+        return True
+    # The Pets Over Profits Act is also covered as a bill on corporate or private equity ownership of veterinary practices.
+    def pop(t):
+        return "pets over profits" in t or (("corporate ownership" in t or "private equity" in t) and ("veterinar" in t or "vet " in t))
+    if pop(la) and pop(lb):
+        return True
+    def nj_ins(t):
+        return "new jersey" in t.replace("new jerseys", "new jersey") and "pet insurance" in t
+    if nj_ins(la) and nj_ins(lb):
+        return True
+    def ca_vet(t):
+        return "california" in t and "law" in t and ("veterinar" in t or "vet care" in t or "spay" in t)
+    return ca_vet(la) and ca_vet(lb)
+
+
+def run_auto(args, pdir, news_path, news, existing, log):
+    started = time.time()
+    days = min(args.days, 14)
+    cands = collect(days, log)
+    total_raw = len(cands)
+    cands = [c for c in cands if relevant(c["title"], c["source"]) and auto_ok(c)]
+    cands = dedupe(cands)
+    have_t = {norm_title(x.get("title", "")) for x in existing}
+    have_u = {canonical_url(x.get("url", "")) for x in existing}
+    have_ids = {x.get("id") for x in existing}
+    existing_titles = [x.get("title", "") for x in existing]
+    new = [c for c in cands if norm_title(c["title"]) not in have_t and canonical_url(c["url"]) not in have_u
+           and not any(same_story(c["title"], t) for t in existing_titles)]
+    new.sort(key=auto_score, reverse=True)
+
+    added, resolutions, attempts = [], 0, 0
+    room = max(0, args.max_items - len(existing))
+    for c in new:
+        if len(added) >= min(args.max_add, room):
+            break
+        if auto_score(c) < AUTO_MIN_SCORE:
+            break  # sorted by score, so the rest are lower
+        if "news.google.com" in c["url"]:
+            if attempts >= args.resolve_limit:
+                continue
+            attempts += 1
+            r = resolve_publisher_url(c["url"])
+            if not r:
+                time.sleep(2.0)
+                r = resolve_publisher_url(c["url"])
+            time.sleep(0.4)
+            if not r:
+                log.append("could not resolve publisher URL, skipped: %s" % c["title"][:80])
+                continue
+            resolutions += 1
+            c["url"] = r
+        cu = canonical_url(c["url"])
+        if cu in have_u or "news.google.com" in cu:
+            continue
+        summary = feed_summary(c)
+        if re.search(r"preston|moore|humane world", " ".join([c["title"], c["source"], summary]), re.I):
+            continue
+        rec = item_record(c, summary=summary)
+        if rec["id"] in have_ids or not rec["source"]:
+            continue
+        if any(same_story(rec["title"], a["title"]) for a in added):
+            continue
+        rec["autoAdded"] = True
+        added.append(rec)
+        have_u.add(cu)
+        have_ids.add(rec["id"])
+
+    # Prune feed-added items older than keep-days. Reviewed/curated items are kept.
+    cutoff = (dt.datetime.now(CT).date() - dt.timedelta(days=args.keep_days)).isoformat()
+    kept = [x for x in existing if not (x.get("autoAdded") and (x.get("publishedDate") or "9999") < cutoff)]
+    pruned = len(existing) - len(kept)
+
+    changed = bool(added) or pruned > 0
+    print("Auto refresh: fetched %d raw entries, %d passed filters, %d new after dedupe, %d Google News links tried, %d resolved." % (
+        total_raw, len(cands), len(new), attempts, resolutions))
+    print("Auto refresh: added %d, pruned %d, total items %d, %.0f seconds." % (
+        len(added), pruned, len(kept) + len(added), time.time() - started))
+    for rec in added:
+        print("  added: %s | %s | %s | %s" % (rec["publishedDate"], rec["issue"], rec["title"][:90], rec["source"]))
+    for line in log:
+        print("  note:", line)
+    print("news.json changed:", "yes" if changed else "no")
+    if changed:
+        items = kept + added
+        news["items"] = sorted(items, key=lambda x: x.get("publishedDate", ""), reverse=True)
+        news["updated"] = today_ct_label()
+        write_private(news_path, news)
+
+
 def main():
     ap = argparse.ArgumentParser(description="Fetch companion-animal news for the News & Buzz tab.")
     ap.add_argument("--data-dir", help="Private data directory holding news.json (outside the repo).")
     ap.add_argument("--days", type=int, default=45, help="Only keep items published in the last N days.")
     ap.add_argument("--apply", metavar="SELECTION", help="Merge reviewed items from a selection JSON file into news.json.")
-    ap.add_argument("--auto", action="store_true", help="Daily mode: refresh dates and drop stale unreviewed items; add nothing without review.")
+    ap.add_argument("--auto", action="store_true", help="Daily mode: insert top filtered new items into news.json and prune old feed-added items.")
+    ap.add_argument("--max-add", type=int, default=10, help="Auto mode: add at most this many new items per run (default 10).")
+    ap.add_argument("--max-items", type=int, default=60, help="Auto mode: stop adding once news.json holds this many items (default 60).")
     ap.add_argument("--resolve", action="store_true", default=True, help="Resolve direct publisher URLs for the top candidates (default).")
     ap.add_argument("--no-resolve", dest="resolve", action="store_false")
-    ap.add_argument("--resolve-limit", type=int, default=35, help="Resolve at most this many Google News links (default 35).")
-    ap.add_argument("--keep-days", type=int, default=120, help="Drop unreviewed feed items older than N days.")
+    ap.add_argument("--resolve-limit", type=int, default=None, help="Resolve at most this many Google News links (default 35; 18 in auto mode).")
+    ap.add_argument("--keep-days", type=int, default=None, help="Auto mode: prune feed-added items older than N days (default 60).")
     args = ap.parse_args()
 
     pdir = private_dir(args.data_dir)
@@ -449,6 +673,15 @@ def main():
         print("Applied selection: %d added, %d total items." % (added, len(news["items"])))
         return
 
+    if args.resolve_limit is None:
+        args.resolve_limit = 18 if args.auto else 35
+    if args.keep_days is None:
+        args.keep_days = 60
+
+    if args.auto:
+        run_auto(args, pdir, news_path, news, existing, log)
+        return
+
     cands = collect(args.days, log)
     total_raw = len(cands)
     cands = [c for c in cands if relevant(c["title"], c["source"])]
@@ -480,12 +713,6 @@ def main():
     write_private(cand_path, {"generated": dt.datetime.now(CT).isoformat(timespec="minutes"), "items": out})
 
     changed = False
-    if args.auto:
-        cutoff = (dt.datetime.now(CT).date() - dt.timedelta(days=args.keep_days)).isoformat()
-        kept = [x for x in existing if x.get("pinned") or (x.get("publishedDate") or "9999") >= cutoff]
-        if len(kept) != len(existing):
-            news["items"] = kept
-            changed = True
     print("Fetched %d raw entries, %d relevant after filters, %d new candidates written for review." % (total_raw, len(cands), len(out)))
     for line in log:
         print("  note:", line)

@@ -1,0 +1,86 @@
+name: Daily news refresh
+
+on:
+  schedule:
+    - cron: "0 12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-news-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install cryptography
+
+      - name: Decrypt tracker data outside the repository
+        env:
+          TRACKER_PASSPHRASE: ${{ secrets.TRACKER_PASSPHRASE }}
+          TRACKER_PRIVATE_DIR: ${{ runner.temp }}/tracker-private
+        run: |
+          mkdir -p "$TRACKER_PRIVATE_DIR"
+          chmod 700 "$TRACKER_PRIVATE_DIR"
+          python3 scripts/crypto_data.py decrypt
+
+      - name: Snapshot news items before refresh
+        env:
+          TRACKER_PRIVATE_DIR: ${{ runner.temp }}/tracker-private
+        run: |
+          python3 - <<'PY'
+          import json, os
+          d = os.environ["TRACKER_PRIVATE_DIR"]
+          with open(os.path.join(d, "news.json"), encoding="utf-8") as f:
+              news = json.load(f)
+          with open(os.path.join(d, "news_items_before.json"), "w", encoding="utf-8") as f:
+              json.dump(news.get("items", []), f, sort_keys=True)
+          PY
+
+      - name: Refresh news candidates
+        env:
+          TRACKER_PRIVATE_DIR: ${{ runner.temp }}/tracker-private
+        run: python3 scripts/fetch_news.py --auto --resolve-limit 35
+
+      - name: Re-encrypt and commit only if news items changed
+        env:
+          TRACKER_PASSPHRASE: ${{ secrets.TRACKER_PASSPHRASE }}
+          TRACKER_PRIVATE_DIR: ${{ runner.temp }}/tracker-private
+        run: |
+          changed=$(python3 - <<'PY'
+          import json, os
+          d = os.environ["TRACKER_PRIVATE_DIR"]
+          with open(os.path.join(d, "news_items_before.json"), encoding="utf-8") as f:
+              before = json.load(f)
+          with open(os.path.join(d, "news.json"), encoding="utf-8") as f:
+              after = json.load(f).get("items", [])
+          print("yes" if json.dumps(before, sort_keys=True) != json.dumps(after, sort_keys=True) else "no")
+          PY
+          )
+          if [ "$changed" != "yes" ]; then
+            echo "News items unchanged; nothing to commit."
+            exit 0
+          fi
+          python3 scripts/crypto_data.py encrypt
+          python3 scripts/crypto_data.py status
+          if git ls-files | grep -Eq '(^|/)(bills|news|config)\.json$'; then
+            echo "Refusing to continue: a plaintext data file is tracked."
+            exit 1
+          fi
+          git config user.name "itsprestonm"
+          git config user.email "itsprestonm@users.noreply.github.com"
+          git add data/tracker.enc.json
+          git commit -m "Refresh daily news items"
+          git push origin HEAD:main
