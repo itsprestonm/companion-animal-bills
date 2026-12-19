@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  var state = { stance: "all", stage: "all", jurisdiction: "all", issue: "all", flag: "all", triage: "all", q: "", sort: "updated-desc" };
+  var state = { stance: "all", stage: "all", jurisdiction: "all", issue: "all", flag: "all", triage: "inbox", q: "", sort: "updated-desc" };
 
   // ----- Flag / star important bills -----
   // Saved per browser as { billId: true | false }. A bill with no saved choice uses Boolean(bill.flagged) from the data.
@@ -52,8 +52,8 @@
   // uses bill.triage from the data when it is valid, otherwise "inbox".
   var TRIAGE_KEY = "tracker.triage.v1";
   var TRIAGE_VALUES = ["inbox", "priority", "watch"];
-  var TRIAGE_LABELS = { inbox: "Needs Triage", priority: "Priority Monitoring", watch: "Watch for Movement or Changes" };
-  var TRIAGE_SHORT = { inbox: "Needs Triage", priority: "Priority Monitoring", watch: "Watch for Movement" };
+  var TRIAGE_LABELS = { inbox: "Home (Needs Triage)", priority: "Priority Monitoring", watch: "Watch for Movement or Changes" };
+  var TRIAGE_SHORT = { inbox: "Home (Needs Triage)", priority: "Priority Monitoring", watch: "Watch for Movement" };
   var triageOverrides = {};
   try { triageOverrides = JSON.parse(localStorage.getItem(TRIAGE_KEY) || "{}") || {}; } catch (e) { triageOverrides = {}; }
   if (typeof triageOverrides !== "object" || Array.isArray(triageOverrides)) triageOverrides = {};
@@ -135,9 +135,66 @@
       if (value !== "inbox") toast(billShortName(bill) + " is already in " + TRIAGE_SHORT[value]);
       return;
     }
+    var leavesList = !!state.triage && state.triage !== "all" && value !== state.triage;
+    var exitDir = value === "priority" ? "right" : (value === "watch" ? "left" : (prev === "priority" ? "left" : "right"));
     setTriage(bill, value);
     if (value === "priority") checkFirstPriority(bill);
-    render();
+    function finish() {
+      render();
+      afterMove(bill, value, prev, withUndo);
+    }
+    if (leavesList) {
+      updateTriageTabs();
+      animateTriageExit(bill.id, exitDir, finish);
+    } else {
+      finish();
+    }
+  }
+
+  // Smoothly slide and fade a card out of the current list (skipped when the user prefers reduced motion).
+  var TRIAGE_EXIT_MS = 200;
+  var exitSeq = 0;
+  function prefersReducedMotion() {
+    try { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) { return false; }
+  }
+  function findWrap(id) {
+    var wraps = document.querySelectorAll("#bill-list .swipe-wrap");
+    for (var i = 0; i < wraps.length; i++) if (wraps[i].getAttribute("data-bill-id") === id) return wraps[i];
+    return null;
+  }
+  function animateTriageExit(id, dir, done) {
+    var seq = ++exitSeq;
+    var wrap = findWrap(id);
+    if (!wrap || prefersReducedMotion()) { done(); return; }
+    var cardEl = wrap.querySelector(".card");
+    var h = wrap.offsetHeight;
+    wrap.classList.add("triage-leaving", "triage-leaving-" + dir);
+    wrap.style.height = h + "px";
+    if (cardEl) {
+      cardEl.style.transition = "";
+      cardEl.style.transform = "";
+      void wrap.offsetWidth;
+      cardEl.style.transform = "translateX(" + (dir === "right" ? "" : "-") + "105%)";
+      cardEl.style.opacity = "0";
+    }
+    requestAnimationFrame(function () {
+      wrap.style.height = "0px";
+      wrap.style.marginBottom = "-18px";
+      wrap.style.opacity = "0";
+    });
+    setTimeout(function () { if (seq === exitSeq) done(); }, TRIAGE_EXIT_MS);
+  }
+
+  function focusBillSoon(id) {
+    setTimeout(function () {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.setAttribute("tabindex", "-1");
+      try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+    }, 0);
+  }
+
+  function afterMove(bill, value, prev, withUndo) {
     var msg = value === "inbox" ? "Moved " + billShortName(bill) + " back to Needs Triage" :
       "Moved " + billShortName(bill) + " to " + TRIAGE_SHORT[value];
     if (withUndo === false) { toast(msg); return; }
@@ -145,6 +202,7 @@
       setTriage(bill, prev);
       render();
       toast("Undone. " + billShortName(bill) + " is back in " + TRIAGE_SHORT[prev]);
+      focusBillSoon(bill.id);
     });
   }
 
@@ -613,17 +671,42 @@
     return true;
   }
 
+  function triageCounts() {
+    var bills = (data && data.bills) || [];
+    var counts = { inbox: 0, priority: 0, watch: 0, all: bills.length };
+    bills.forEach(function (b) { counts[getTriage(b)]++; });
+    return counts;
+  }
+
+  function caughtUpHtml() {
+    var c = triageCounts();
+    function jump(tab, label, cls) {
+      return '<button type="button" class="btn secondary caught-up-jump ' + cls + '" data-triage-jump="' + tab + '">' +
+        esc(label) + ' <span class="caught-up-count">(' + c[tab] + ')</span></button>';
+    }
+    return '<div class="empty caught-up" role="status">' +
+      '<p class="caught-up-title">All caught up</p>' +
+      '<p class="caught-up-text">You have triaged every bill currently on the tracker.</p>' +
+      '<div class="caught-up-actions">' +
+      jump("priority", "Priority Monitoring", "caught-up-priority") +
+      jump("watch", "Watch for Movement", "caught-up-watch") +
+      jump("all", "All Bills", "caught-up-all") +
+      '</div></div>';
+  }
+
   function render() {
     flushNotes();
     updateFlagChip();
     updateTriageTabs();
     var list = document.getElementById("bill-list");
     var bills = sortBills((data.bills || []).filter(matches));
+    var inboxTotal = ((data && data.bills) || []).filter(function (b) { return getTriage(b) === "inbox"; }).length;
     list.innerHTML = bills.length ? bills.map(card).join("") :
+      (state.triage === "inbox" && inboxTotal === 0 && ((data && data.bills) || []).length ? caughtUpHtml() :
       (state.triage && state.triage !== "all" ? '<div class="empty">No bills in ' + esc(TRIAGE_LABELS[state.triage]) + ' match these filters.' +
         (state.triage === "inbox" ? " Swipe a bill right for Priority Monitoring or left for Watch for Movement, or use the buttons on a bill card." : "") + '</div>' :
       state.flag === "flagged" ? '<div class="empty">No flagged bills match these filters. Use the Flag button on a bill card to flag it.</div>' :
-        '<div class="empty">No bills match these filters.</div>');
+        '<div class="empty">No bills match these filters.</div>'));
     var total = (data.bills || []).length;
     document.getElementById("result-count").textContent =
       "Showing " + bills.length + " of " + total + " bill" + (total === 1 ? "" : "s") +
@@ -700,6 +783,14 @@
     bindSwipe();
     bindNotes();
     document.getElementById("bill-list").addEventListener("click", function (e) {
+      var tj = e.target.closest("[data-triage-jump]");
+      if (tj) {
+        state.triage = tj.getAttribute("data-triage-jump");
+        render();
+        var tabBtn = document.querySelector('#triage-tabs [data-triage-tab="' + state.triage + '"]');
+        if (tabBtn) tabBtn.focus();
+        return;
+      }
       var tr = e.target.closest("[data-triage-set]");
       if (tr) {
         var tbill = findBillById(tr.getAttribute("data-triage-id"));
@@ -814,7 +905,7 @@
   }
 
   function resetFilters() {
-    state = { stance: "all", stage: "all", jurisdiction: "all", issue: "all", flag: "all", triage: "all", q: "", sort: state.sort };
+    state = { stance: "all", stage: "all", jurisdiction: "all", issue: "all", flag: "all", triage: "inbox", q: "", sort: state.sort };
     setChip("flag-chips", "data-flag", "all");
     setChip("stance-chips", "data-stance", "all");
     setChip("stage-chips", "data-stage", "all");

@@ -428,3 +428,26 @@ details.action-details .action-block { margin-top: 0; border-top: 0; padding: 10
 }
 .notes-input:focus { outline: 3px solid #9fd3bb; outline-offset: 1px; border-color: var(--brand); background: #fff; }
 .notes-input::placeholder { color: #8a948e; }
+
+/* Triage exit animation (card slides and fades out of the current list) */
+.swipe-wrap.triage-leaving {
+  pointer-events: none;
+  transition: height .2s ease, margin-bottom .2s ease, opacity .2s ease;
+}
+.swipe-wrap.triage-leaving .card { transition: transform .2s ease, opacity .2s ease; }
+.swipe-wrap.triage-leaving .swipe-bg { opacity: 1; }
+.swipe-wrap.triage-leaving-right .swipe-bg { background: #dfe9f7; }
+.swipe-wrap.triage-leaving-left .swipe-bg { background: #fbeed2; }
+.swipe-wrap.triage-leaving-right .swipe-hint-priority { opacity: 1; }
+.swipe-wrap.triage-leaving-left .swipe-hint-watch { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .swipe-wrap.triage-leaving, .swipe-wrap.triage-leaving .card { transition: none; }
+}
+
+/* "All caught up" empty state on Home (Needs Triage) */
+.caught-up { padding: 36px 20px; }
+.caught-up-title { margin: 0 0 6px; font-size: 1.35rem; font-weight: 700; color: var(--brand, #1f6b45); }
+.caught-up-text { margin: 0 0 18px; color: var(--muted); }
+.caught-up-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.caught-up-jump { cursor: pointer; font: inherit; font-weight: 600; }
+.caught-up-count { font-weight: 700; }
