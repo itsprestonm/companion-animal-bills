@@ -82,12 +82,46 @@ def classify(text, kw):
     hard = [t for t in kw["exclude"]["hard"] if _has(t, text)]
     if hard:
         return None
-    cats = [c for c, terms in kw["include"].items() if any(_has(t, text) for t in terms)]
-    if not cats:
+    hits = {}
+    for c, terms in kw["include"].items():
+        found = [t for t in terms if _has(t, text)]
+        if found:
+            hits[c] = found
+    for rule in kw.get("combo_rules", []):
+        if all(_has(t, text) for t in rule["all"]):
+            hits.setdefault(rule["category"], []).append(" + ".join(rule["all"]))
+    if not hits:
         return None
+    cats = [c for c in kw["include"].keys() if c in hits]
     livestock = [t for t in kw["exclude"]["livestock_agriculture"] if _has(t, text)]
     review = [t for t in kw.get("soft_review", []) if _has(t, text)]
-    return {"categories": cats, "needs_review": bool(livestock or review), "review_terms": livestock + review}
+    return {"categories": cats, "needs_review": bool(livestock or review), "review_terms": livestock + review,
+            "issue": suggest_issue(cats, hits, kw)}
+
+
+GENERAL_CATEGORY = "companion animals and shelter/rescue access"
+# General companion-animal terms that point to the Companion Animals tag rather than Misc.
+COMPANION_CORE = {
+    "companion animal", "companion animals", "animal shelter", "animal shelters", "animal rescue", "shelter animal",
+    "releasing agency", "animal control", "service animal", "assistance animal", "emotional support animal",
+    "pet food", "animal cruelty", "animal abuse", "tethering", "dog fighting",
+}
+
+
+def suggest_issue(cats, hits, kw):
+    """Pick one site issue tag. Specific buckets win; general pet bills go to Companion Animals or Misc."""
+    labels = kw.get("issue_labels", {})
+    for c in ["dog bite and dangerous dogs", "breed-specific legislation", "cat declawing", "community cats",
+              "pet-inclusive housing", "veterinary access to care"]:
+        if c in cats:
+            # Housing breed or weight limits stay with pet-inclusive housing unless the bill is about dog bites.
+            if c == "breed-specific legislation" and "pet-inclusive housing" in cats:
+                return labels.get("pet-inclusive housing", "Pet-Inclusive Housing")
+            return labels.get(c, c)
+    general = set(hits.get(GENERAL_CATEGORY, []))
+    if general & COMPANION_CORE:
+        return labels.get("companion animals", "Companion Animals")
+    return labels.get("misc", "Misc")
 
 
 # ---------------- sources ----------------
@@ -263,7 +297,7 @@ def src_openstates(log):
         return []
     out = []
     kw = load_keywords()
-    queries = ["animal", "pet", "dog", "cat", "veterinary", "declaw", "breed"]
+    queries = ["animal", "pet", "dog", "cat", "veterinary", "declaw", "breed", "dog bite", "dangerous dog", "vicious dog"]
     seen = set()
     for q in queries:
         page = 1
@@ -302,7 +336,7 @@ def src_legiscan(log):
         return []
     out = []
     kw = load_keywords()
-    for q in ["companion animal", "pet", "veterinary", "declaw", "community cats", "breed specific"]:
+    for q in ["companion animal", "pet", "veterinary", "declaw", "community cats", "breed specific", "dog bite", "dangerous dog", "vicious dog"]:
         params = urllib.parse.urlencode({"key": key, "op": "getSearchRaw", "state": "ALL", "query": q, "year": 2})
         try:
             data = json.loads(fetch("https://api.legiscan.com/?" + params, retries=1))
@@ -356,6 +390,7 @@ def main():
                 if not c:
                     continue
                 b["categories"] = c["categories"]
+                b["issue"] = c["issue"]
                 b["needs_review"] = c["needs_review"]
                 b["review_terms"] = c["review_terms"]
                 found[b["key"]] = b
@@ -388,7 +423,7 @@ def main():
     for b in sorted(new, key=lambda x: x["key"]):
         flag = " (already on site)" if (b["jurisdiction"] + " " + b["number"]).lower() in tracked else ""
         rv = " [needs review: %s]" % ", ".join(b["review_terms"]) if b.get("needs_review") else ""
-        lines.append("- **%s**%s%s: %s | %s | %s | %s" % (b["key"], flag, rv, b["title"], b.get("status", ""), ", ".join(b["categories"]), b.get("url", "")))
+        lines.append("- **%s**%s%s: %s | %s | suggested issue: %s | matched: %s | %s" % (b["key"], flag, rv, b["title"], b.get("status", ""), b.get("issue", ""), ", ".join(b["categories"]), b.get("url", "")))
     lines += ["", "## Changed status (%d)" % len(changed), ""]
     for b in sorted(changed, key=lambda x: x["key"]):
         lines.append("- **%s**: %s | now: %s | %s" % (b["key"], b["title"], b.get("status", ""), b.get("url", "")))

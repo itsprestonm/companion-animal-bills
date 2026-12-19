@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Plain-language tracker of federal and state bills on companion animals, pet-inclusive housing, veterinary access to care, community cats, cat declawing, and breed laws, with ways to take action.">
+  <meta name="description" content="Plain-language tracker of federal and state bills on companion animals, pet-inclusive housing, veterinary access to care, community cats, cat declawing, breed laws, and dog bite and dangerous dog laws, with ways to take action.">
   <title>National Companion Animal Bill Action Tracker</title>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -12,7 +12,7 @@
     <div class="wrap">
       <p class="eyebrow">Federal and state legislation &middot; 2027 sessions</p>
       <h1>National Companion Animal Bill Action Tracker</h1>
-      <p class="sub">Plain-language updates on bills about companion animals, pet-inclusive housing, veterinary access to care, community cats, cat declawing, and breed laws, and how you can take action at each stage.</p>
+      <p class="sub">Plain-language updates on bills about companion animals, pet-inclusive housing, veterinary access to care, community cats, cat declawing, breed laws, and dog bite and dangerous dog laws, and how you can take action at each stage. Other pet bills are listed under Companion Animals or Misc.</p>
       <p class="sub note">Bills are checked on official legislature and Congress websites. Puppy mill, commercial breeder, pet store sale, and livestock bills are not tracked here.</p>
     </div>
   </header>
@@ -48,7 +48,9 @@
           <button type="button" data-issue="Community Cats" class="chip" aria-pressed="false">Community Cats</button>
           <button type="button" data-issue="Cat Declawing" class="chip" aria-pressed="false">Cat Declawing</button>
           <button type="button" data-issue="BSL / Breed Laws" class="chip" aria-pressed="false">BSL / Breed Laws</button>
+          <button type="button" data-issue="Dog Bite &amp; Dangerous Dog" class="chip" aria-pressed="false">Dog Bite &amp; Dangerous Dog</button>
           <button type="button" data-issue="Companion Animals" class="chip" aria-pressed="false">Companion Animals</button>
+          <button type="button" data-issue="Misc" class="chip" aria-pressed="false">Misc</button>
         </div>
       </div>
       <div class="filter-group">
@@ -69,6 +71,15 @@
           <button type="button" data-stage="Committee" class="chip" aria-pressed="false">Committee</button>
           <button type="button" data-stage="Floor" class="chip" aria-pressed="false">Floor</button>
         </div>
+      </div>
+      <div class="filter-group">
+        <label for="sort">Sort by</label>
+        <select id="sort">
+          <option value="updated-desc" selected>Most recent update (newest first)</option>
+          <option value="filed-desc">File date (newest first)</option>
+          <option value="filed-asc">File date (oldest first)</option>
+          <option value="status">Bill status (Floor, Committee, Subcommittee, Pre-filed)</option>
+        </select>
       </div>
     </section>
 

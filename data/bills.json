@@ -1,9 +1,9 @@
 {
   "meta": {
     "site_title": "National Companion Animal Bill Action Tracker",
-    "scope": "Federal and state bills on companion animals, pet-inclusive housing, veterinary access to care, community cats, cat declawing, and breed-specific legislation. Excludes puppy mill, commercial breeder, pet store sale, and livestock bills.",
+    "scope": "Federal and state bills on companion animals, pet-inclusive housing, veterinary access to care, community cats, cat declawing, breed-specific legislation, and dog bite and dangerous dog laws. Other pet bills are listed under Companion Animals or Misc. Excludes puppy mill, commercial breeder, pet store sale, and livestock bills.",
     "find_your_legislator_url": "https://www.congress.gov/members/find-your-member",
-    "last_updated": "December 17, 2026 (CT)",
+    "last_updated": "December 18, 2026 (CT)",
     "jurisdictions": {
       "Federal": {
         "find_legislator_url": "https://www.congress.gov/members/find-your-member",
@@ -33,6 +33,7 @@
       "issue": "Pet-Inclusive Housing",
       "official_url": "https://www.congress.gov/bill/119th-congress/senate-bill/4361",
       "official_url_label": "Official bill page on congress.gov",
+      "filed_date": "2026-04-21",
       "summary": "This bill changes the rules for pets in federal public housing. It says the reasonable requirements a public housing agency may place on pet owners can include a pet deposit, but the deposit could not be more than 10 percent of the tenant's monthly base rent and would be spread over at least 3 months of rent. Any unused deposit would be returned within 30 days after the tenant moves out. Agencies could still limit the number of animals based on unit size, and could bar species or individual animals prohibited by law or declared a threat by a court. The requirements could not include any ban based on an animal's breed, size, or weight.",
       "status": "Introduced in the Senate on April 21, 2026, and referred to the Senate Committee on Banking, Housing, and Urban Affairs. An identical House bill, H.R. 8378, was referred to the House Committee on Financial Services.",
       "stage": "Committee",
@@ -40,6 +41,7 @@
       "stance_note": "Stance: Watch. No Support or Oppose position has been set yet.",
       "last_action": "Read twice and referred to the Committee on Banking, Housing, and Urban Affairs",
       "last_action_date": "April 21, 2026",
+      "last_action_date_iso": "2026-04-21",
       "find_legislator_url": "https://www.congress.gov/members/find-your-member",
       "find_legislator_label": "Find Your Member (Congress.gov)",
       "actions": {
@@ -96,6 +98,7 @@
       "issue": "Cat Declawing",
       "official_url": "https://www.congress.gov/bill/119th-congress/house-resolution/985",
       "official_url_label": "Official bill page on congress.gov",
+      "filed_date": "2026-01-09",
       "summary": "This is a House resolution, which expresses the opinion of the House and does not change the law. It expresses opposition to declawing cats (onychectomy) as an elective surgery. It describes declawing and tendonectomy as painful procedures that can lead to lasting pain and behavior problems, and it notes that scratching is a normal cat behavior.",
       "status": "Submitted in the House on January 9, 2026, and referred to the House Committee on Agriculture. Referred to the Subcommittee on Livestock, Dairy, and Poultry on January 13, 2026.",
       "stage": "Subcommittee",
@@ -103,6 +106,7 @@
       "stance_note": "Stance: Watch. No Support or Oppose position has been set yet.",
       "last_action": "Referred to the Subcommittee on Livestock, Dairy, and Poultry",
       "last_action_date": "January 13, 2026",
+      "last_action_date_iso": "2026-01-13",
       "find_legislator_url": "https://www.congress.gov/members/find-your-member",
       "find_legislator_label": "Find Your Member (Congress.gov)",
       "actions": {
@@ -153,6 +157,7 @@
       "issue": "Companion Animals",
       "official_url": "https://www.congress.gov/bill/119th-congress/senate-bill/1939",
       "official_url_label": "Official bill page on congress.gov",
+      "filed_date": "2025-06-04",
       "summary": "This bill gives liability protection to people and businesses that donate pet food and pet supplies in good faith to nonprofit organizations, such as animal shelters, or to state or local governments. The protection applies to donated food and supplies that meet quality and labeling standards.",
       "status": "Passed the Senate without amendment by unanimous consent on December 8, 2026. Passed the House on December 16, 2026, by voice vote under suspension of the rules. As of December 17, 2026 (CT), the bill status record does not show it signed into law.",
       "stage": "Floor",
@@ -160,6 +165,7 @@
       "stance_note": "Stance: Watch. No Support or Oppose position has been set yet.",
       "last_action": "Passed the House by voice vote under suspension of the rules",
       "last_action_date": "December 16, 2026",
+      "last_action_date_iso": "2026-12-16",
       "find_legislator_url": "https://www.congress.gov/members/find-your-member",
       "find_legislator_label": "Find Your Member (Congress.gov)",
       "actions": {
@@ -203,6 +209,7 @@
       "issue": "Cat Declawing",
       "official_url": "https://capitol.texas.gov/BillLookup/History.aspx?LegSess=90R&Bill=HB1128",
       "official_url_label": "Official bill page on capitol.texas.gov",
+      "filed_date": "2026-11-12",
       "summary": "This bill would ban procedures that prevent a cat's claw from working normally, including onychectomy (declawing), tendonectomy, and removing part of a paw or toe to remove the claw. Nail filing, nail trimming, and temporary nail caps would still be allowed. An exception applies when a licensed veterinarian documents that the procedure is medically necessary for the cat's health, or when it is done to protect the life or health of an owner or household member with a diagnosed condition that could worsen if the cat scratches them. A violation would carry a civil penalty of $500.",
       "status": "Pre-filed in the Texas House on November 12, 2026, for the 90th Legislature, which convenes in January 2027. Not yet referred to a committee.",
       "stage": "Pre-filed",
@@ -210,6 +217,7 @@
       "stance_note": "Stance: Watch. No Support or Oppose position has been set yet.",
       "last_action": "Filed (House)",
       "last_action_date": "November 12, 2026",
+      "last_action_date_iso": "2026-11-12",
       "find_legislator_url": "https://wrm.capitol.texas.gov/",
       "find_legislator_label": "Who Represents Me? (Texas)",
       "actions": {
@@ -250,6 +258,7 @@
       "issue": "Community Cats",
       "official_url": "https://capitol.texas.gov/BillLookup/History.aspx?LegSess=90R&Bill=SB420",
       "official_url_label": "Official bill page on capitol.texas.gov",
+      "filed_date": "2026-11-18",
       "summary": "This bill would create a state grant program, run by the Department of State Health Services or its designee, to award grants to counties and cities to help control local stray dog and cat populations through sterilization. It would also let counties and cities run or fund voluntary dog and cat sterilization programs. Counties and cities could not require an owner to surrender a dog or cat for sterilization. Grant recipients would report each year on grant money spent and the number of stray dogs and cats sterilized.",
       "status": "Pre-filed in the Texas Senate on November 18, 2026, for the 90th Legislature, which convenes in January 2027. Not yet referred to a committee.",
       "stage": "Pre-filed",
@@ -257,6 +266,7 @@
       "stance_note": "Stance: Watch. No Support or Oppose position has been set yet.",
       "last_action": "Filed (Senate)",
       "last_action_date": "November 18, 2026",
+      "last_action_date_iso": "2026-11-18",
       "find_legislator_url": "https://wrm.capitol.texas.gov/",
       "find_legislator_label": "Who Represents Me? (Texas)",
       "actions": {
@@ -298,6 +308,7 @@
       "issue": "Companion Animals",
       "official_url": "https://house.mo.gov/Bill.aspx?bill=HB188&year=2027&code=R",
       "official_url_label": "Official bill page on house.mo.gov",
+      "filed_date": "2026-12-01",
       "summary": "This bill would make it a class B misdemeanor to tether or chain a dog in certain ways. It covers keeping a dog tethered while no competent person is there to supervise, tethering without shelter from extreme weather, adequate food, or unfrozen water, tethering in an unsafe or unsanitary area, tethering for at least 30 minutes at a time and more than 3 hours in a day, and using a tether that is too short or not attached with a proper collar or harness. It would not apply to dogs restrained at camping or recreation areas or temporarily while hunting. Walking a dog on a leash is not tethering under the bill.",
       "status": "Pre-filed in the Missouri House on December 1, 2026, for the 2027 session. No hearing is scheduled.",
       "stage": "Pre-filed",
@@ -305,6 +316,7 @@
       "stance_note": "Stance: Watch. No Support or Oppose position has been set yet.",
       "last_action": "Prefiled (H)",
       "last_action_date": "December 1, 2026",
+      "last_action_date_iso": "2026-12-01",
       "find_legislator_url": "https://www.senate.mo.gov/BillTracking/LegislatorLookup/",
       "find_legislator_label": "Missouri Legislator Lookup",
       "actions": {
@@ -322,6 +334,302 @@
           "talking_points": [
             "I am following Missouri HB 188, which would set limits on tethering or chaining dogs.",
             "As I understand it, the bill focuses on unsupervised tethering and tethering without shelter, food, or water.",
+            "Please let me know when the bill is assigned to a committee and scheduled for a hearing."
+          ]
+        },
+        "committee": {
+          "active": true,
+          "pending": "Not assigned to a committee yet."
+        },
+        "floor": {
+          "active": true,
+          "pending": "Not on the House floor yet."
+        }
+      }
+    },
+    {
+      "id": "tx-hb785",
+      "jurisdiction": "Texas",
+      "chamber": "House",
+      "number": "HB 785",
+      "title": "Relating to an attack by a dangerous dog; increasing criminal penalties.",
+      "issue": "Dog Bite & Dangerous Dog",
+      "official_url": "https://capitol.texas.gov/BillLookup/History.aspx?LegSess=90R&Bill=HB785",
+      "official_url_label": "Official bill page on capitol.texas.gov",
+      "filed_date": "2026-11-09",
+      "summary": "This bill would change the penalties when a dog attacks a person. An owner could be charged if, with criminal negligence, the owner fails to secure the dog and the dog makes an unprovoked attack away from the owner's property that causes bodily injury, and also if the owner knows the dog is a dangerous dog and it makes an unprovoked attack away from a secure enclosure. Under the bill, an attack that causes bodily injury would be a Class B misdemeanor, an attack that causes serious bodily injury would be a third degree felony, and an attack that causes death would stay a second degree felony. The bill would also keep witness identifying information in dangerous dog cases confidential, require animal control in certain large urban counties' main city to investigate reported dangerous dog incidents, and raise a repeat violation of dangerous dog owner requirements to a Class A misdemeanor.",
+      "status": "Pre-filed in the Texas House on November 9, 2026, for the 90th Legislature, which convenes in January 2027. Not yet referred to a committee.",
+      "stage": "Pre-filed",
+      "stance": "Watch",
+      "stance_note": "Stance: Watch. No Support or Oppose position has been set yet.",
+      "last_action": "Filed (House)",
+      "last_action_date": "November 9, 2026",
+      "last_action_date_iso": "2026-11-09",
+      "find_legislator_url": "https://wrm.capitol.texas.gov/",
+      "find_legislator_label": "Who Represents Me? (Texas)",
+      "actions": {
+        "prefiled": {
+          "active": true,
+          "status": "Pre-filed. The 90th Texas Legislature convenes January 12, 2027. The bill has not been referred to a committee yet.",
+          "sponsors": [
+            {
+              "name": "Rep. Elizabeth \"Liz\" Campos",
+              "role": "Author (House)",
+              "party_district": "District 119",
+              "email": "",
+              "contact_url": "https://house.texas.gov/members/3950",
+              "contact_note": "Contact form on the official member page."
+            }
+          ],
+          "talking_points": [
+            "I am following Texas HB 785, which would change the criminal penalties for attacks by dangerous dogs.",
+            "As I understand it, the bill would make an attack causing bodily injury a Class B misdemeanor and an attack causing serious bodily injury a third degree felony.",
+            "Please let me know when the bill is referred to a committee and scheduled for a hearing."
+          ]
+        },
+        "committee": {
+          "active": true,
+          "pending": "Not referred to a committee yet."
+        },
+        "floor": {
+          "active": true,
+          "pending": "Not on the House floor yet."
+        }
+      }
+    },
+    {
+      "id": "tx-hb1410",
+      "jurisdiction": "Texas",
+      "chamber": "House",
+      "number": "HB 1410",
+      "title": "Relating to the seizure and impoundment of a dangerous or aggressive dog in the municipality's extraterritorial jurisdiction.",
+      "issue": "Dog Bite & Dangerous Dog",
+      "official_url": "https://capitol.texas.gov/BillLookup/History.aspx?LegSess=90R&Bill=HB1410",
+      "official_url_label": "Official bill page on capitol.texas.gov",
+      "filed_date": "2026-12-08",
+      "summary": "This bill would let a city animal control authority seize and impound a dangerous or aggressive dog in the city's extraterritorial jurisdiction, the unincorporated area just outside city limits, until a court decides what happens to the dog. It could do this if at least two residents from different households there submit signed, notarized affidavits saying a dangerous or aggressive dog has repeatedly attacked humans, domestic animals, or livestock and makes the area unsafe, and if no animal control authority there handles dangerous or aggressive dogs. The bill defines an aggressive dog as one that makes an unprovoked attack on a domestic animal or livestock, causing bodily injury, outside the enclosure where the dog is usually kept.",
+      "status": "Pre-filed in the Texas House on December 8, 2026, for the 90th Legislature, which convenes in January 2027. Not yet referred to a committee.",
+      "stage": "Pre-filed",
+      "stance": "Watch",
+      "stance_note": "Stance: Watch. No Support or Oppose position has been set yet.",
+      "last_action": "Filed (House)",
+      "last_action_date": "December 8, 2026",
+      "last_action_date_iso": "2026-12-08",
+      "find_legislator_url": "https://wrm.capitol.texas.gov/",
+      "find_legislator_label": "Who Represents Me? (Texas)",
+      "actions": {
+        "prefiled": {
+          "active": true,
+          "status": "Pre-filed. The 90th Texas Legislature convenes January 12, 2027. The bill has not been referred to a committee yet.",
+          "sponsors": [
+            {
+              "name": "Rep. Barbara Gervin-Hawkins",
+              "role": "Author (House)",
+              "party_district": "District 120",
+              "email": "",
+              "contact_url": "https://house.texas.gov/members/3445",
+              "contact_note": "Contact form on the official member page."
+            }
+          ],
+          "talking_points": [
+            "I am following Texas HB 1410, which would let city animal control seize and impound dangerous or aggressive dogs in a city's extraterritorial jurisdiction.",
+            "As I understand it, action would require notarized affidavits from at least two residents from different households.",
+            "Please let me know when the bill is referred to a committee and scheduled for a hearing."
+          ]
+        },
+        "committee": {
+          "active": true,
+          "pending": "Not referred to a committee yet."
+        },
+        "floor": {
+          "active": true,
+          "pending": "Not on the House floor yet."
+        }
+      }
+    },
+    {
+      "id": "tx-hb1507",
+      "jurisdiction": "Texas",
+      "chamber": "House",
+      "number": "HB 1507",
+      "title": "Relating to the establishment of a statewide dangerous dog registry.",
+      "issue": "Dog Bite & Dangerous Dog",
+      "official_url": "https://capitol.texas.gov/BillLookup/History.aspx?LegSess=90R&Bill=HB1507",
+      "official_url_label": "Official bill page on capitol.texas.gov",
+      "filed_date": "2026-12-16",
+      "summary": "This bill would have the Texas Department of Public Safety set up a public, searchable statewide registry of dogs that an animal control authority has determined to be dangerous. It would apply to animal control authorities in cities with more than 100,000 people. For each dog, the registry would list items such as rabies vaccination, secure enclosure, liability insurance, identification, spay or neuter status, the dog's name and photo, the county, and the owner's name and the address where the dog is kept. A city could approve leaving out some or all of that information.",
+      "status": "Pre-filed in the Texas House on December 16, 2026, for the 90th Legislature, which convenes in January 2027. Not yet referred to a committee.",
+      "stage": "Pre-filed",
+      "stance": "Watch",
+      "stance_note": "Stance: Watch. No Support or Oppose position has been set yet.",
+      "last_action": "Filed (House)",
+      "last_action_date": "December 16, 2026",
+      "last_action_date_iso": "2026-12-16",
+      "find_legislator_url": "https://wrm.capitol.texas.gov/",
+      "find_legislator_label": "Who Represents Me? (Texas)",
+      "actions": {
+        "prefiled": {
+          "active": true,
+          "status": "Pre-filed. The 90th Texas Legislature convenes January 12, 2027. The bill has not been referred to a committee yet.",
+          "sponsors": [
+            {
+              "name": "Rep. Elizabeth \"Liz\" Campos",
+              "role": "Author (House)",
+              "party_district": "District 119",
+              "email": "",
+              "contact_url": "https://house.texas.gov/members/3950",
+              "contact_note": "Contact form on the official member page."
+            }
+          ],
+          "talking_points": [
+            "I am following Texas HB 1507, which would create a statewide registry of dogs determined to be dangerous.",
+            "As I understand it, the registry would apply to animal control authorities in cities with more than 100,000 people.",
+            "Please let me know when the bill is referred to a committee and scheduled for a hearing."
+          ]
+        },
+        "committee": {
+          "active": true,
+          "pending": "Not referred to a committee yet."
+        },
+        "floor": {
+          "active": true,
+          "pending": "Not on the House floor yet."
+        }
+      }
+    },
+    {
+      "id": "tx-sb566",
+      "jurisdiction": "Texas",
+      "chamber": "Senate",
+      "number": "SB 566",
+      "title": "Relating to an attack by a dangerous dog.",
+      "issue": "Dog Bite & Dangerous Dog",
+      "official_url": "https://capitol.texas.gov/BillLookup/History.aspx?LegSess=90R&Bill=SB566",
+      "official_url_label": "Official bill page on capitol.texas.gov",
+      "filed_date": "2026-12-17",
+      "summary": "This bill would change how animal control decides whether a dog is dangerous. Instead of relying only on sworn witness statements, animal control could investigate by observing and documenting the dog's behavior or by examining sworn witness statements. The bill would also keep witness identifying information confidential, except for disclosure to enforce the dangerous dog law. It would take effect September 1, 2027.",
+      "status": "Pre-filed in the Texas Senate on December 17, 2026, for the 90th Legislature, which convenes in January 2027. Not yet referred to a committee.",
+      "stage": "Pre-filed",
+      "stance": "Watch",
+      "stance_note": "Stance: Watch. No Support or Oppose position has been set yet.",
+      "last_action": "Filed (Senate); received by the Secretary of the Senate",
+      "last_action_date": "December 17, 2026",
+      "last_action_date_iso": "2026-12-17",
+      "find_legislator_url": "https://wrm.capitol.texas.gov/",
+      "find_legislator_label": "Who Represents Me? (Texas)",
+      "actions": {
+        "prefiled": {
+          "active": true,
+          "status": "Pre-filed. The 90th Texas Legislature convenes January 12, 2027. The bill has not been referred to a committee yet.",
+          "sponsors": [
+            {
+              "name": "Sen. José Menéndez",
+              "role": "Author (Senate)",
+              "party_district": "Democrat, District 26",
+              "email": "",
+              "contact_url": "https://senate.texas.gov/member.php?d=26",
+              "contact_note": "Contact form on the official member page."
+            }
+          ],
+          "talking_points": [
+            "I am following Texas SB 566, which would change how animal control determines whether a dog is dangerous.",
+            "As I understand it, animal control could rely on observing and documenting the dog's behavior or on sworn witness statements.",
+            "Please let me know when the bill is referred to a committee and scheduled for a hearing."
+          ]
+        },
+        "committee": {
+          "active": true,
+          "pending": "Not referred to a committee yet."
+        },
+        "floor": {
+          "active": true,
+          "pending": "Not on the Senate floor yet."
+        }
+      }
+    },
+    {
+      "id": "mo-hb111",
+      "jurisdiction": "Missouri",
+      "chamber": "House",
+      "number": "HB 111",
+      "title": "Modifies the offense of keeping a dangerous dog",
+      "issue": "Dog Bite & Dangerous Dog",
+      "official_url": "https://house.mo.gov/Bill.aspx?bill=HB111&year=2027&code=R",
+      "official_url_label": "Official bill page on house.mo.gov",
+      "filed_date": "2026-12-01",
+      "summary": "This bill would change Missouri's crime of keeping a dangerous dog. Today, the crime generally applies when a dog that has previously bitten a person or domestic animal without provocation bites again. Under the bill, owning or possessing a dog that has bitten any person, domestic animal, or livestock without provocation even once would be an infraction, and a later bite would be a class B misdemeanor, with higher penalties if a person is seriously injured or killed or a domestic animal or livestock dies. The bill would also add livestock to the law, let a court order the owner to pay medical bills or replacement costs, and allow a person to kill a dog that shows aggression putting them in fear for their life, the lives of others, or the life of a domestic animal or livestock. As under current law, a dog can be seized and later destroyed after certain serious attacks, and the owner can appeal.",
+      "status": "Pre-filed in the Missouri House on December 1, 2026, for the 2027 session. No hearing is scheduled.",
+      "stage": "Pre-filed",
+      "stance": "Watch",
+      "stance_note": "Stance: Watch. No Support or Oppose position has been set yet.",
+      "last_action": "Prefiled (H)",
+      "last_action_date": "December 1, 2026",
+      "last_action_date_iso": "2026-12-01",
+      "find_legislator_url": "https://www.senate.mo.gov/BillTracking/LegislatorLookup/",
+      "find_legislator_label": "Missouri Legislator Lookup",
+      "actions": {
+        "prefiled": {
+          "active": true,
+          "status": "Pre-filed. The Missouri 2027 session opens in January 2027. No hearing is scheduled.",
+          "sponsors": [
+            {
+              "name": "Rep. Bennie Cook",
+              "role": "Sponsor (House)",
+              "party_district": "Republican, District 143",
+              "email": "Bennie.Cook@house.mo.gov"
+            }
+          ],
+          "talking_points": [
+            "I am following Missouri HB 111, which would change the offense of keeping a dangerous dog.",
+            "As I understand it, a first unprovoked bite could become an infraction, and the bill would add livestock to the law.",
+            "Please let me know when the bill is assigned to a committee and scheduled for a hearing."
+          ]
+        },
+        "committee": {
+          "active": true,
+          "pending": "Not assigned to a committee yet."
+        },
+        "floor": {
+          "active": true,
+          "pending": "Not on the House floor yet."
+        }
+      }
+    },
+    {
+      "id": "mo-hb542",
+      "jurisdiction": "Missouri",
+      "chamber": "House",
+      "number": "HB 542",
+      "title": "Modifies provisions relating to offenses involving animals",
+      "issue": "Dog Bite & Dangerous Dog",
+      "official_url": "https://house.mo.gov/Bill.aspx?bill=HB542&year=2027&code=R",
+      "official_url_label": "Official bill page on house.mo.gov",
+      "filed_date": "2026-12-14",
+      "summary": "This bill would change Missouri's animal neglect and dangerous dog laws. Animal neglect would include failing to provide adequate control of an animal other than livestock, and penalties would increase if that failure leads to property damage, injury, or death of a person. For dangerous dogs, owning or possessing a dog that has bitten a person, domestic animal, or livestock without provocation once would be an infraction. A later bite or injury would be a class B misdemeanor, with higher penalties for serious injury or death. The bill would also add livestock, let a court order payment of medical bills or replacement costs, and allow a person to use force, including deadly force, reasonably necessary to stop a dog that is attacking or presents an imminent threat of death or serious physical injury.",
+      "status": "Pre-filed in the Missouri House on December 14, 2026, for the 2027 session. No hearing is scheduled.",
+      "stage": "Pre-filed",
+      "stance": "Watch",
+      "stance_note": "Stance: Watch. No Support or Oppose position has been set yet.",
+      "last_action": "Prefiled (H)",
+      "last_action_date": "December 14, 2026",
+      "last_action_date_iso": "2026-12-14",
+      "find_legislator_url": "https://www.senate.mo.gov/BillTracking/LegislatorLookup/",
+      "find_legislator_label": "Missouri Legislator Lookup",
+      "actions": {
+        "prefiled": {
+          "active": true,
+          "status": "Pre-filed. The Missouri 2027 session opens in January 2027. No hearing is scheduled.",
+          "sponsors": [
+            {
+              "name": "Rep. Jeff Shawan",
+              "role": "Sponsor (House)",
+              "party_district": "Republican, District 152",
+              "email": "Jeff.Shawan@house.mo.gov"
+            }
+          ],
+          "talking_points": [
+            "I am following Missouri HB 542, which would change the animal neglect and dangerous dog laws.",
+            "As I understand it, a first unprovoked dog bite could become an infraction, and failing to adequately control an animal could count as neglect.",
             "Please let me know when the bill is assigned to a committee and scheduled for a hearing."
           ]
         },

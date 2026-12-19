@@ -1,6 +1,26 @@
 {
-  "updated": "December 17, 2026 (CT)",
+  "updated": "December 18, 2026 (CT)",
   "posts": [
+    {
+      "id": "dog-bite-dangerous-dog-and-misc-filters-added",
+      "date": "December 18, 2026",
+      "title": "New issue filters, sorting, and dog bite and dangerous dog bills",
+      "category": "Site update",
+      "summary": "The tracker now has Dog Bite & Dangerous Dog and Misc issue filters, a Sort by menu, and a Most recent update line on every bill card. Six dog bite and dangerous dog bills from Texas and Missouri were added under Watch.",
+      "body": [
+        "The Issue filters now include Dog Bite & Dangerous Dog, for bills about dog bites, dog attacks, and dangerous, vicious, or aggressive dogs, kept separate from BSL / Breed Laws. A Misc filter covers other pet bills that do not fit one of the specific issue areas.",
+        "A Sort by menu lets you order bills by most recent update (newest first), file date (newest first), file date (oldest first), or bill status (Floor, Committee, Subcommittee, Pre-filed). Each bill card now shows a Most recent update line with the date and latest action from the official bill page.",
+        "Six pre-filed bills were added under Watch: Texas HB 785, HB 1410, HB 1507, and SB 566, and Missouri HB 111 and HB 542. Puppy mill, commercial breeder, pet store sale, and livestock bills are still not tracked here."
+      ],
+      "related_bills": [
+        "tx-hb785",
+        "tx-hb1410",
+        "tx-hb1507",
+        "tx-sb566",
+        "mo-hb111",
+        "mo-hb542"
+      ]
+    },
     {
       "id": "introducing-the-national-companion-animal-bill-action-tracker",
       "date": "December 17, 2026",

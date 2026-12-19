@@ -1,46 +1,336 @@
 {
-  "_comment": "Keyword rules for the National Companion Animal Bill Action Tracker monitor. Matching is case-insensitive. A bill is flagged when it matches at least one include category and no hard exclude term. Soft exclude terms flag the bill for manual review instead of dropping it.",
+  "_comment": "Keyword rules for the National Companion Animal Bill Action Tracker monitor. Matching is case-insensitive. A bill is flagged when it matches at least one include category and no hard exclude term. Soft exclude terms flag the bill for manual review instead of dropping it. Combo rules flag a bill only when every listed term is present (for example 'strict liability' together with 'dog'). The 'issue' field in the monitor output is the single site issue tag suggested for the bill.",
   "include": {
     "pet-inclusive housing": [
-      "pet deposit", "pet deposits", "pet fee", "pet fees", "pet rent", "pets in rental", "pets in housing",
-      "pet-inclusive", "pet inclusive", "pet-friendly housing", "pets in public housing", "breed restriction",
-      "breed restrictions", "weight restriction", "companion animals in housing", "pets belong with families"
+      "pet deposit",
+      "pet deposits",
+      "pet fee",
+      "pet fees",
+      "pet rent",
+      "pets in rental",
+      "pets in housing",
+      "pet-inclusive",
+      "pet inclusive",
+      "pet-friendly housing",
+      "pets in public housing",
+      "breed restriction",
+      "breed restrictions",
+      "weight restriction",
+      "companion animals in housing",
+      "pets belong with families"
     ],
     "veterinary access to care": [
-      "veterinary technician", "veterinary technicians", "registered veterinary technician", "vet tech",
-      "veterinary telemedicine", "veterinary telehealth", "telemedicine", "veterinarian-client-patient",
-      "access to veterinary care", "veterinary care", "spay", "neuter", "spaying", "neutering",
-      "sterilization", "low-cost veterinary", "veterinary professional", "veterinarians"
+      "veterinary technician",
+      "veterinary technicians",
+      "registered veterinary technician",
+      "vet tech",
+      "veterinary telemedicine",
+      "veterinary telehealth",
+      "telemedicine",
+      "veterinarian-client-patient",
+      "access to veterinary care",
+      "veterinary care",
+      "spay",
+      "neuter",
+      "spaying",
+      "neutering",
+      "sterilization",
+      "low-cost veterinary",
+      "veterinary professional",
+      "veterinarians"
     ],
     "community cats": [
-      "community cat", "community cats", "trap-neuter-return", "trap, neuter", "trap neuter return", "tnr",
-      "feral cat", "feral cats", "free-roaming cat", "free-roaming cats", "stray cat", "stray cats", "stray dog and cat"
+      "community cat",
+      "community cats",
+      "trap-neuter-return",
+      "trap, neuter",
+      "trap neuter return",
+      "tnr",
+      "feral cat",
+      "feral cats",
+      "free-roaming cat",
+      "free-roaming cats",
+      "stray cat",
+      "stray cats",
+      "stray dog and cat"
     ],
     "cat declawing": [
-      "declaw", "declawing", "onychectomy", "tendonectomy", "cat claw", "claw functioning"
+      "declaw",
+      "declawing",
+      "onychectomy",
+      "tendonectomy",
+      "cat claw",
+      "claw functioning"
     ],
     "breed-specific legislation": [
-      "breed-specific", "breed specific legislation", "breed-neutral", "specific breed", "breed of dog", "dangerous dog"
+      "breed-specific",
+      "breed specific legislation",
+      "breed-neutral",
+      "specific breed",
+      "breed of dog",
+      "breed ban",
+      "breed bans",
+      "banned breed",
+      "banned breeds",
+      "breed of cat"
+    ],
+    "dog bite and dangerous dogs": [
+      "dog bite",
+      "dog bites",
+      "dog-bite",
+      "dog bitten",
+      "bitten by a dog",
+      "dog attack",
+      "dog attacks",
+      "dangerous dog",
+      "dangerous dogs",
+      "vicious dog",
+      "vicious dogs",
+      "potentially dangerous dog",
+      "potentially dangerous dogs",
+      "aggressive dog",
+      "aggressive dogs",
+      "menacing dog",
+      "menacing dogs",
+      "nuisance dog",
+      "nuisance dogs",
+      "dog bite liability",
+      "bite liability",
+      "dog quarantine",
+      "quarantine of dogs",
+      "dangerous animal",
+      "dangerous animals",
+      "vicious animal",
+      "vicious animals",
+      "canine attack",
+      "canine attacks",
+      "animal bite",
+      "animal bites",
+      "animal attack",
+      "animal attacks",
+      "one-bite",
+      "one bite rule",
+      "one-bite rule",
+      "dangerous dog registry",
+      "dog attack penalties",
+      "keeping a dangerous dog",
+      "attack by a dangerous dog",
+      "dog owner liability",
+      "liability of dog owners",
+      "owner of a dog is liable"
     ],
     "companion animals and shelter/rescue access": [
-      "companion animal", "companion animals", "pet", "pets", "dog", "dogs", "cat", "cats", "kitten", "kittens",
-      "animal shelter", "animal shelters", "animal rescue", "shelter animal", "releasing agency", "animal control",
-      "service animal", "assistance animal", "emotional support animal", "pet food", "animal cruelty", "animal abuse",
-      "tethering", "dog fighting"
+      "companion animal",
+      "companion animals",
+      "pet",
+      "pets",
+      "dog",
+      "dogs",
+      "cat",
+      "cats",
+      "kitten",
+      "kittens",
+      "animal shelter",
+      "animal shelters",
+      "animal rescue",
+      "shelter animal",
+      "releasing agency",
+      "animal control",
+      "service animal",
+      "assistance animal",
+      "emotional support animal",
+      "pet food",
+      "animal cruelty",
+      "animal abuse",
+      "tethering",
+      "dog fighting"
     ]
   },
   "exclude": {
     "hard": [
-      "puppy mill", "puppy mills", "commercial breeder", "commercial breeders", "commercial dog breeder",
-      "dog breeder", "cat breeder", "breeding facility", "pet store", "pet stores", "pet shop", "pet shops",
-      "sold by pet stores", "retail sale of dogs", "retail sale of cats"
+      "puppy mill",
+      "puppy mills",
+      "commercial breeder",
+      "commercial breeders",
+      "commercial dog breeder",
+      "dog breeder",
+      "cat breeder",
+      "breeding facility",
+      "pet store",
+      "pet stores",
+      "pet shop",
+      "pet shops",
+      "sold by pet stores",
+      "retail sale of dogs",
+      "retail sale of cats",
+      "commercial dog breeders",
+      "dog breeders",
+      "cat breeders",
+      "breeding facilities",
+      "puppy mill cruelty"
     ],
     "livestock_agriculture": [
-      "livestock", "cattle", "bovine", "swine", "poultry", "dairy", "equine", "horse racing", "concentrated animal feeding",
-      "slaughter", "meat", "farm animal", "farm animals", "breeder deer", "aquaculture", "chronic wasting"
+      "livestock",
+      "cattle",
+      "bovine",
+      "swine",
+      "poultry",
+      "dairy",
+      "equine",
+      "horse racing",
+      "concentrated animal feeding",
+      "slaughter",
+      "meat",
+      "farm animal",
+      "farm animals",
+      "breeder deer",
+      "aquaculture",
+      "chronic wasting"
     ]
   },
   "soft_review": [
-    "wildlife", "hunting", "game animal", "endangered species"
-  ]
+    "wildlife",
+    "hunting",
+    "game animal",
+    "endangered species"
+  ],
+  "combo_rules": [
+    {
+      "all": [
+        "strict liability",
+        "dog"
+      ],
+      "category": "dog bite and dangerous dogs"
+    },
+    {
+      "all": [
+        "strict liability",
+        "dogs"
+      ],
+      "category": "dog bite and dangerous dogs"
+    },
+    {
+      "all": [
+        "provocation",
+        "dog"
+      ],
+      "category": "dog bite and dangerous dogs"
+    },
+    {
+      "all": [
+        "provocation",
+        "dogs"
+      ],
+      "category": "dog bite and dangerous dogs"
+    },
+    {
+      "all": [
+        "euthanasia",
+        "dangerous dog"
+      ],
+      "category": "dog bite and dangerous dogs"
+    },
+    {
+      "all": [
+        "euthanize",
+        "dangerous dog"
+      ],
+      "category": "dog bite and dangerous dogs"
+    },
+    {
+      "all": [
+        "destroyed",
+        "dangerous dog"
+      ],
+      "category": "dog bite and dangerous dogs"
+    },
+    {
+      "all": [
+        "muzzle",
+        "dog"
+      ],
+      "category": "dog bite and dangerous dogs"
+    },
+    {
+      "all": [
+        "muzzled",
+        "dog"
+      ],
+      "category": "dog bite and dangerous dogs"
+    },
+    {
+      "all": [
+        "impound",
+        "dog"
+      ],
+      "category": "dog bite and dangerous dogs"
+    },
+    {
+      "all": [
+        "liability",
+        "dog owner"
+      ],
+      "category": "dog bite and dangerous dogs"
+    },
+    {
+      "all": [
+        "liable",
+        "dog"
+      ],
+      "category": "dog bite and dangerous dogs"
+    },
+    {
+      "all": [
+        "muzzle",
+        "dogs"
+      ],
+      "category": "dog bite and dangerous dogs"
+    },
+    {
+      "all": [
+        "muzzled",
+        "dogs"
+      ],
+      "category": "dog bite and dangerous dogs"
+    },
+    {
+      "all": [
+        "strict liability",
+        "canine"
+      ],
+      "category": "dog bite and dangerous dogs"
+    },
+    {
+      "all": [
+        "provocation",
+        "canine"
+      ],
+      "category": "dog bite and dangerous dogs"
+    },
+    {
+      "all": [
+        "euthanasia",
+        "dangerous dogs"
+      ],
+      "category": "dog bite and dangerous dogs"
+    },
+    {
+      "all": [
+        "impoundment",
+        "dog"
+      ],
+      "category": "dog bite and dangerous dogs"
+    }
+  ],
+  "issue_labels": {
+    "pet-inclusive housing": "Pet-Inclusive Housing",
+    "veterinary access to care": "Vet Access to Care",
+    "community cats": "Community Cats",
+    "cat declawing": "Cat Declawing",
+    "breed-specific legislation": "BSL / Breed Laws",
+    "dog bite and dangerous dogs": "Dog Bite & Dangerous Dog",
+    "companion animals": "Companion Animals",
+    "misc": "Misc"
+  },
+  "_issue_note": "Site issue tags: Pet-Inclusive Housing, Vet Access to Care, Community Cats, Cat Declawing, BSL / Breed Laws, Dog Bite & Dangerous Dog, Companion Animals (general companion animal welfare, shelters, cruelty, tethering, pet food), and Misc (other pet bills that do not fit a specific bucket). Puppy mill, commercial breeder, pet store sale, and livestock bills stay excluded."
 }
