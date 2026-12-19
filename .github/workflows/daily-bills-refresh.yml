@@ -1,0 +1,94 @@
+name: Daily bills refresh
+
+on:
+  schedule:
+    # Every 30 minutes, at :15 and :45 past each hour, so it never starts with the 6:00 AM CT news refresh at :00.
+    - cron: "15,45 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bills-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install cryptography
+
+      - name: Decrypt tracker data outside the repository
+        env:
+          TRACKER_PASSPHRASE: ${{ secrets.TRACKER_PASSPHRASE }}
+          TRACKER_PRIVATE_DIR: ${{ runner.temp }}/tracker-private
+        run: |
+          mkdir -p "$TRACKER_PRIVATE_DIR"
+          chmod 700 "$TRACKER_PRIVATE_DIR"
+          python3 scripts/crypto_data.py decrypt
+
+      - name: Snapshot bills before refresh
+        env:
+          TRACKER_PRIVATE_DIR: ${{ runner.temp }}/tracker-private
+        run: |
+          python3 - <<'PY'
+          import json, os
+          d = os.environ["TRACKER_PRIVATE_DIR"]
+          with open(os.path.join(d, "bills.json"), encoding="utf-8") as f:
+              bills = json.load(f)
+          with open(os.path.join(d, "bills_before.json"), "w", encoding="utf-8") as f:
+              json.dump(bills, f, sort_keys=True)
+          PY
+
+      - name: Check free public bill sources for new 2027 bills
+        id: bills
+        env:
+          TRACKER_PRIVATE_DIR: ${{ runner.temp }}/tracker-private
+        run: python3 scripts/refresh_bills.py
+
+      - name: Re-encrypt and commit only if new bills were added
+        env:
+          TRACKER_PASSPHRASE: ${{ secrets.TRACKER_PASSPHRASE }}
+          TRACKER_PRIVATE_DIR: ${{ runner.temp }}/tracker-private
+        run: |
+          changed=$(python3 - <<'PY'
+          import json, os
+          d = os.environ["TRACKER_PRIVATE_DIR"]
+          with open(os.path.join(d, "bills_before.json"), encoding="utf-8") as f:
+              before = json.load(f)
+          with open(os.path.join(d, "bills.json"), encoding="utf-8") as f:
+              after = json.load(f)
+          old = before.get("bills", [])
+          new = after.get("bills", [])
+          # Existing bills must be unchanged; only appended bills count as a change.
+          if new[:len(old)] != old:
+              raise SystemExit("Existing bills changed unexpectedly; refusing to publish.")
+          print("yes" if len(new) > len(old) else "no")
+          PY
+          )
+          if [ "$changed" != "yes" ]; then
+            echo "No new bills; nothing to commit."
+            exit 0
+          fi
+          python3 scripts/crypto_data.py encrypt
+          python3 scripts/crypto_data.py status
+          if git ls-files | grep -Eq '(^|/)(bills|news|config)\.json$'; then
+            echo "Refusing to continue: a plaintext data file is tracked."
+            exit 1
+          fi
+          git config user.name "itsprestonm"
+          git config user.email "itsprestonm@users.noreply.github.com"
+          git add data/tracker.enc.json
+          git commit -m "Add new bills from daily bill check"
+          git push origin HEAD:main
