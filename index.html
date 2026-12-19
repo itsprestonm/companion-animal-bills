@@ -49,6 +49,17 @@
 
   <main class="wrap">
     <div id="panel-bills" class="panel" role="tabpanel" aria-labelledby="tab-bills">
+    <section class="issue-chart" id="issue-chart" aria-labelledby="issue-chart-title">
+      <div class="issue-chart-head">
+        <h2 class="issue-chart-title" id="issue-chart-title">Bills by issue</h2>
+        <p class="issue-chart-total" id="issue-chart-total"></p>
+      </div>
+      <div class="issue-bar" id="issue-bar" role="group" aria-label="Share of bills by issue. Select an issue to filter."></div>
+      <div class="issue-tip" id="issue-tip" role="tooltip" hidden></div>
+      <ul class="issue-legend" id="issue-legend" aria-label="Issue legend. Select an issue to filter."></ul>
+      <p class="issue-chart-hint">Tap a color or legend item to filter by that issue. Tap it again to show all issues.</p>
+    </section>
+
     <section class="filters" aria-label="Filter bills">
       <div class="filter-group">
         <label for="search">Search</label>

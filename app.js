@@ -631,7 +631,7 @@
     html += '<span class="badge ' + stanceClass(st) + '">' + esc(st) + "</span>";
     if (bill.stage) html += '<span class="badge stage">' + esc(bill.stage) + "</span>";
     if (bill.chamber) html += '<span class="badge chamber">' + esc(bill.chamber) + "</span>";
-    if (bill.issue) html += '<span class="badge issue">' + esc(bill.issue) + "</span>";
+    if (bill.issue) html += '<span class="badge issue">' + issueDotHtml(bill.issue) + esc(bill.issue) + "</span>";
     html += flagButtonHtml(bill);
     html += "</div>";
     html += '<h3 class="title">' + esc(bill.title) + "</h3>";
@@ -655,6 +655,129 @@
     html += triageControlsHtml(bill);
     html += "</article></div>";
     return html;
+  }
+
+  // ----- Bills by issue chart (single-line horizontal stacked bar + legend) -----
+  var ISSUE_ORDER = ["Pet-Inclusive Housing", "Vet Access to Care", "Spay/Neuter", "Community Cats", "Cat Declawing", "BSL / Breed Laws", "Dog Bite & Dangerous Dog", "Companion Animals", "Misc"];
+  var ISSUE_COLORS = {
+    "Pet-Inclusive Housing": "#2f6fb0",
+    "Vet Access to Care": "#1f6b4a",
+    "Spay/Neuter": "#c2410c",
+    "Community Cats": "#7b4fb3",
+    "Cat Declawing": "#b83280",
+    "BSL / Breed Laws": "#8a6a12",
+    "Dog Bite & Dangerous Dog": "#b42318",
+    "Companion Animals": "#0f766e",
+    "Misc": "#5f6b76"
+  };
+  function issueColor(issue) { return ISSUE_COLORS[issue] || ISSUE_COLORS.Misc; }
+  function issueDotHtml(issue) { return '<span class="issue-dot" aria-hidden="true" style="background:' + issueColor(issue) + '"></span>'; }
+
+  function issueCounts() {
+    var counts = {};
+    ISSUE_ORDER.forEach(function (n) { counts[n] = 0; });
+    ((data && data.bills) || []).forEach(function (b) {
+      if (!b.issue) return;
+      counts[b.issue] = (counts[b.issue] || 0) + 1;
+    });
+    return counts;
+  }
+
+  var chartBuilt = false;
+  function buildIssueChartOnce() {
+    if (chartBuilt) return;
+    var bar = document.getElementById("issue-bar");
+    if (!bar) return;
+    var counts = issueCounts();
+    var total = ((data && data.bills) || []).length;
+    var names = ISSUE_ORDER.slice();
+    Object.keys(counts).forEach(function (n) { if (names.indexOf(n) === -1) names.push(n); });
+    var segs = "", legend = "";
+    names.forEach(function (n) {
+      var c = counts[n] || 0;
+      if (!c || !total) return;
+      var pct = Math.round(c / total * 100);
+      var label = n + ": " + c + " bill" + (c === 1 ? "" : "s") + " (" + pct + "%)";
+      segs += '<button type="button" class="issue-seg" data-issue-pick="' + esc(n) + '" aria-pressed="false" aria-label="' + esc(label) + '. Filter by this issue." style="width:' + (c / total * 100).toFixed(3) + '%;background:' + issueColor(n) + '"></button>';
+      legend += '<li><button type="button" class="issue-legend-item" data-issue-pick="' + esc(n) + '" aria-pressed="false" aria-label="' + esc(label) + '. Filter by this issue.">' +
+        issueDotHtml(n) + '<span class="issue-legend-name">' + esc(n) + '</span> <span class="issue-legend-count">&middot; ' + c + ' <span class="issue-legend-pct">(' + pct + '%)</span></span></button></li>';
+    });
+    bar.innerHTML = segs;
+    document.getElementById("issue-legend").innerHTML = legend;
+    document.getElementById("issue-chart-total").textContent = total + " total bill" + (total === 1 ? "" : "s");
+    chartBuilt = true;
+  }
+
+  function updateIssueChart() {
+    buildIssueChartOnce();
+    var chart = document.getElementById("issue-chart");
+    if (!chart) return;
+    var active = state.issue !== "all";
+    chart.classList.toggle("has-selection", active);
+    Array.prototype.forEach.call(chart.querySelectorAll("[data-issue-pick]"), function (el) {
+      var on = active && el.getAttribute("data-issue-pick") === state.issue;
+      el.classList.toggle("is-selected", on);
+      el.classList.toggle("is-dimmed", active && !on);
+      el.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
+  function decorateIssueChips() {
+    Array.prototype.forEach.call(document.querySelectorAll("#issue-chips .chip[data-issue]"), function (chip) {
+      var n = chip.getAttribute("data-issue");
+      if (n === "all" || chip.querySelector(".issue-dot")) return;
+      chip.insertAdjacentHTML("afterbegin", issueDotHtml(n));
+    });
+  }
+
+  // Tooltip for hover, keyboard focus, and tap
+  var tipTimer = null;
+  function showIssueTip(el) {
+    var tip = document.getElementById("issue-tip");
+    var chart = document.getElementById("issue-chart");
+    if (!tip || !chart || !el) return;
+    clearTimeout(tipTimer);
+    var n = el.getAttribute("data-issue-pick");
+    var counts = issueCounts();
+    var total = ((data && data.bills) || []).length || 1;
+    var c = counts[n] || 0;
+    tip.innerHTML = issueDotHtml(n) + "<strong>" + esc(n) + "</strong>: " + c + " bill" + (c === 1 ? "" : "s") + " (" + Math.round(c / total * 100) + "%)";
+    tip.hidden = false;
+    var cr = chart.getBoundingClientRect(), er = el.getBoundingClientRect(), br = document.getElementById("issue-bar").getBoundingClientRect();
+    var left = er.left + er.width / 2 - cr.left;
+    var half = tip.offsetWidth / 2;
+    left = Math.max(half + 2, Math.min(cr.width - half - 2, left));
+    tip.style.left = left + "px";
+    tip.style.top = (br.top - cr.top - 8) + "px";
+  }
+  function hideIssueTip() {
+    clearTimeout(tipTimer);
+    var tip = document.getElementById("issue-tip");
+    if (tip) tip.hidden = true;
+  }
+
+  function bindIssueChart() {
+    var chart = document.getElementById("issue-chart");
+    if (!chart) return;
+    decorateIssueChips();
+    chart.addEventListener("click", function (e) {
+      var el = e.target.closest("[data-issue-pick]"); if (!el) return;
+      var n = el.getAttribute("data-issue-pick");
+      state.issue = state.issue === n ? "all" : n;
+      setChip("issue-chips", "data-issue", state.issue);
+      render();
+      if (el.classList.contains("issue-seg")) showIssueTip(el); else hideIssueTip();
+    });
+    chart.addEventListener("mouseover", function (e) {
+      var el = e.target.closest("[data-issue-pick]"); if (el) showIssueTip(el);
+    });
+    chart.addEventListener("mouseout", function (e) {
+      if (e.target.closest("[data-issue-pick]")) hideIssueTip();
+    });
+    chart.addEventListener("focusin", function (e) {
+      var el = e.target.closest("[data-issue-pick]"); if (el) showIssueTip(el);
+    });
+    chart.addEventListener("focusout", function () { hideIssueTip(); });
   }
 
   function matches(bill) {
@@ -698,6 +821,7 @@
     flushNotes();
     updateFlagChip();
     updateTriageTabs();
+    updateIssueChart();
     var list = document.getElementById("bill-list");
     var bills = sortBills((data.bills || []).filter(matches));
     var inboxTotal = ((data && data.bills) || []).filter(function (b) { return getTriage(b) === "inbox"; }).length;
@@ -782,6 +906,7 @@
     });
     bindSwipe();
     bindNotes();
+    bindIssueChart();
     document.getElementById("bill-list").addEventListener("click", function (e) {
       var tj = e.target.closest("[data-triage-jump]");
       if (tj) {
