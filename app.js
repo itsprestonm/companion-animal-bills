@@ -138,7 +138,7 @@
     var leavesList = !!state.triage && state.triage !== "all" && value !== state.triage;
     var exitDir = value === "priority" ? "right" : (value === "watch" ? "left" : (prev === "priority" ? "left" : "right"));
     setTriage(bill, value);
-    if (value === "priority") checkFirstPriority(bill);
+    syncBillChange(bill, prev, value);
     function finish() {
       render();
       afterMove(bill, value, prev, withUndo);
@@ -200,6 +200,7 @@
     if (withUndo === false) { toast(msg); return; }
     undoToast(msg, function () {
       setTriage(bill, prev);
+      syncBillChange(bill, value, prev);
       render();
       toast("Undone. " + billShortName(bill) + " is back in " + TRIAGE_SHORT[prev]);
       focusBillSoon(bill.id);
@@ -378,17 +379,13 @@
     });
   }
 
-  // Hook: called the first time a bill is moved to Priority Monitoring in this browser.
-  // Left intentionally empty for now so a notification can be wired in later.
-  var PRIORITY_SEEN_KEY = "tracker.prioritySeen.v1";
-  var prioritySeen = {};
-  try { prioritySeen = JSON.parse(localStorage.getItem(PRIORITY_SEEN_KEY) || "{}") || {}; } catch (e) { prioritySeen = {}; }
-  if (typeof prioritySeen !== "object" || Array.isArray(prioritySeen)) prioritySeen = {};
-
-  function onFirstPriorityTriage(bill, notes) {
-    sendSyncWebhook({
+  // Shared sync: every bill move into or out of Priority Monitoring / Watch for Movement is sent to the
+  // sync webhook. A move into Priority sends "priority", a move into Watch sends "watch", and a move out
+  // of Priority or Watch back to Needs Triage sends "remove". This covers swipes, buttons, and Undo.
+  function billSyncPayload(bill, action) {
+    return {
       kind: "bill",
-      action: "priority",
+      action: action,
       dateAdded: todayCT(),
       billId: bill.id || "",
       jurisdiction: bill.jurisdiction || "",
@@ -397,15 +394,18 @@
       issue: bill.issue || "",
       stage: billStageText(bill),
       url: bill.official_url || "",
-      notes: notes || ""
-    });
+      notes: getNotes(bill) || ""
+    };
   }
 
-  function checkFirstPriority(bill) {
-    if (!bill || prioritySeen[bill.id]) return;
-    prioritySeen[bill.id] = true;
-    try { localStorage.setItem(PRIORITY_SEEN_KEY, JSON.stringify(prioritySeen)); } catch (e) { /* storage unavailable */ }
-    try { onFirstPriorityTriage(bill, getNotes(bill)); } catch (e) { /* hook errors must not break triage */ }
+  function syncBillChange(bill, prev, next) {
+    if (!bill || prev === next) return;
+    var action = "";
+    if (next === "priority") action = "priority";
+    else if (next === "watch") action = "watch";
+    else if (next === "inbox" && (prev === "priority" || prev === "watch")) action = "remove";
+    if (!action) return;
+    try { sendSyncWebhook(billSyncPayload(bill, action)); } catch (e) { /* sync errors must not break triage */ }
   }
 
   var data = null;
@@ -1339,13 +1339,13 @@
     setTimeout(function () { if (seq === newsExitSeq) done(); }, TRIAGE_EXIT_MS);
   }
 
-  // Hook: called when a news item is saved to share (swipe right or Save to Share button).
-  function onNewsSaveToDoc(item) {
-    if (!item) return;
-    sendSyncWebhook({
+  // Shared sync: saving an item to share sends "save". Leaving Saved to Share (Undo, Skip, or Reset to
+  // Review) sends "remove". Skipping or resetting an item that was not saved sends nothing.
+  function newsSyncPayload(item, action) {
+    return {
       kind: "news",
-      action: "save",
-      dateAdded: getNewsSavedDate(item) || todayCT(),
+      action: action,
+      dateAdded: todayCT(),
       id: item.id || "",
       title: item.title || "",
       source: item.source || "",
@@ -1354,7 +1354,16 @@
       url: item.url || "",
       summary: item.summary || "",
       type: item.type === "Social Buzz" ? "Social Buzz" : "News"
-    });
+    };
+  }
+
+  function syncNewsChange(item, prev, next) {
+    if (!item || prev === next) return;
+    var action = "";
+    if (next === "saved") action = "save";
+    else if (prev === "saved") action = "remove";
+    if (!action) return;
+    try { sendSyncWebhook(newsSyncPayload(item, action)); } catch (e) { /* sync errors must not break review */ }
   }
 
   function moveNews(item, value) {
@@ -1368,13 +1377,14 @@
     var leavesList = newsState.tab !== "all" && value !== newsState.tab;
     var exitDir = value === "saved" ? "right" : (value === "skipped" ? "left" : (prev === "saved" ? "left" : "right"));
     setNewsState(item, value);
-    if (value === "saved") { try { onNewsSaveToDoc(item); } catch (e) { /* hook errors must not break review */ } }
+    syncNewsChange(item, prev, value);
     function finish() {
       renderNewsBuzz();
       var msg = value === "review" ? "Moved back to Needs Review: " + item.title :
         (value === "saved" ? "Saved to Share: " : "Skipped: ") + item.title;
       undoToast(msg, function () {
         restoreNews(item, snap);
+        syncNewsChange(item, value, getNewsState(item));
         renderNewsBuzz();
         toast("Undone. The item is back in " + NEWS_LABELS[prev]);
         focusBillSoon("news-" + item.id);
