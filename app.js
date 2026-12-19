@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  var state = { stance: "all", stage: "all", jurisdiction: "all", issue: "all", flag: "all", q: "", sort: "updated-desc" };
+  var state = { stance: "all", stage: "all", jurisdiction: "all", issue: "all", flag: "all", triage: "all", q: "", sort: "updated-desc" };
 
   // ----- Flag / star important bills -----
   // Saved per browser as { billId: true | false }. A bill with no saved choice uses Boolean(bill.flagged) from the data.
@@ -46,6 +46,203 @@
       (on ? "Unflag this bill" : "Flag this bill as important") + '"><span class="flag-star" aria-hidden="true">' +
       (on ? "&#9733;" : "&#9734;") + '</span><span class="flag-text">' + (on ? "Flagged" : "Flag") + "</span></button>";
   }
+
+  // ----- Triage: Needs Triage / Priority Monitoring / Watch for Movement -----
+  // Saved per browser as { billId: "inbox" | "priority" | "watch" }. A bill with no saved choice
+  // uses bill.triage from the data when it is valid, otherwise "inbox".
+  var TRIAGE_KEY = "tracker.triage.v1";
+  var TRIAGE_VALUES = ["inbox", "priority", "watch"];
+  var TRIAGE_LABELS = { inbox: "Needs Triage", priority: "Priority Monitoring", watch: "Watch for Movement or Changes" };
+  var TRIAGE_SHORT = { inbox: "Needs Triage", priority: "Priority Monitoring", watch: "Watch for Movement" };
+  var triageOverrides = {};
+  try { triageOverrides = JSON.parse(localStorage.getItem(TRIAGE_KEY) || "{}") || {}; } catch (e) { triageOverrides = {}; }
+  if (typeof triageOverrides !== "object" || Array.isArray(triageOverrides)) triageOverrides = {};
+
+  function validTriage(v) { return TRIAGE_VALUES.indexOf(v) !== -1; }
+
+  function dataTriage(bill) { return validTriage(bill && bill.triage) ? bill.triage : "inbox"; }
+
+  function getTriage(bill) {
+    if (!bill) return "inbox";
+    var v = triageOverrides[bill.id];
+    if (Object.prototype.hasOwnProperty.call(triageOverrides, bill.id) && validTriage(v)) return v;
+    return dataTriage(bill);
+  }
+
+  function saveTriage() {
+    try { localStorage.setItem(TRIAGE_KEY, JSON.stringify(triageOverrides)); } catch (e) { /* storage unavailable */ }
+  }
+
+  function setTriage(bill, value) {
+    if (!validTriage(value)) return;
+    if (dataTriage(bill) === value) delete triageOverrides[bill.id];
+    else triageOverrides[bill.id] = value;
+    saveTriage();
+  }
+
+  function findBillById(id) {
+    return ((data && data.bills) || []).filter(function (x) { return x.id === id; })[0] || null;
+  }
+
+  function billShortName(bill) {
+    return ((bill.jurisdiction ? bill.jurisdiction + " " : "") + (bill.number || bill.id)).trim();
+  }
+
+  function triageControlsHtml(bill) {
+    var cur = getTriage(bill);
+    var id = esc(bill.id);
+    var name = esc(billShortName(bill));
+    function btn(value, text, title) {
+      var on = cur === value;
+      return '<button type="button" class="triage-btn triage-' + value + (on ? " active" : "") + '" data-triage-id="' + id +
+        '" data-triage-set="' + value + '" aria-pressed="' + (on ? "true" : "false") + '" title="' + esc(title) + '" aria-label="' +
+        esc(title) + ": " + name + '">' + text + "</button>";
+    }
+    return '<div class="triage-controls" role="group" aria-label="Triage for ' + name + '">' +
+      '<span class="triage-current triage-current-' + cur + '">' + esc(TRIAGE_LABELS[cur]) + "</span>" +
+      '<span class="triage-btns">' +
+      btn("priority", "Priority", "Move to Priority Monitoring") +
+      btn("watch", "Watch", "Move to Watch for Movement or Changes") +
+      btn("inbox", "Reset to Inbox", "Reset to Needs Triage") +
+      "</span></div>";
+  }
+
+  function setTabState() {
+    var btns = document.querySelectorAll("#triage-tabs [data-triage-tab]");
+    Array.prototype.forEach.call(btns, function (b) {
+      var on = b.getAttribute("data-triage-tab") === state.triage;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
+  function updateTriageTabs() {
+    var bills = (data && data.bills) || [];
+    var counts = { inbox: 0, priority: 0, watch: 0, all: bills.length };
+    bills.forEach(function (b) { counts[getTriage(b)]++; });
+    TRIAGE_VALUES.concat(["all"]).forEach(function (k) {
+      var el = document.querySelector('[data-triage-count="' + k + '"]');
+      if (el) el.textContent = "(" + counts[k] + ")";
+    });
+    setTabState();
+  }
+
+  // Move a bill and offer Undo for about 5 seconds.
+  function moveTriage(bill, value, withUndo) {
+    if (!bill || !validTriage(value)) return;
+    var prev = getTriage(bill);
+    if (prev === value) {
+      if (value !== "inbox") toast(billShortName(bill) + " is already in " + TRIAGE_SHORT[value]);
+      return;
+    }
+    setTriage(bill, value);
+    render();
+    var msg = value === "inbox" ? "Moved " + billShortName(bill) + " back to Needs Triage" :
+      "Moved " + billShortName(bill) + " to " + TRIAGE_SHORT[value];
+    if (withUndo === false) { toast(msg); return; }
+    undoToast(msg, function () {
+      setTriage(bill, prev);
+      render();
+      toast("Undone. " + billShortName(bill) + " is back in " + TRIAGE_SHORT[prev]);
+    });
+  }
+
+  function undoToast(msg, onUndo) {
+    var t = document.getElementById("toast");
+    t.textContent = "";
+    var span = document.createElement("span");
+    span.textContent = msg;
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "toast-undo";
+    btn.textContent = "Undo";
+    btn.addEventListener("click", function () {
+      clearTimeout(toastTimer);
+      t.classList.remove("show", "has-undo");
+      onUndo();
+    });
+    t.appendChild(span);
+    t.appendChild(btn);
+    t.classList.add("show", "has-undo");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove("show", "has-undo"); }, 5000);
+  }
+
+  // Swipe gestures (touch, pen, and mouse drag). Horizontal intent only, so vertical scrolling stays smooth.
+  var SWIPE_DEADZONE = 14;
+  var SWIPE_COMMIT_MIN = 80;
+  var swipe = null;
+  var suppressClickUntil = 0;
+
+  function swipeIgnore(target) {
+    return !!(target && target.closest && target.closest("button, a, input, select, textarea, label, summary, [contenteditable]"));
+  }
+
+  function swipeThreshold(wrap) {
+    return Math.max(SWIPE_COMMIT_MIN, Math.min(160, wrap.offsetWidth * 0.28));
+  }
+
+  function resetSwipeVisual(wrap) {
+    var cardEl = wrap.querySelector(".card");
+    if (cardEl) { cardEl.style.transition = "transform .18s ease"; cardEl.style.transform = ""; }
+    wrap.classList.remove("swiping", "swipe-right", "swipe-left", "swipe-armed");
+    setTimeout(function () { if (cardEl) cardEl.style.transition = ""; }, 200);
+  }
+
+  function bindSwipe() {
+    var list = document.getElementById("bill-list");
+    list.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      var wrap = e.target.closest(".swipe-wrap");
+      if (!wrap || swipeIgnore(e.target)) return;
+      swipe = { id: e.pointerId, wrap: wrap, x: e.clientX, y: e.clientY, dx: 0, axis: null, type: e.pointerType };
+    });
+    list.addEventListener("pointermove", function (e) {
+      if (!swipe || e.pointerId !== swipe.id) return;
+      var dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+      if (!swipe.axis) {
+        if (Math.abs(dx) < SWIPE_DEADZONE && Math.abs(dy) < SWIPE_DEADZONE) return;
+        if (Math.abs(dx) > Math.abs(dy) * 1.2) {
+          swipe.axis = "x";
+          swipe.wrap.classList.add("swiping");
+          try { list.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+        } else {
+          swipe.axis = "y";
+          swipe = null;
+          return;
+        }
+      }
+      if (swipe.axis !== "x") return;
+      if (e.cancelable) e.preventDefault();
+      swipe.dx = dx;
+      var cardEl = swipe.wrap.querySelector(".card");
+      if (cardEl) { cardEl.style.transition = "none"; cardEl.style.transform = "translateX(" + dx + "px)"; }
+      swipe.wrap.classList.toggle("swipe-right", dx > 0);
+      swipe.wrap.classList.toggle("swipe-left", dx < 0);
+      swipe.wrap.classList.toggle("swipe-armed", Math.abs(dx) >= swipeThreshold(swipe.wrap));
+    });
+    function endSwipe(e, cancelled) {
+      if (!swipe || e.pointerId !== swipe.id) return;
+      var s = swipe;
+      swipe = null;
+      try { list.releasePointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      if (s.axis !== "x") return;
+      suppressClickUntil = Date.now() + 350;
+      resetSwipeVisual(s.wrap);
+      if (cancelled) return;
+      if (Math.abs(s.dx) < swipeThreshold(s.wrap)) return;
+      var bill = findBillById(s.wrap.getAttribute("data-bill-id"));
+      if (!bill) return;
+      moveTriage(bill, s.dx > 0 ? "priority" : "watch", true);
+    }
+    list.addEventListener("pointerup", function (e) { endSwipe(e, false); });
+    list.addEventListener("pointercancel", function (e) { endSwipe(e, true); });
+    list.addEventListener("click", function (e) {
+      if (Date.now() < suppressClickUntil) { e.preventDefault(); e.stopPropagation(); }
+    }, true);
+    list.addEventListener("dragstart", function (e) { if (swipe && swipe.axis === "x") e.preventDefault(); });
+  }
+
   var data = null;
   var FYL = "https://www.congress.gov/members/find-your-member";
 
@@ -272,7 +469,9 @@
 
   function card(bill) {
     var st = bill.stance || "Watch";
-    var html = '<article class="card' + (isFlagged(bill) ? " is-flagged" : "") + '" id="' + esc(bill.id) + '">';
+    var html = '<div class="swipe-wrap" data-bill-id="' + esc(bill.id) + '">' +
+      '<div class="swipe-bg" aria-hidden="true"><span class="swipe-hint swipe-hint-priority">&rarr; Priority Monitoring</span><span class="swipe-hint swipe-hint-watch">Watch for Movement &larr;</span></div>' +
+      '<article class="card' + (isFlagged(bill) ? " is-flagged" : "") + ' triage-is-' + getTriage(bill) + '" id="' + esc(bill.id) + '">';
     html += '<div class="card-top">';
     if (bill.jurisdiction) html += '<span class="badge jurisdiction">' + esc(bill.jurisdiction) + "</span>";
     html += '<h2 class="bill-number">' + esc(bill.number) + "</h2>";
@@ -292,13 +491,15 @@
         (bill.official_url_note ? " <span>(" + esc(bill.official_url_note) + ")</span>" : "") + "</p>";
     }
     if (bill.stance_note) html += '<p class="meta-line">' + esc(bill.stance_note) + "</p>";
-    html += '<div class="action-block"><h4>' + esc(actionHeading(st)) + "</h4>";
+    html += '<details class="action-details"><summary class="action-summary"><span class="action-summary-text">' + esc(actionHeading(st)) + '</span><span class="action-chevron" aria-hidden="true"></span></summary><div class="action-block">';
     if (bill.actions && bill.actions.prefiled) html += stageDetails(bill, "prefiled", "Pre-filed", bill.stage === "Pre-filed");
     if (bill.actions && bill.actions.introduced) html += stageDetails(bill, "introduced", "Introduced", bill.stage === "Introduced");
     html += stageDetails(bill, "subcommittee", "Subcommittee", bill.stage === "Subcommittee");
     html += stageDetails(bill, "committee", "Committee", bill.stage === "Committee");
     html += stageDetails(bill, "floor", "Floor", bill.stage === "Floor");
-    html += "</div></article>";
+    html += "</div></details>";
+    html += triageControlsHtml(bill);
+    html += "</article></div>";
     return html;
   }
 
@@ -308,6 +509,7 @@
     if (state.jurisdiction !== "all" && bill.jurisdiction !== state.jurisdiction) return false;
     if (state.issue !== "all" && bill.issue !== state.issue) return false;
     if (state.flag === "flagged" && !isFlagged(bill)) return false;
+    if (state.triage && state.triage !== "all" && getTriage(bill) !== state.triage) return false;
     if (state.q) {
       var hay = [bill.number, bill.title, bill.summary, bill.status, bill.stance, bill.stage, bill.chamber, bill.jurisdiction, bill.issue].join(" ").toLowerCase();
       if (hay.indexOf(state.q) === -1) return false;
@@ -317,13 +519,18 @@
 
   function render() {
     updateFlagChip();
+    updateTriageTabs();
     var list = document.getElementById("bill-list");
     var bills = sortBills((data.bills || []).filter(matches));
     list.innerHTML = bills.length ? bills.map(card).join("") :
-      (state.flag === "flagged" ? '<div class="empty">No flagged bills match these filters. Use the Flag button on a bill card to flag it.</div>' :
+      (state.triage && state.triage !== "all" ? '<div class="empty">No bills in ' + esc(TRIAGE_LABELS[state.triage]) + ' match these filters.' +
+        (state.triage === "inbox" ? " Swipe a bill right for Priority Monitoring or left for Watch for Movement, or use the buttons on a bill card." : "") + '</div>' :
+      state.flag === "flagged" ? '<div class="empty">No flagged bills match these filters. Use the Flag button on a bill card to flag it.</div>' :
         '<div class="empty">No bills match these filters.</div>');
+    var total = (data.bills || []).length;
     document.getElementById("result-count").textContent =
-      "Showing " + bills.length + " of " + (data.bills || []).length + " bill" + ((data.bills || []).length === 1 ? "" : "s");
+      "Showing " + bills.length + " of " + total + " bill" + (total === 1 ? "" : "s") +
+      (state.triage && state.triage !== "all" ? " in " + TRIAGE_LABELS[state.triage] : "");
   }
 
   function setChip(groupId, attr, value) {
@@ -338,6 +545,7 @@
   var toastTimer = null;
   function toast(msg) {
     var t = document.getElementById("toast");
+    t.classList.remove("has-undo");
     t.textContent = msg;
     t.classList.add("show");
     clearTimeout(toastTimer);
@@ -388,7 +596,18 @@
       state.flag = b.getAttribute("data-flag"); setChip("flag-chips", "data-flag", state.flag); render();
     });
     document.getElementById("search").addEventListener("input", function (e) { state.q = e.target.value.trim().toLowerCase(); render(); });
+    document.getElementById("triage-tabs").addEventListener("click", function (e) {
+      var tb = e.target.closest("[data-triage-tab]"); if (!tb) return;
+      state.triage = tb.getAttribute("data-triage-tab"); render();
+    });
+    bindSwipe();
     document.getElementById("bill-list").addEventListener("click", function (e) {
+      var tr = e.target.closest("[data-triage-set]");
+      if (tr) {
+        var tbill = findBillById(tr.getAttribute("data-triage-id"));
+        if (tbill) moveTriage(tbill, tr.getAttribute("data-triage-set"), true);
+        return;
+      }
       var f = e.target.closest("[data-flag-id]");
       if (f) {
         var fid = f.getAttribute("data-flag-id");
@@ -497,7 +716,7 @@
   }
 
   function resetFilters() {
-    state = { stance: "all", stage: "all", jurisdiction: "all", issue: "all", flag: "all", q: "", sort: state.sort };
+    state = { stance: "all", stage: "all", jurisdiction: "all", issue: "all", flag: "all", triage: "all", q: "", sort: state.sort };
     setChip("flag-chips", "data-flag", "all");
     setChip("stance-chips", "data-stance", "all");
     setChip("stage-chips", "data-stage", "all");
@@ -511,6 +730,7 @@
     if (!bill) return;
     resetFilters();
     render();
+    if (!document.getElementById(bill.id) && state.triage !== "all") { state.triage = "all"; render(); }
     var el = document.getElementById(bill.id);
     if (!el) return;
     el.classList.remove("highlight");
