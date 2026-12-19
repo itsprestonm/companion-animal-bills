@@ -5,18 +5,24 @@ Format of data/tracker.enc.json (all binary fields base64):
   {"v": 1, "alg": "AES-GCM", "kdf": "PBKDF2", "hash": "SHA-256",
    "iterations": 600000, "salt": <16 bytes>, "iv": <12 bytes>, "ct": <ciphertext + GCM tag>}
 
-The plaintext is JSON: {"bills": <bills.json contents>, "news": <news.json contents>}.
+The plaintext is JSON: {"bills": <bills.json contents>, "news": <news.json contents>,
+"syncWebhookUrl": <optional shared sync webhook URL, "" when not set>}.
+The optional URL comes from config.json in the private data directory
+({"syncWebhookUrl": "..."}). When config.json is absent, the value already stored in
+the encrypted file is kept, so re-encrypting never drops it.
 
-The passphrase is read from a passphrase file kept outside the repo
+The passphrase is read from the TRACKER_PASSPHRASE environment variable when it is
+set; otherwise from a passphrase file kept outside the repo
 (COMPANION_BILLS_PASSPHRASE_FILE overrides the default location). Only a trailing
 newline is stripped. The passphrase is never printed or logged.
 
-Plaintext working copies live outside the repo (COMPANION_BILLS_PRIVATE_DIR overrides
-the default private data directory).
+Plaintext working copies live outside the repo. The private data directory is chosen
+by TRACKER_PRIVATE_DIR, then COMPANION_BILLS_PRIVATE_DIR, then the default private
+data directory.
 
 Usage:
-  python3 scripts/crypto_data.py encrypt   # private bills.json + news.json -> data/tracker.enc.json
-  python3 scripts/crypto_data.py decrypt   # data/tracker.enc.json -> private bills.json + news.json
+  python3 scripts/crypto_data.py encrypt   # private bills.json + news.json (+ config.json) -> data/tracker.enc.json
+  python3 scripts/crypto_data.py decrypt   # data/tracker.enc.json -> private bills.json + news.json (+ config.json)
   python3 scripts/crypto_data.py status    # show whether the private copies match the encrypted file
 """
 import argparse
@@ -32,9 +38,10 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ENC_PATH = os.path.join(ROOT, "data", "tracker.enc.json")
-PRIVATE_DIR = os.environ.get(
-    "COMPANION_BILLS_PRIVATE_DIR",
-    os.path.join(os.path.dirname(ROOT), ".private", os.path.basename(ROOT), "data"),
+PRIVATE_DIR = (
+    os.environ.get("TRACKER_PRIVATE_DIR")
+    or os.environ.get("COMPANION_BILLS_PRIVATE_DIR")
+    or os.path.join(os.path.dirname(ROOT), ".private", os.path.basename(ROOT), "data")
 )
 PASS_FILE = os.environ.get(
     "COMPANION_BILLS_PASSPHRASE_FILE",
@@ -45,6 +52,15 @@ AAD = b"tracker.enc.json.v1"
 
 
 def read_passphrase():
+    env_value = os.environ.get("TRACKER_PASSPHRASE")
+    if env_value:
+        raw = env_value.encode("utf-8")
+        if raw.endswith(b"\r\n"):
+            raw = raw[:-2]
+        elif raw.endswith(b"\n"):
+            raw = raw[:-1]
+        if raw:
+            return raw
     with open(PASS_FILE, "rb") as f:
         raw = f.read()
     if raw.endswith(b"\r\n"):
@@ -103,6 +119,29 @@ def load_env():
         return json.load(f)
 
 
+def read_config(previous=None):
+    """Return the config dict. config.json wins; otherwise keep what the encrypted file has."""
+    cfg_p = private_path("config.json")
+    if os.path.exists(cfg_p):
+        with open(cfg_p, encoding="utf-8") as f:
+            cfg = json.load(f)
+        return cfg if isinstance(cfg, dict) else {}
+    if previous is None and os.path.exists(ENC_PATH):
+        try:
+            previous = decrypt_payload(load_env(), read_passphrase())
+        except SystemExit:
+            previous = None
+    if previous and isinstance(previous.get("config"), dict):
+        return previous["config"]
+    url = previous.get("syncWebhookUrl", "") if previous else ""
+    return {"syncWebhookUrl": url if isinstance(url, str) else ""}
+
+
+def sync_url(cfg):
+    url = cfg.get("syncWebhookUrl", "") if isinstance(cfg, dict) else ""
+    return url.strip() if isinstance(url, str) else ""
+
+
 def cmd_encrypt(_args):
     bills_p, news_p = private_path("bills.json"), private_path("news.json")
     if not (os.path.exists(bills_p) and os.path.exists(news_p)):
@@ -113,7 +152,9 @@ def cmd_encrypt(_args):
         bills = json.load(f)
     with open(news_p, encoding="utf-8") as f:
         news = json.load(f)
-    payload = json.dumps({"bills": bills, "news": news}, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    cfg = read_config()
+    payload = json.dumps({"bills": bills, "news": news, "config": cfg, "syncWebhookUrl": sync_url(cfg)},
+                         ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     salt = secrets.token_bytes(16)
     iv = secrets.token_bytes(12)
     key = derive(read_passphrase(), salt, ITERATIONS)
@@ -128,18 +169,23 @@ def cmd_encrypt(_args):
     os.replace(tmp, ENC_PATH)
     # Round-trip check
     back = decrypt_payload(load_env(), read_passphrase())
-    if back.get("bills") != bills or back.get("news") != news:
+    if back.get("bills") != bills or back.get("news") != news or back.get("config") != cfg:
         raise SystemExit("Round-trip check failed.")
-    print("Encrypted %d bills and %d news posts -> %s" % (
-        len(bills.get("bills", [])), len(news.get("posts", [])), os.path.relpath(ENC_PATH, ROOT)))
+    print("Encrypted %d bills, %d news items, and %d news posts -> %s" % (
+        len(bills.get("bills", [])), len(news.get("items", [])), len(news.get("posts", [])),
+        os.path.relpath(ENC_PATH, ROOT)))
 
 
 def cmd_decrypt(_args):
     data = decrypt_payload(load_env(), read_passphrase())
     write_private("bills.json", data["bills"])
     write_private("news.json", data["news"])
-    print("Decrypted %d bills and %d news posts to the private data directory." % (
-        len(data["bills"].get("bills", [])), len(data["news"].get("posts", []))))
+    # Only write config.json when the encrypted file carries a config, so an empty slot stays implicit.
+    if isinstance(data.get("config"), dict) or data.get("syncWebhookUrl"):
+        cfg = data.get("config") if isinstance(data.get("config"), dict) else {"syncWebhookUrl": data.get("syncWebhookUrl", "")}
+        write_private("config.json", cfg)
+    print("Decrypted %d bills, %d news items, and %d news posts to the private data directory." % (
+        len(data["bills"].get("bills", [])), len(data["news"].get("items", [])), len(data["news"].get("posts", []))))
 
 
 def cmd_status(_args):
@@ -152,7 +198,14 @@ def cmd_status(_args):
             b = json.load(f)
         with open(private_path("news.json"), encoding="utf-8") as f:
             n = json.load(f)
-        print("private copies match encrypted file:", data.get("bills") == b and data.get("news") == n)
+        ok = data.get("bills") == b and data.get("news") == n
+        cfg_p = private_path("config.json")
+        if os.path.exists(cfg_p):
+            with open(cfg_p, encoding="utf-8") as f:
+                ok = ok and json.load(f) == data.get("config")
+        print("private copies match encrypted file:", ok)
+        print("news items:", len(n.get("items", [])), "| news posts:", len(n.get("posts", [])))
+        print("sync webhook URL set:", bool(sync_url(data.get("config") or {"syncWebhookUrl": data.get("syncWebhookUrl", "")})))
 
 
 def main():

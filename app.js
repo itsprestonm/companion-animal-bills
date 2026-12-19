@@ -386,7 +386,19 @@
   if (typeof prioritySeen !== "object" || Array.isArray(prioritySeen)) prioritySeen = {};
 
   function onFirstPriorityTriage(bill, notes) {
-    // Future: send bill and notes to a notification webhook.
+    sendSyncWebhook({
+      kind: "bill",
+      action: "priority",
+      dateAdded: todayCT(),
+      billId: bill.id || "",
+      jurisdiction: bill.jurisdiction || "",
+      number: bill.number || "",
+      title: bill.title || "",
+      issue: bill.issue || "",
+      stage: billStageText(bill),
+      url: bill.official_url || "",
+      notes: notes || ""
+    });
   }
 
   function checkFirstPriority(bill) {
@@ -983,15 +995,15 @@
   function renderNews() {
     var list = document.getElementById("news-list");
     if (!news) {
-      list.innerHTML = '<div class="empty">News posts could not be loaded right now. Please try again later.</div>';
+      list.innerHTML = '<div class="empty">Tracker changelog posts could not be loaded right now.</div>';
       return;
     }
     var posts = news.posts || [];
     list.innerHTML = posts.length ? posts.map(newsPost).join("") : '<div class="empty">No news posts yet. Check back soon.</div>';
-    var count = document.getElementById("news-count");
-    count.textContent = String(posts.length);
-    count.hidden = false;
-    count.setAttribute("aria-label", posts.length + (posts.length === 1 ? " post" : " posts"));
+    var cc = document.getElementById("changelog-count");
+    if (cc) cc.textContent = "(" + posts.length + ")";
+    var cl = document.getElementById("tracker-changelog");
+    if (cl && !posts.length) cl.hidden = true;
     var nu = news.updated || news.updated_ct; if (nu) document.getElementById("news-updated").textContent = "News last updated: " + nu + ".";
   }
 
@@ -1026,7 +1038,7 @@
     });
     document.getElementById("panel-bills").hidden = onNews;
     document.getElementById("panel-news").hidden = !onNews;
-    document.title = onNews ? "News & Updates | National Companion Animal Bill Action Tracker" : "National Companion Animal Bill Action Tracker";
+    document.title = onNews ? "News & Buzz | National Companion Animal Bill Action Tracker" : "National Companion Animal Bill Action Tracker";
   }
 
   function resetFilters() {
@@ -1062,6 +1074,8 @@
       setTimeout(function () { jumpToBill(route.bill); }, 0);
     } else if (route.tab === "news" && route.post) {
       var el = document.getElementById("post-" + route.post);
+      var cl = document.getElementById("tracker-changelog");
+      if (el && cl) cl.open = true;
       if (el) el.scrollIntoView({ block: "start" });
     } else if (location.hash) {
       window.scrollTo(0, 0);
@@ -1082,6 +1096,416 @@
     });
   }
 
+  // ----- Shared sync webhook (bills + news) -----
+  // The URL lives only inside the encrypted payload (syncWebhookUrl). When it is empty, sends are a no-op.
+  var syncWebhookUrl = "";
+  function setSyncWebhookUrl(payload) {
+    var u = "";
+    if (payload && typeof payload.syncWebhookUrl === "string") u = payload.syncWebhookUrl;
+    else if (payload && payload.config && typeof payload.config.syncWebhookUrl === "string") u = payload.config.syncWebhookUrl;
+    u = String(u || "").trim();
+    syncWebhookUrl = /^https:\/\//i.test(u) ? u : "";
+  }
+  function sendSyncWebhook(payload) {
+    if (!syncWebhookUrl || !payload) return Promise.resolve(false);
+    try {
+      return fetch(syncWebhookUrl, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      }).then(function () { return true; }, function () { return false; });
+    } catch (e) {
+      return Promise.resolve(false);
+    }
+  }
+  function todayCT() {
+    try {
+      var parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+      var m = {};
+      parts.forEach(function (p) { m[p.type] = p.value; });
+      return m.year + "-" + m.month + "-" + m.day;
+    } catch (e) {
+      var d = new Date();
+      return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+    }
+  }
+  function billStageText(bill) { return bill.stage || bill.status || ""; }
+
+  // ----- News & Buzz: swipe to Save to Share / Skip -----
+  // Saved per browser under national.newsTriage.v1 as { itemId: { "s": "saved" | "skipped", "d": "YYYY-MM-DD" } }.
+  // Items with no saved choice are in Needs Review. "d" is the CT date the item was saved to share.
+  var NEWS_TRIAGE_KEY = "national.newsTriage.v1";
+  var NEWS_STATES = ["review", "saved", "skipped"];
+  var NEWS_LABELS = { review: "Needs Review", saved: "Saved to Share", skipped: "Skipped" };
+  var newsState = { tab: "review", issue: "all", q: "" };
+  var newsTriage = {};
+  try { newsTriage = JSON.parse(localStorage.getItem(NEWS_TRIAGE_KEY) || "{}") || {}; } catch (e) { newsTriage = {}; }
+  if (typeof newsTriage !== "object" || Array.isArray(newsTriage)) newsTriage = {};
+
+  function newsItems() { return (news && Array.isArray(news.items)) ? news.items : []; }
+  function newsEntry(item) {
+    var v = item && newsTriage[item.id];
+    if (typeof v === "string") v = { s: v };
+    return v && typeof v === "object" ? v : null;
+  }
+  function getNewsState(item) {
+    var v = newsEntry(item);
+    if (v && (v.s === "saved" || v.s === "skipped")) return v.s;
+    if (item && (item.triage === "saved" || item.triage === "skipped")) return item.triage;
+    return "review";
+  }
+  function getNewsSavedDate(item) {
+    var v = newsEntry(item);
+    return v && v.s === "saved" && typeof v.d === "string" ? v.d : "";
+  }
+  function saveNewsTriage() {
+    try { localStorage.setItem(NEWS_TRIAGE_KEY, JSON.stringify(newsTriage)); } catch (e) { /* storage unavailable */ }
+  }
+  function snapshotNews(item) {
+    var v = newsTriage[item.id];
+    return v === undefined ? null : JSON.parse(JSON.stringify(v));
+  }
+  function restoreNews(item, snap) {
+    if (snap === null) delete newsTriage[item.id];
+    else newsTriage[item.id] = snap;
+    saveNewsTriage();
+  }
+  function setNewsState(item, value) {
+    if (NEWS_STATES.indexOf(value) === -1) return;
+    if (value === "review") { delete newsTriage[item.id]; saveNewsTriage(); return; }
+    var entry = { s: value };
+    if (value === "saved") {
+      var prevDate = getNewsSavedDate(item);
+      entry.d = prevDate || todayCT();
+    }
+    newsTriage[item.id] = entry;
+    saveNewsTriage();
+  }
+  function findNewsById(id) {
+    return newsItems().filter(function (x) { return x.id === id; })[0] || null;
+  }
+  function newsCounts() {
+    var items = newsItems();
+    var c = { review: 0, saved: 0, skipped: 0, all: items.length };
+    items.forEach(function (it) { c[getNewsState(it)]++; });
+    return c;
+  }
+  function updateNewsCounts() {
+    var c = newsCounts();
+    NEWS_STATES.concat(["all"]).forEach(function (k) {
+      var el = document.querySelector('[data-news-count="' + k + '"]');
+      if (el) el.textContent = "(" + c[k] + ")";
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("#news-tabs [data-news-tab]"), function (b) {
+      var on = b.getAttribute("data-news-tab") === newsState.tab;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    var count = document.getElementById("news-count");
+    if (count) {
+      count.textContent = String(c.review);
+      count.hidden = false;
+      count.setAttribute("aria-label", c.review + (c.review === 1 ? " item" : " items") + " waiting for review");
+    }
+  }
+  function formatIsoDate(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
+    if (!m) return iso || "";
+    return MONTH_NAMES[Number(m[2])] + " " + Number(m[3]) + ", " + m[1];
+  }
+  function newsMatches(it) {
+    if (newsState.tab !== "all" && getNewsState(it) !== newsState.tab) return false;
+    if (newsState.issue !== "all" && it.issue !== newsState.issue) return false;
+    if (newsState.q) {
+      var hay = [it.title, it.source, it.summary, it.issue, it.type].join(" ").toLowerCase();
+      if (hay.indexOf(newsState.q) === -1) return false;
+    }
+    return true;
+  }
+  function newsControlsHtml(it) {
+    var cur = getNewsState(it);
+    var id = esc(it.id);
+    var name = esc(it.title);
+    function btn(value, text, title) {
+      var on = cur === value;
+      return '<button type="button" class="triage-btn news-btn news-btn-' + value + (on ? " active" : "") + '" data-news-id="' + id +
+        '" data-news-set="' + value + '" aria-pressed="' + (on ? "true" : "false") + '" title="' + esc(title) + '" aria-label="' +
+        esc(title) + ": " + name + '">' + text + "</button>";
+    }
+    var saved = getNewsSavedDate(it);
+    return '<div class="triage-controls news-controls" role="group" aria-label="Review options for ' + name + '">' +
+      '<span class="triage-current news-current-' + cur + '">' + esc(NEWS_LABELS[cur]) + (saved ? ' <span class="news-saved-date">&middot; Saved ' + esc(saved) + "</span>" : "") + "</span>" +
+      '<span class="triage-btns">' +
+      btn("saved", "Save to Share", "Save to Share") +
+      btn("skipped", "Skip", "Skip this item") +
+      (cur !== "review" ? btn("review", "Reset to Review", "Reset to Needs Review") : "") +
+      "</span></div>";
+  }
+  function newsCard(it) {
+    var cur = getNewsState(it);
+    var type = it.type === "Social Buzz" ? "Social Buzz" : "News";
+    var html = '<div class="swipe-wrap news-swipe" data-news-id="' + esc(it.id) + '">' +
+      '<div class="swipe-bg" aria-hidden="true"><span class="swipe-hint swipe-hint-saved">&rarr; Save to Share</span><span class="swipe-hint swipe-hint-skipped">Skip &larr;</span></div>' +
+      '<article class="card news-card news-is-' + cur + '" id="news-' + esc(it.id) + '">';
+    html += '<div class="card-top news-card-top">';
+    html += '<span class="badge news-type news-type-' + (type === "Social Buzz" ? "social" : "news") + '">' + esc(type) + "</span>";
+    if (it.issue) html += '<span class="badge issue">' + issueDotHtml(it.issue) + esc(it.issue) + "</span>";
+    html += "</div>";
+    html += '<h3 class="title news-title">' + (it.url ? '<a href="' + esc(it.url) + '" target="_blank" rel="noopener">' + esc(it.title) + "</a>" : esc(it.title)) + "</h3>";
+    html += '<p class="meta-line news-meta">' + (it.source ? "<strong>" + esc(it.source) + "</strong>" : "") +
+      (it.publishedDate ? (it.source ? " &middot; " : "") + '<time datetime="' + esc(it.publishedDate) + '">' + esc(formatIsoDate(it.publishedDate)) + "</time>" : "") + "</p>";
+    if (it.summary) html += '<p class="summary">' + esc(it.summary) + "</p>";
+    if (it.url) html += '<p class="meta-line"><a href="' + esc(it.url) + '" target="_blank" rel="noopener">Read the full ' + (type === "Social Buzz" ? "post" : "article") + "</a></p>";
+    html += newsControlsHtml(it);
+    html += "</article></div>";
+    return html;
+  }
+  function newsCaughtUpHtml() {
+    var c = newsCounts();
+    function jump(tab, label, cls) {
+      return '<button type="button" class="btn secondary caught-up-jump ' + cls + '" data-news-jump="' + tab + '">' +
+        esc(label) + ' <span class="caught-up-count">(' + c[tab] + ")</span></button>";
+    }
+    return '<div class="empty caught-up" role="status">' +
+      '<p class="caught-up-title">All caught up</p>' +
+      '<p class="caught-up-text">You have reviewed every news item for now. New items will appear here as they are added.</p>' +
+      '<div class="caught-up-actions">' +
+      jump("saved", "Saved to Share", "caught-up-saved") +
+      jump("skipped", "Skipped", "caught-up-skipped") +
+      jump("all", "All", "caught-up-all") +
+      "</div></div>";
+  }
+  function renderNewsBuzz() {
+    var list = document.getElementById("news-buzz-list");
+    if (!list) return;
+    updateNewsCounts();
+    var items = newsItems().filter(newsMatches).sort(function (a, b) {
+      if (newsState.tab === "saved") {
+        var r = String(getNewsSavedDate(b)).localeCompare(String(getNewsSavedDate(a)));
+        if (r) return r;
+      }
+      return String(b.publishedDate || "").localeCompare(String(a.publishedDate || ""));
+    });
+    var counts = newsCounts();
+    var html;
+    if (items.length) html = items.map(newsCard).join("");
+    else if (newsState.tab === "review" && counts.review === 0 && counts.all > 0 && newsState.issue === "all" && !newsState.q) html = newsCaughtUpHtml();
+    else if (!counts.all) html = '<div class="empty">No news items yet. Check back soon.</div>';
+    else html = '<div class="empty">No items in ' + esc(newsState.tab === "all" ? "All" : NEWS_LABELS[newsState.tab]) + " match these filters.</div>";
+    list.innerHTML = html;
+    var rc = document.getElementById("news-result-count");
+    if (rc) rc.textContent = "Showing " + items.length + " of " + counts.all + " item" + (counts.all === 1 ? "" : "s") +
+      (newsState.tab !== "all" ? " in " + NEWS_LABELS[newsState.tab] : "");
+    var copyBtn = document.getElementById("copy-saved-news");
+    if (copyBtn) copyBtn.hidden = newsState.tab !== "saved";
+    var st = document.getElementById("copy-saved-status");
+    if (st && newsState.tab !== "saved") st.textContent = "";
+    decorateNewsIssueChips();
+  }
+  function decorateNewsIssueChips() {
+    Array.prototype.forEach.call(document.querySelectorAll("#news-issue-chips .chip[data-news-issue]"), function (chip) {
+      var n = chip.getAttribute("data-news-issue");
+      if (n === "all" || chip.querySelector(".issue-dot")) return;
+      chip.insertAdjacentHTML("afterbegin", issueDotHtml(n));
+    });
+  }
+  function findNewsWrap(id) {
+    var wraps = document.querySelectorAll("#news-buzz-list .swipe-wrap");
+    for (var i = 0; i < wraps.length; i++) if (wraps[i].getAttribute("data-news-id") === id) return wraps[i];
+    return null;
+  }
+  var newsExitSeq = 0;
+  function animateNewsExit(id, dir, done) {
+    var seq = ++newsExitSeq;
+    var wrap = findNewsWrap(id);
+    if (!wrap || prefersReducedMotion()) { done(); return; }
+    var cardEl = wrap.querySelector(".card");
+    var h = wrap.offsetHeight;
+    wrap.classList.add("triage-leaving", "triage-leaving-" + dir);
+    wrap.style.height = h + "px";
+    if (cardEl) {
+      cardEl.style.transition = "";
+      cardEl.style.transform = "";
+      void wrap.offsetWidth;
+      cardEl.style.transform = "translateX(" + (dir === "right" ? "" : "-") + "105%)";
+      cardEl.style.opacity = "0";
+    }
+    requestAnimationFrame(function () {
+      wrap.style.height = "0px";
+      wrap.style.marginBottom = "-18px";
+      wrap.style.opacity = "0";
+    });
+    setTimeout(function () { if (seq === newsExitSeq) done(); }, TRIAGE_EXIT_MS);
+  }
+
+  // Hook: called when a news item is saved to share (swipe right or Save to Share button).
+  function onNewsSaveToDoc(item) {
+    if (!item) return;
+    sendSyncWebhook({
+      kind: "news",
+      action: "save",
+      dateAdded: getNewsSavedDate(item) || todayCT(),
+      id: item.id || "",
+      title: item.title || "",
+      source: item.source || "",
+      issue: item.issue || "",
+      publishedDate: item.publishedDate || "",
+      url: item.url || "",
+      summary: item.summary || "",
+      type: item.type === "Social Buzz" ? "Social Buzz" : "News"
+    });
+  }
+
+  function moveNews(item, value) {
+    if (!item || NEWS_STATES.indexOf(value) === -1) return;
+    var prev = getNewsState(item);
+    if (prev === value) {
+      if (value !== "review") toast("This item is already in " + NEWS_LABELS[value]);
+      return;
+    }
+    var snap = snapshotNews(item);
+    var leavesList = newsState.tab !== "all" && value !== newsState.tab;
+    var exitDir = value === "saved" ? "right" : (value === "skipped" ? "left" : (prev === "saved" ? "left" : "right"));
+    setNewsState(item, value);
+    if (value === "saved") { try { onNewsSaveToDoc(item); } catch (e) { /* hook errors must not break review */ } }
+    function finish() {
+      renderNewsBuzz();
+      var msg = value === "review" ? "Moved back to Needs Review: " + item.title :
+        (value === "saved" ? "Saved to Share: " : "Skipped: ") + item.title;
+      undoToast(msg, function () {
+        restoreNews(item, snap);
+        renderNewsBuzz();
+        toast("Undone. The item is back in " + NEWS_LABELS[prev]);
+        focusBillSoon("news-" + item.id);
+      });
+    }
+    if (leavesList) {
+      updateNewsCounts();
+      animateNewsExit(item.id, exitDir, finish);
+    } else {
+      finish();
+    }
+  }
+
+  function savedNewsList() {
+    return newsItems().filter(function (it) { return getNewsState(it) === "saved"; }).sort(function (a, b) {
+      return String(getNewsSavedDate(b)).localeCompare(String(getNewsSavedDate(a))) ||
+        String(b.publishedDate || "").localeCompare(String(a.publishedDate || ""));
+    });
+  }
+  function savedNewsText() {
+    var list = savedNewsList();
+    var lines = ["Saved to Share (" + list.length + ")", ""];
+    list.forEach(function (it, i) {
+      lines.push((i + 1) + ". " + (it.title || ""));
+      lines.push("   Source: " + (it.source || "") + " | Issue: " + (it.issue || "") + " | Published: " + (it.publishedDate || "") +
+        " | Date added: " + (getNewsSavedDate(it) || "") + " | Type: " + (it.type === "Social Buzz" ? "Social Buzz" : "News"));
+      if (it.url) lines.push("   " + it.url);
+      lines.push("");
+    });
+    return lines.join("\n").trim() + "\n";
+  }
+  function copySavedNews() {
+    var n = savedNewsList().length;
+    var st = document.getElementById("copy-saved-status");
+    function say(msg) { if (st) st.textContent = msg; toast(msg); }
+    if (!n) { say("No saved items to copy yet"); return; }
+    copyText(savedNewsText()).then(function () {
+      say("Copied " + n + " saved item" + (n === 1 ? "" : "s"));
+    }, function () { say("Could not copy. Please copy manually."); });
+  }
+
+  var newsSwipe = null;
+  function bindNewsBuzz() {
+    var tabs = document.getElementById("news-tabs");
+    if (!tabs) return;
+    tabs.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-news-tab]"); if (!b) return;
+      newsState.tab = b.getAttribute("data-news-tab");
+      renderNewsBuzz();
+    });
+    document.getElementById("news-issue-chips").addEventListener("click", function (e) {
+      var b = e.target.closest(".chip"); if (!b) return;
+      newsState.issue = b.getAttribute("data-news-issue");
+      setChip("news-issue-chips", "data-news-issue", newsState.issue);
+      renderNewsBuzz();
+    });
+    document.getElementById("news-search").addEventListener("input", function (e) {
+      newsState.q = e.target.value.trim().toLowerCase();
+      renderNewsBuzz();
+    });
+    document.getElementById("copy-saved-news").addEventListener("click", copySavedNews);
+    var list = document.getElementById("news-buzz-list");
+    list.addEventListener("click", function (e) {
+      if (Date.now() < suppressClickUntil && e.target.closest(".swipe-wrap")) { /* handled below in capture */ }
+      var j = e.target.closest("[data-news-jump]");
+      if (j) {
+        newsState.tab = j.getAttribute("data-news-jump");
+        renderNewsBuzz();
+        var tb = document.querySelector('#news-tabs [data-news-tab="' + newsState.tab + '"]');
+        if (tb) tb.focus();
+        return;
+      }
+      var b = e.target.closest("[data-news-set]");
+      if (!b) return;
+      var it = findNewsById(b.getAttribute("data-news-id"));
+      if (it) moveNews(it, b.getAttribute("data-news-set"));
+    });
+    // Swipe gestures, same rules as Bills triage: 14px horizontal-intent lock, ignore interactive elements.
+    list.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      var wrap = e.target.closest(".swipe-wrap");
+      if (!wrap || swipeIgnore(e.target)) return;
+      newsSwipe = { id: e.pointerId, wrap: wrap, x: e.clientX, y: e.clientY, dx: 0, axis: null };
+    });
+    list.addEventListener("pointermove", function (e) {
+      if (!newsSwipe || e.pointerId !== newsSwipe.id) return;
+      var dx = e.clientX - newsSwipe.x, dy = e.clientY - newsSwipe.y;
+      if (!newsSwipe.axis) {
+        if (Math.abs(dx) < SWIPE_DEADZONE && Math.abs(dy) < SWIPE_DEADZONE) return;
+        if (Math.abs(dx) > Math.abs(dy) * 1.2) {
+          newsSwipe.axis = "x";
+          newsSwipe.wrap.classList.add("swiping");
+          try { list.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+        } else {
+          newsSwipe.axis = "y";
+          newsSwipe = null;
+          return;
+        }
+      }
+      if (newsSwipe.axis !== "x") return;
+      if (e.cancelable) e.preventDefault();
+      newsSwipe.dx = dx;
+      var cardEl = newsSwipe.wrap.querySelector(".card");
+      if (cardEl) { cardEl.style.transition = "none"; cardEl.style.transform = "translateX(" + dx + "px)"; }
+      newsSwipe.wrap.classList.toggle("swipe-right", dx > 0);
+      newsSwipe.wrap.classList.toggle("swipe-left", dx < 0);
+      newsSwipe.wrap.classList.toggle("swipe-armed", Math.abs(dx) >= swipeThreshold(newsSwipe.wrap));
+    });
+    function endNewsSwipe(e, cancelled) {
+      if (!newsSwipe || e.pointerId !== newsSwipe.id) return;
+      var s = newsSwipe;
+      newsSwipe = null;
+      try { list.releasePointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      if (s.axis !== "x") return;
+      suppressClickUntil = Date.now() + 350;
+      resetSwipeVisual(s.wrap);
+      if (cancelled) return;
+      if (Math.abs(s.dx) < swipeThreshold(s.wrap)) return;
+      var it = findNewsById(s.wrap.getAttribute("data-news-id"));
+      if (!it) return;
+      moveNews(it, s.dx > 0 ? "saved" : "skipped");
+    }
+    list.addEventListener("pointerup", function (e) { endNewsSwipe(e, false); });
+    list.addEventListener("pointercancel", function (e) { endNewsSwipe(e, true); });
+    list.addEventListener("click", function (e) {
+      if (Date.now() < suppressClickUntil) { e.preventDefault(); e.stopPropagation(); }
+    }, true);
+    list.addEventListener("dragstart", function (e) { if (newsSwipe && newsSwipe.axis === "x") e.preventDefault(); });
+  }
+
+
   function startTracker(payload) {
     var app = document.getElementById("app-template");
     var frag = app.content.cloneNode(true);
@@ -1094,6 +1518,7 @@
     if (lockBtn) lockBtn.addEventListener("click", lockNow);
 
     bindTabs();
+    setSyncWebhookUrl(payload);
     try {
       data = payload.bills;
       var meta = data.meta || {};
@@ -1107,6 +1532,10 @@
     }
     news = payload.news || null;
     renderNews();
+    try { bindNewsBuzz(); renderNewsBuzz(); } catch (err) {
+      var nb = document.getElementById("news-buzz-list");
+      if (nb) nb.innerHTML = '<div class="empty">Could not load news items.</div>';
+    }
     applyRoute();
   }
 

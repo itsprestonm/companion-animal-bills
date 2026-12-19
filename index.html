@@ -42,7 +42,7 @@
     <div class="wrap">
       <div class="tablist" role="tablist" aria-label="Site sections">
         <a class="tab active" id="tab-bills" href="#bills" role="tab" aria-controls="panel-bills" aria-selected="true"><span class="tab-label">Bill Tracker</span> <span class="tab-count" id="bills-count" hidden></span></a>
-        <a class="tab" id="tab-news" href="#news" role="tab" aria-controls="panel-news" aria-selected="false" tabindex="-1"><span class="tab-label">News &amp; Updates</span> <span class="tab-count" id="news-count" hidden></span></a>
+        <a class="tab" id="tab-news" href="#news" role="tab" aria-controls="panel-news" aria-selected="false" tabindex="-1"><span class="tab-label">News &amp; Buzz</span> <span class="tab-count" id="news-count" hidden></span></a>
       </div>
     </div>
   </nav>
@@ -138,12 +138,49 @@
 
     <div id="panel-news" class="panel" role="tabpanel" aria-labelledby="tab-news" hidden>
       <div class="news-head">
-        <h2>News &amp; Updates</h2>
-        <p class="meta-line">Updates, hearing alerts, and plain-language explainers. Hearing times list their time zone. <span id="news-updated"></span></p>
+        <h2>News &amp; Buzz</h2>
+        <p class="meta-line">Recent news and social buzz on companion animal issues. Swipe right to save an item to share, or swipe left to skip it. <span id="news-updated"></span></p>
       </div>
-      <section id="news-list" class="news-list" aria-label="News posts" aria-live="polite"></section>
+      <section class="filters news-filters" aria-label="Filter news">
+        <div class="filter-group">
+          <label for="news-search">Search</label>
+          <input id="news-search" type="search" placeholder="Headline, source, or keyword">
+        </div>
+        <div class="filter-group filter-wide">
+          <span class="label" id="news-issue-label">Issue</span>
+          <div class="chips" role="group" aria-labelledby="news-issue-label" id="news-issue-chips">
+          <button type="button" data-news-issue="all" class="chip active" aria-pressed="true">All</button>
+          <button type="button" data-news-issue="Pet-Inclusive Housing" class="chip" aria-pressed="false">Pet-Inclusive Housing</button>
+          <button type="button" data-news-issue="Vet Access to Care" class="chip" aria-pressed="false">Vet Access to Care</button>
+          <button type="button" data-news-issue="Spay/Neuter" class="chip" aria-pressed="false">Spay/Neuter</button>
+          <button type="button" data-news-issue="Community Cats" class="chip" aria-pressed="false">Community Cats</button>
+          <button type="button" data-news-issue="Cat Declawing" class="chip" aria-pressed="false">Cat Declawing</button>
+          <button type="button" data-news-issue="BSL / Breed Laws" class="chip" aria-pressed="false">BSL / Breed Laws</button>
+          <button type="button" data-news-issue="Dog Bite &amp; Dangerous Dog" class="chip" aria-pressed="false">Dog Bite &amp; Dangerous Dog</button>
+          <button type="button" data-news-issue="Companion Animals" class="chip" aria-pressed="false">Companion Animals</button>
+          <button type="button" data-news-issue="Misc" class="chip" aria-pressed="false">Misc</button>
+          </div>
+        </div>
+      </section>
+      <div class="triage-tabs news-tabs" id="news-tabs" role="group" aria-label="News lists">
+        <button type="button" class="triage-tab active" data-news-tab="review" aria-pressed="true"><span class="triage-tab-label">Needs Review</span> <span class="triage-tab-count" data-news-count="review">(0)</span></button>
+        <button type="button" class="triage-tab news-tab-saved" data-news-tab="saved" aria-pressed="false"><span class="triage-tab-label">Saved to Share</span> <span class="triage-tab-count" data-news-count="saved">(0)</span></button>
+        <button type="button" class="triage-tab news-tab-skipped" data-news-tab="skipped" aria-pressed="false"><span class="triage-tab-label">Skipped</span> <span class="triage-tab-count" data-news-count="skipped">(0)</span></button>
+        <button type="button" class="triage-tab" data-news-tab="all" aria-pressed="false"><span class="triage-tab-label">All</span> <span class="triage-tab-count" data-news-count="all">(0)</span></button>
+      </div>
+      <p class="triage-hint">Swipe an item right to save it to share or left to skip it, or use the buttons at the bottom of each card. Choices are saved in this browser.</p>
+      <div class="news-toolbar">
+        <p id="news-result-count" class="result-count" aria-live="polite"></p>
+        <button type="button" class="btn secondary" id="copy-saved-news" hidden>Copy Saved List</button>
+        <span class="copy-saved-status" id="copy-saved-status" role="status" aria-live="polite"></span>
+      </div>
+      <section id="news-buzz-list" class="bill-list news-buzz-list" aria-label="News and buzz items"></section>
+      <details class="tracker-changelog" id="tracker-changelog">
+        <summary>Tracker changelog <span class="changelog-count" id="changelog-count"></span></summary>
+        <section id="news-list" class="news-list" aria-label="Tracker changelog posts"></section>
+      </details>
     </div>
-    <noscript><p>Please turn on JavaScript to view the bill list and news posts.</p></noscript>
+    <noscript><p>Please turn on JavaScript to view the bill list and news.</p></noscript>
   </main>
 
   <footer class="site-footer">
