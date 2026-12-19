@@ -140,6 +140,9 @@ def _is_spay_program(hits):
 def suggest_issue(cats, hits, kw):
     """Pick one site issue tag. Specific buckets win; general pet bills go to Companion Animals or Misc."""
     labels = kw.get("issue_labels", {})
+    # Bills creating a state office, department, bureau, commission, board, or agency for animal welfare.
+    if "state animal agencies" in cats:
+        return labels.get("state animal agencies", "State Animal Agencies")
     for c in ["dog bite and dangerous dogs", "breed-specific legislation", "cat declawing"]:
         if c in cats:
             # Housing breed or weight limits stay with pet-inclusive housing unless the bill is about dog bites.

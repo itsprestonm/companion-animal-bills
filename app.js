@@ -670,7 +670,7 @@
   }
 
   // ----- Bills by issue chart (single-line horizontal stacked bar + legend) -----
-  var ISSUE_ORDER = ["Pet-Inclusive Housing", "Vet Access to Care", "Spay/Neuter", "Community Cats", "Cat Declawing", "BSL / Breed Laws", "Dog Bite & Dangerous Dog", "Companion Animals", "Misc"];
+  var ISSUE_ORDER = ["Pet-Inclusive Housing", "Vet Access to Care", "Spay/Neuter", "Community Cats", "Cat Declawing", "BSL / Breed Laws", "Dog Bite & Dangerous Dog", "Companion Animals", "State Animal Agencies", "Misc"];
   var ISSUE_COLORS = {
     "Pet-Inclusive Housing": "#2f6fb0",
     "Vet Access to Care": "#1f6b4a",
@@ -680,6 +680,7 @@
     "BSL / Breed Laws": "#8a6a12",
     "Dog Bite & Dangerous Dog": "#b42318",
     "Companion Animals": "#0f766e",
+    "State Animal Agencies": "#4338ca",
     "Misc": "#5f6b76"
   };
   function issueColor(issue) { return ISSUE_COLORS[issue] || ISSUE_COLORS.Misc; }

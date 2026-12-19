@@ -63,7 +63,8 @@ CT = ZoneInfo("America/Chicago")
 
 ISSUES = [
     "Pet-Inclusive Housing", "Vet Access to Care", "Spay/Neuter", "Community Cats",
-    "Cat Declawing", "BSL / Breed Laws", "Dog Bite & Dangerous Dog", "Companion Animals", "Misc",
+    "Cat Declawing", "BSL / Breed Laws", "Dog Bite & Dangerous Dog", "Companion Animals",
+    "State Animal Agencies", "Misc",
 ]
 
 GOOGLE_QUERIES = {
@@ -84,6 +85,13 @@ GOOGLE_QUERIES = {
     "Companion Animals": [
         "animal shelter bill", "animal cruelty law pets", "dog tethering ordinance",
         "animal rescue shelter policy", "animal control ordinance dogs",
+    ],
+    "State Animal Agencies": [
+        '"office of animal welfare" state bill',
+        '"office of animal protection" bill legislature',
+        '"department of animal welfare" OR "bureau of animal welfare" bill',
+        '"animal welfare commission" OR "animal protection commission" state bill',
+        '"state animal welfare agency" OR "companion animal board" bill',
     ],
     "Misc": ["pet insurance law", "pet owners new law"],
 }
@@ -134,7 +142,7 @@ OFF_TOPIC_SOURCES = re.compile(r"NewsBreak|Humane World|Facebook|BBC|Daily Mail|
 PET_WORDS = re.compile(
     r"\bpet|\bpets\b|\bdogs?\b|\bcats?\b|kitten|puppy|puppies|animal shelter|shelter (dogs|cats|animals|pets)|"
     r"veterinar|\bvets?\b|spay|neuter|declaw|pit bull|breed|\bTNR\b|feral|companion animal|animal control|"
-    r"animal cruelty|rescue", re.I,
+    r"animal cruelty|rescue|animal welfare|animal protection", re.I,
 )
 POLICY_WORDS = re.compile(
     r"\bbill|\blaws?\b|legislat|ordinance|council|commissioners|policy|\bbans?\b|banned|regulat|senate|\bhouse\b|"
@@ -145,6 +153,11 @@ POLICY_WORDS = re.compile(
 )
 
 ISSUE_HINTS = [
+    ("State Animal Agencies", re.compile(
+        r"office of animal (welfare|protection)|department of animal (welfare|protection)|"
+        r"bureau of animal (welfare|protection)|animal (welfare|protection) (agency|commission|office|board)|"
+        r"companion animal (board|commission)|commissioner of animal welfare|division of animal welfare|"
+        r"state animal welfare agency", re.I)),
     ("Cat Declawing", re.compile(r"declaw", re.I)),
     ("Community Cats", re.compile(r"\bTNR\b|trap[- ,]?neuter|community cats?|feral cats?|stray cats?", re.I)),
     ("Spay/Neuter", re.compile(r"spay|neuter|sterili[sz]", re.I)),
@@ -263,7 +276,8 @@ def parse_rss(data):
 
 
 SPECIFIC_DEFAULTS = {"Community Cats", "Spay/Neuter", "Cat Declawing", "BSL / Breed Laws",
-                     "Dog Bite & Dangerous Dog", "Pet-Inclusive Housing", "Vet Access to Care"}
+                     "Dog Bite & Dangerous Dog", "Pet-Inclusive Housing", "Vet Access to Care",
+                     "State Animal Agencies"}
 
 
 def classify_issue(title, default):

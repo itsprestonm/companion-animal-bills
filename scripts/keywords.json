@@ -230,6 +230,27 @@
       "animal abuse",
       "tethering",
       "dog fighting"
+    ],
+    "state animal agencies": [
+      "office of animal welfare",
+      "office of animal protection",
+      "office of companion animal welfare",
+      "department of animal welfare",
+      "department of animal protection",
+      "bureau of animal welfare",
+      "bureau of animal protection",
+      "animal welfare agency",
+      "animal protection agency",
+      "state animal welfare agency",
+      "animal welfare commission",
+      "animal protection commission",
+      "companion animal board",
+      "companion animal commission",
+      "commissioner of animal welfare",
+      "animal welfare commissioner",
+      "division of animal welfare",
+      "animal welfare office",
+      "animal protection office"
     ]
   },
   "exclude": {
@@ -1141,6 +1162,398 @@
         "pets"
       ],
       "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "establish",
+        "office of animal"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "establish",
+        "department of animal"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "establish",
+        "bureau of animal"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "establish",
+        "animal welfare office"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "establish",
+        "animal welfare board"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "establish",
+        "animal welfare commission"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "establish",
+        "animal protection office"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "establish",
+        "animal protection commission"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "establishes",
+        "office of animal"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "establishes",
+        "department of animal"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "establishes",
+        "bureau of animal"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "establishes",
+        "animal welfare office"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "establishes",
+        "animal welfare board"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "establishes",
+        "animal welfare commission"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "establishes",
+        "animal protection office"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "establishes",
+        "animal protection commission"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "establishing",
+        "office of animal"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "establishing",
+        "department of animal"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "establishing",
+        "bureau of animal"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "establishing",
+        "animal welfare office"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "establishing",
+        "animal welfare board"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "establishing",
+        "animal welfare commission"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "establishing",
+        "animal protection office"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "establishing",
+        "animal protection commission"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "create",
+        "office of animal"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "create",
+        "department of animal"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "create",
+        "bureau of animal"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "create",
+        "animal welfare office"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "create",
+        "animal welfare board"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "create",
+        "animal welfare commission"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "create",
+        "animal protection office"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "create",
+        "animal protection commission"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "creates",
+        "office of animal"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "creates",
+        "department of animal"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "creates",
+        "bureau of animal"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "creates",
+        "animal welfare office"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "creates",
+        "animal welfare board"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "creates",
+        "animal welfare commission"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "creates",
+        "animal protection office"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "creates",
+        "animal protection commission"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "creating",
+        "office of animal"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "creating",
+        "department of animal"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "creating",
+        "bureau of animal"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "creating",
+        "animal welfare office"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "creating",
+        "animal welfare board"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "creating",
+        "animal welfare commission"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "creating",
+        "animal protection office"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "creating",
+        "animal protection commission"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "creation of",
+        "office of animal"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "creation of",
+        "department of animal"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "creation of",
+        "bureau of animal"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "creation of",
+        "animal welfare office"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "creation of",
+        "animal welfare board"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "creation of",
+        "animal welfare commission"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "creation of",
+        "animal protection office"
+      ],
+      "category": "state animal agencies"
+    },
+    {
+      "all": [
+        "creation of",
+        "animal protection commission"
+      ],
+      "category": "state animal agencies"
     }
   ],
   "issue_labels": {
@@ -1152,7 +1565,8 @@
     "breed-specific legislation": "BSL / Breed Laws",
     "dog bite and dangerous dogs": "Dog Bite & Dangerous Dog",
     "companion animals": "Companion Animals",
+    "state animal agencies": "State Animal Agencies",
     "misc": "Misc"
   },
-  "_issue_note": "Site issue tags: Pet-Inclusive Housing, Vet Access to Care, Spay/Neuter (spay and neuter programs, grants, funds, vouchers, sterilization of dogs and cats, animal population control funding, specialty license plate spay/neuter funding), Community Cats (pure TNR, feral, and community cat bills), Cat Declawing, BSL / Breed Laws, Dog Bite & Dangerous Dog, Companion Animals (general companion animal welfare, shelters, cruelty, tethering, pet food), and Misc (other pet bills that do not fit a specific bucket). Puppy mill, commercial breeder, pet store sale, and livestock bills stay excluded."
+  "_issue_note": "Site issue tags: Pet-Inclusive Housing, Vet Access to Care, Spay/Neuter (spay and neuter programs, grants, funds, vouchers, sterilization of dogs and cats, animal population control funding, specialty license plate spay/neuter funding), Community Cats (pure TNR, feral, and community cat bills), Cat Declawing, BSL / Breed Laws, Dog Bite & Dangerous Dog, Companion Animals (general companion animal welfare, shelters, cruelty, tethering, pet food), State Animal Agencies (bills creating a state office, department, bureau, commission, board, or agency for animal welfare or animal protection), and Misc (other pet bills that do not fit a specific bucket). Puppy mill, commercial breeder, pet store sale, and livestock bills stay excluded."
 }
