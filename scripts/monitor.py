@@ -3,7 +3,7 @@
 
 Checks free public sources for new or changed companion animal bills, compares
 against the last snapshot, and writes a review digest for a human to confirm.
-It never edits data/bills.json and never publishes anything.
+It never edits the bill data and never publishes anything.
 
 Sources (all free):
   Built-in, no API key:
@@ -32,10 +32,15 @@ import urllib.request
 from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# Plaintext bill data is kept outside the repo because the published site is encrypted.
+PRIVATE_DATA = os.environ.get(
+    "COMPANION_BILLS_PRIVATE_DIR",
+    os.path.join(os.path.dirname(ROOT), ".private", os.path.basename(ROOT), "data"),
+)
 STATE_DIR = os.path.join(ROOT, "state")
 REVIEW_DIR = os.path.join(ROOT, "reviews")
 KEYWORDS = os.path.join(ROOT, "scripts", "keywords.json")
-BILLS = os.path.join(ROOT, "data", "bills.json")
+BILLS = os.path.join(PRIVATE_DATA, "bills.json")
 CT = ZoneInfo("America/Chicago")
 UA = "Mozilla/5.0 (compatible; companion-animal-bill-monitor/1.0)"
 CONGRESS = 119
@@ -417,7 +422,7 @@ def main():
 
     lines = ["# National Companion Animal Bill Monitor digest", "",
              "Run: %s" % stamp.strftime("%B %d, %Y %I:%M %p CT"), "",
-             "Nothing here is published. Review, confirm with the owner, then update data/bills.json by hand.", "",
+             "Nothing here is published. Review, confirm with the owner, then update the private bills.json by hand and re-run scripts/crypto_data.py encrypt.", "",
              "Sources:"] + ["- " + l for l in log] + ["",
              "## New matching bills (%d)" % len(new), ""]
     for b in sorted(new, key=lambda x: x["key"]):

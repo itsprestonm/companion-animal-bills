@@ -3,16 +3,37 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Plain-language tracker of federal and state bills on companion animals, pet-inclusive housing, veterinary access to care, community cats, cat declawing, breed laws, and dog bite and dangerous dog laws, with ways to take action.">
-  <title>National Companion Animal Bill Action Tracker</title>
+  <meta name="description" content="Password-protected page.">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Protected Access</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body class="locked">
+  <div id="lock-screen" class="lock-screen">
+    <main class="lock-card" aria-labelledby="lock-title">
+      <div class="lock-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+      </div>
+      <h1 id="lock-title">Protected Access</h1>
+      <p class="lock-sub">Enter the password to continue.</p>
+      <form id="lock-form" novalidate>
+        <label for="lock-password">Password</label>
+        <input id="lock-password" name="password" type="password" autocomplete="current-password" required>
+        <label class="remember"><input id="lock-remember" type="checkbox"> Remember in this browser</label>
+        <button type="submit" class="unlock-btn" id="unlock-btn">Unlock</button>
+        <p id="lock-error" class="lock-error" role="alert" aria-live="assertive"></p>
+      </form>
+      <noscript><p>Please turn on JavaScript to unlock this page.</p></noscript>
+    </main>
+  </div>
+  <template id="app-template">
   <header class="site-header">
     <div class="wrap">
       <p class="eyebrow">Federal and state legislation &middot; 2027 sessions</p>
       <h1>National Companion Animal Bill Action Tracker</h1>
       <p class="sub">Plain-language updates on bills about companion animals, pet-inclusive housing, veterinary access to care, community cats, cat declawing, breed laws, and dog bite and dangerous dog laws, and how you can take action at each stage. Other pet bills are listed under Companion Animals or Misc.</p>
+      <p class="header-actions"><button type="button" class="lock-btn" id="lock-btn">Lock</button></p>
       <p class="sub note">Bills are checked on official legislature and Congress websites. Puppy mill, commercial breeder, pet store sale, and livestock bills are not tracked here.</p>
     </div>
   </header>
@@ -104,6 +125,8 @@
       <p><span id="updated"></span></p>
     </div>
   </footer>
+
+  </template>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="app.js"></script>
