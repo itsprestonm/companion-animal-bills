@@ -136,6 +136,7 @@
       return;
     }
     setTriage(bill, value);
+    if (value === "priority") checkFirstPriority(bill);
     render();
     var msg = value === "inbox" ? "Moved " + billShortName(bill) + " back to Needs Triage" :
       "Moved " + billShortName(bill) + " to " + TRIAGE_SHORT[value];
@@ -241,6 +242,100 @@
       if (Date.now() < suppressClickUntil) { e.preventDefault(); e.stopPropagation(); }
     }, true);
     list.addEventListener("dragstart", function (e) { if (swipe && swipe.axis === "x") e.preventDefault(); });
+  }
+
+
+  // ----- Notes & Thoughts on each bill card -----
+  // Saved per browser as { billId: "note text" }.
+  var NOTES_KEY = "tracker.notes.v1";
+  var NOTES_DEBOUNCE_MS = 300;
+  var notesStore = {};
+  try { notesStore = JSON.parse(localStorage.getItem(NOTES_KEY) || "{}") || {}; } catch (e) { notesStore = {}; }
+  if (typeof notesStore !== "object" || Array.isArray(notesStore)) notesStore = {};
+  var noteTimers = {};
+  var notePending = {};
+  var noteSavedTimers = {};
+
+  function getNotes(billOrId) {
+    var id = typeof billOrId === "string" ? billOrId : (billOrId && billOrId.id);
+    var v = id ? notesStore[id] : "";
+    return typeof v === "string" ? v : "";
+  }
+
+  function saveNote(id, text) {
+    if (!id) return;
+    if (text && text.trim()) notesStore[id] = text;
+    else delete notesStore[id];
+    try { localStorage.setItem(NOTES_KEY, JSON.stringify(notesStore)); } catch (e) { /* storage unavailable */ }
+  }
+
+  // Write any notes still waiting on the debounce timer (used before the list re-renders).
+  function flushNotes() {
+    Object.keys(notePending).forEach(function (id) {
+      clearTimeout(noteTimers[id]);
+      saveNote(id, notePending[id]);
+      delete notePending[id];
+    });
+  }
+
+  function showNoteSaved(id) {
+    var el = document.querySelector('[data-notes-saved="' + String(id).replace(/"/g, "") + '"]');
+    if (!el) return;
+    el.textContent = "Saved";
+    el.classList.add("show");
+    clearTimeout(noteSavedTimers[id]);
+    noteSavedTimers[id] = setTimeout(function () { el.classList.remove("show"); }, 1800);
+  }
+
+  function notesHtml(bill) {
+    var id = esc(bill.id);
+    var name = esc(billShortName(bill));
+    return '<div class="notes-block">' +
+      '<div class="notes-head"><label class="notes-label" for="notes-' + id + '">Notes &amp; Thoughts</label>' +
+      '<span class="notes-saved" data-notes-saved="' + id + '" aria-live="polite"></span></div>' +
+      '<textarea class="notes-input" id="notes-' + id + '" data-notes-id="' + id + '" rows="3" maxlength="5000" ' +
+      'placeholder="Jot down thoughts on this bill. Saved in this browser." aria-label="Notes and thoughts on ' + name + '">' +
+      esc(getNotes(bill)) + "</textarea></div>";
+  }
+
+  function bindNotes() {
+    var list = document.getElementById("bill-list");
+    list.addEventListener("input", function (e) {
+      var ta = e.target.closest && e.target.closest("textarea[data-notes-id]");
+      if (!ta) return;
+      var id = ta.getAttribute("data-notes-id");
+      var text = ta.value;
+      notePending[id] = text;
+      clearTimeout(noteTimers[id]);
+      noteTimers[id] = setTimeout(function () { delete notePending[id]; saveNote(id, text); showNoteSaved(id); }, NOTES_DEBOUNCE_MS);
+    });
+    list.addEventListener("focusout", function (e) {
+      var ta = e.target.closest && e.target.closest("textarea[data-notes-id]");
+      if (!ta) return;
+      var id = ta.getAttribute("data-notes-id");
+      clearTimeout(noteTimers[id]);
+      delete notePending[id];
+      saveNote(id, ta.value);
+      showNoteSaved(id);
+    });
+  }
+
+  // Hook: called the first time a bill is moved to Priority Monitoring in this browser.
+  // Left intentionally empty for now so a notification can be wired in later.
+  var PRIORITY_SEEN_KEY = "tracker.prioritySeen.v1";
+  var prioritySeen = {};
+  try { prioritySeen = JSON.parse(localStorage.getItem(PRIORITY_SEEN_KEY) || "{}") || {}; } catch (e) { prioritySeen = {}; }
+  if (typeof prioritySeen !== "object" || Array.isArray(prioritySeen)) prioritySeen = {};
+
+  function onFirstPriorityTriage(bill, notes) {
+    // Future: send bill and notes to a notification webhook.
+  }
+
+  function checkFirstPriority(bill) {
+    if (!bill || prioritySeen[bill.id]) return;
+    prioritySeen[bill.id] = true;
+    try { localStorage.setItem(PRIORITY_SEEN_KEY, JSON.stringify(prioritySeen)); } catch (e) { /* storage unavailable */ }
+    try { onFirstPriorityTriage(bill, getNotes(bill)); } catch (e) { /* hook errors must not break triage */ }
   }
 
   var data = null;
@@ -498,6 +593,7 @@
     html += stageDetails(bill, "committee", "Committee", bill.stage === "Committee");
     html += stageDetails(bill, "floor", "Floor", bill.stage === "Floor");
     html += "</div></details>";
+    html += notesHtml(bill);
     html += triageControlsHtml(bill);
     html += "</article></div>";
     return html;
@@ -518,6 +614,7 @@
   }
 
   function render() {
+    flushNotes();
     updateFlagChip();
     updateTriageTabs();
     var list = document.getElementById("bill-list");
@@ -601,6 +698,7 @@
       state.triage = tb.getAttribute("data-triage-tab"); render();
     });
     bindSwipe();
+    bindNotes();
     document.getElementById("bill-list").addEventListener("click", function (e) {
       var tr = e.target.closest("[data-triage-set]");
       if (tr) {
