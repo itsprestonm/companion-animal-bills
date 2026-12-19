@@ -1,12 +1,12 @@
 # National Companion Animal Bill Action Tracker
 
-A $0 static website hosted on GitHub Pages that tracks federal and state legislation on companion animals, pet-inclusive housing, veterinary access to care, community cats, cat declawing, breed-specific legislation, and dog bite and dangerous dog laws, with stage-by-stage action steps and plain-language talking points.
+A $0 static website hosted on GitHub Pages that tracks federal and state legislation on companion animals, pet-inclusive housing, veterinary access to care, spay and neuter, community cats, cat declawing, breed-specific legislation, and dog bite and dangerous dog laws, with stage-by-stage action steps and plain-language talking points.
 
 Puppy mill, commercial breeder, pet store retail-sale, and livestock bills are excluded from this tracker.
 
 ## Structure
 
-- `index.html`, `styles.css`, `app.js`: zero-build static site with **Bill Tracker** (`#bills`) and **News & Updates** (`#news`) tabs, plus filters by search, State/Jurisdiction, Issue, Stance, and Stage, plus a Sort by menu (most recent update newest first, file date newest first, file date oldest first, or bill status). Issue filters include Pet-Inclusive Housing, Vet Access to Care, Community Cats, Cat Declawing, BSL / Breed Laws, Dog Bite & Dangerous Dog, Companion Animals, and Misc for other pet bills.
+- `index.html`, `styles.css`, `app.js`: zero-build static site with **Bill Tracker** (`#bills`) and **News & Updates** (`#news`) tabs, plus filters by search, State/Jurisdiction, Issue, Stance, and Stage, plus a Sort by menu (most recent update newest first, file date newest first, file date oldest first, or bill status). Issue filters include Pet-Inclusive Housing, Vet Access to Care, Spay/Neuter, Community Cats, Cat Declawing, BSL / Breed Laws, Dog Bite & Dangerous Dog, Companion Animals, and Misc for other pet bills.
 - Password protection: the site shows a lock screen, and the browser decrypts the data only after the correct password is entered (Web Crypto API, PBKDF2-SHA-256 with 600,000 iterations, AES-GCM 256-bit). "Remember in this browser" keeps the unlocked key in that browser; the Lock button clears it.
 - `data/tracker.enc.json`: the encrypted bill and news data. Plaintext `bills.json` and `news.json` are kept outside the repo in a private working folder and are never committed.
 - `scripts/crypto_data.py`: encrypts the private plaintext data into `data/tracker.enc.json`, or decrypts it back to the private folder. It reads the password from a passphrase file outside the repo (override with `COMPANION_BILLS_PASSPHRASE_FILE`).

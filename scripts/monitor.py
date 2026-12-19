@@ -115,15 +115,46 @@ COMPANION_CORE = {
 }
 
 
+TNR_TERMS = {"trap-neuter-return", "trap, neuter", "trap neuter return", "tnr", "feral cat", "feral cats",
+             "free-roaming cat", "free-roaming cats", "community cat", "community cats"}
+# Wording that shows a bill funds or runs spay/neuter or sterilization work.
+SPAY_PROGRAM_TERMS = {
+    "spay/neuter fund", "spay/neuter grant", "spay/neuter grants", "spay/neuter voucher", "spay/neuter vouchers",
+    "spay/neuter program", "spay and neuter program", "spay and neuter fund", "spay and neuter grant",
+    "surgical sterilization", "sterilization grant", "sterilization grants", "sterilization fund",
+    "sterilization program", "sterilization programs", "sterilization operations", "sterilization voucher",
+    "animal sterilization", "pet sterilization", "dog and cat sterilization", "sterilization of dogs and cats",
+    "sterilization of dogs", "sterilization of cats", "sterilization of animals", "sterilization of pets",
+    "animal population control", "animal population control fund", "animal population control program",
+}
+
+
+def _is_spay_program(hits):
+    sn = hits.get("spay/neuter", [])
+    if set(sn) & SPAY_PROGRAM_TERMS:
+        return True
+    # Combo hits look like "sterilization + dogs" or "license plate + spay".
+    return any(" + " in h for h in sn)
+
+
 def suggest_issue(cats, hits, kw):
     """Pick one site issue tag. Specific buckets win; general pet bills go to Companion Animals or Misc."""
     labels = kw.get("issue_labels", {})
-    for c in ["dog bite and dangerous dogs", "breed-specific legislation", "cat declawing", "community cats",
-              "pet-inclusive housing", "veterinary access to care"]:
+    for c in ["dog bite and dangerous dogs", "breed-specific legislation", "cat declawing"]:
         if c in cats:
             # Housing breed or weight limits stay with pet-inclusive housing unless the bill is about dog bites.
             if c == "breed-specific legislation" and "pet-inclusive housing" in cats:
                 return labels.get("pet-inclusive housing", "Pet-Inclusive Housing")
+            return labels.get(c, c)
+    # Spay/neuter grants, funds, vouchers, programs, and dog and cat sterilization bills go to Spay/Neuter.
+    # Pure TNR, feral, and community cat bills stay with Community Cats.
+    if "spay/neuter" in cats:
+        community_hits = set(hits.get("community cats", []))
+        tnr_like = bool(community_hits & TNR_TERMS)
+        if _is_spay_program(hits) or not tnr_like:
+            return labels.get("spay/neuter", "Spay/Neuter")
+    for c in ["community cats", "pet-inclusive housing", "veterinary access to care"]:
+        if c in cats:
             return labels.get(c, c)
     general = set(hits.get(GENERAL_CATEGORY, []))
     if general & COMPANION_CORE:
@@ -394,7 +425,7 @@ def src_openstates(log):
         return []
     out = []
     kw = load_keywords()
-    queries = ["animal", "pet", "dog", "cat", "veterinary", "veterinarian", "veterinary technician", "veterinary malpractice", "veterinary telemedicine", "declaw", "breed", "dog bite", "dangerous dog", "vicious dog"]
+    queries = ["animal", "pet", "dog", "cat", "veterinary", "veterinarian", "veterinary technician", "veterinary malpractice", "veterinary telemedicine", "declaw", "breed", "dog bite", "dangerous dog", "vicious dog", "spay", "neuter", "spay neuter", "sterilization", "animal population control"]
     seen = set()
     for q in queries:
         page = 1
@@ -433,7 +464,7 @@ def src_legiscan(log):
         return []
     out = []
     kw = load_keywords()
-    for q in ["companion animal", "pet", "veterinary", "veterinarian", "veterinary technician", "veterinary malpractice", "veterinary telemedicine", "declaw", "community cats", "breed specific", "dog bite", "dangerous dog", "vicious dog"]:
+    for q in ["companion animal", "pet", "veterinary", "veterinarian", "veterinary technician", "veterinary malpractice", "veterinary telemedicine", "declaw", "community cats", "breed specific", "dog bite", "dangerous dog", "vicious dog", "spay", "neuter", "spay neuter", "sterilization", "animal population control"]:
         params = urllib.parse.urlencode({"key": key, "op": "getSearchRaw", "state": "ALL", "query": q, "year": 2})
         try:
             data = json.loads(fetch("https://api.legiscan.com/?" + params, retries=1))

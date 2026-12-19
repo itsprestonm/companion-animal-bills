@@ -30,11 +30,6 @@
       "veterinarian-client-patient",
       "access to veterinary care",
       "veterinary care",
-      "spay",
-      "neuter",
-      "spaying",
-      "neutering",
-      "sterilization",
       "low-cost veterinary",
       "veterinary professional",
       "veterinarians",
@@ -81,9 +76,54 @@
       "veterinary discipline",
       "veterinary board",
       "practice veterinary medicine",
-      "practice of veterinary medicine",
+      "practice of veterinary medicine"
+    ],
+    "spay/neuter": [
+      "spay",
+      "spays",
+      "spayed",
+      "neuter",
+      "neuters",
+      "neutered",
+      "spaying",
+      "neutering",
+      "spay/neuter",
+      "spay-neuter",
       "spay and neuter",
-      "spaying and neutering"
+      "spaying and neutering",
+      "spay or neuter",
+      "spayed or neutered",
+      "spay and neuter fund",
+      "spay/neuter fund",
+      "spay/neuter grant",
+      "spay/neuter grants",
+      "spay/neuter voucher",
+      "spay/neuter vouchers",
+      "spay/neuter program",
+      "spay and neuter program",
+      "spay and neuter fund",
+      "spay and neuter grant",
+      "surgical sterilization",
+      "sterilization grant",
+      "sterilization grants",
+      "sterilization fund",
+      "sterilization program",
+      "sterilization programs",
+      "sterilization operations",
+      "sterilization voucher",
+      "animal sterilization",
+      "pet sterilization",
+      "dog and cat sterilization",
+      "sterilization of dogs and cats",
+      "sterilization of dogs",
+      "sterilization of cats",
+      "sterilization of animals",
+      "sterilization of pets",
+      "animal population control",
+      "animal population control fund",
+      "animal population control program",
+      "pet overpopulation",
+      "companion animal overpopulation"
     ],
     "community cats": [
       "community cat",
@@ -583,11 +623,530 @@
         "veterinarians"
       ],
       "category": "veterinary access to care"
+    },
+    {
+      "all": [
+        "sterilization",
+        "pet"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "sterilize",
+        "pet"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "sterilized",
+        "pet"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "sterilization",
+        "pets"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "sterilize",
+        "pets"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "sterilized",
+        "pets"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "sterilization",
+        "companion animal"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "sterilize",
+        "companion animal"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "sterilized",
+        "companion animal"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "sterilization",
+        "companion animals"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "sterilize",
+        "companion animals"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "sterilized",
+        "companion animals"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "sterilization",
+        "dog"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "sterilize",
+        "dog"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "sterilized",
+        "dog"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "sterilization",
+        "dogs"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "sterilize",
+        "dogs"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "sterilized",
+        "dogs"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "sterilization",
+        "cat"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "sterilize",
+        "cat"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "sterilized",
+        "cat"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "sterilization",
+        "cats"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "sterilize",
+        "cats"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "sterilized",
+        "cats"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "sterilization",
+        "animal"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "sterilize",
+        "animal"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "sterilized",
+        "animal"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "sterilization",
+        "animals"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "sterilize",
+        "animals"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "sterilized",
+        "animals"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "sterilization",
+        "stray"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "sterilize",
+        "stray"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "sterilized",
+        "stray"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "sterilization",
+        "strays"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "sterilize",
+        "strays"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "sterilized",
+        "strays"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "sterilization",
+        "shelter"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "sterilize",
+        "shelter"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "sterilized",
+        "shelter"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "sterilization",
+        "shelters"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "sterilize",
+        "shelters"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "sterilized",
+        "shelters"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "specialty license plate",
+        "spay"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "specialty license plate",
+        "neuter"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "specialty license plate",
+        "spay/neuter"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "specialty license plate",
+        "sterilization"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "specialty license plate",
+        "animal population control"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "specialty license plate",
+        "animal shelter"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "specialty license plate",
+        "animal shelters"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "specialty license plate",
+        "pets"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "license plate",
+        "spay"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "license plate",
+        "neuter"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "license plate",
+        "spay/neuter"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "license plate",
+        "sterilization"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "license plate",
+        "animal population control"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "license plate",
+        "animal shelter"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "license plate",
+        "animal shelters"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "license plate",
+        "pets"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "license plates",
+        "spay"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "license plates",
+        "neuter"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "license plates",
+        "spay/neuter"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "license plates",
+        "sterilization"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "license plates",
+        "animal population control"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "license plates",
+        "animal shelter"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "license plates",
+        "animal shelters"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "license plates",
+        "pets"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "specialty plate",
+        "spay"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "specialty plate",
+        "neuter"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "specialty plate",
+        "spay/neuter"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "specialty plate",
+        "sterilization"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "specialty plate",
+        "animal population control"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "specialty plate",
+        "animal shelter"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "specialty plate",
+        "animal shelters"
+      ],
+      "category": "spay/neuter"
+    },
+    {
+      "all": [
+        "specialty plate",
+        "pets"
+      ],
+      "category": "spay/neuter"
     }
   ],
   "issue_labels": {
     "pet-inclusive housing": "Pet-Inclusive Housing",
     "veterinary access to care": "Vet Access to Care",
+    "spay/neuter": "Spay/Neuter",
     "community cats": "Community Cats",
     "cat declawing": "Cat Declawing",
     "breed-specific legislation": "BSL / Breed Laws",
@@ -595,5 +1154,5 @@
     "companion animals": "Companion Animals",
     "misc": "Misc"
   },
-  "_issue_note": "Site issue tags: Pet-Inclusive Housing, Vet Access to Care, Community Cats, Cat Declawing, BSL / Breed Laws, Dog Bite & Dangerous Dog, Companion Animals (general companion animal welfare, shelters, cruelty, tethering, pet food), and Misc (other pet bills that do not fit a specific bucket). Puppy mill, commercial breeder, pet store sale, and livestock bills stay excluded."
+  "_issue_note": "Site issue tags: Pet-Inclusive Housing, Vet Access to Care, Spay/Neuter (spay and neuter programs, grants, funds, vouchers, sterilization of dogs and cats, animal population control funding, specialty license plate spay/neuter funding), Community Cats (pure TNR, feral, and community cat bills), Cat Declawing, BSL / Breed Laws, Dog Bite & Dangerous Dog, Companion Animals (general companion animal welfare, shelters, cruelty, tethering, pet food), and Misc (other pet bills that do not fit a specific bucket). Puppy mill, commercial breeder, pet store sale, and livestock bills stay excluded."
 }
