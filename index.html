@@ -75,6 +75,13 @@
         </div>
       </div>
       <div class="filter-group">
+        <span class="label" id="flag-label">Flagged</span>
+        <div class="chips" role="group" aria-labelledby="flag-label" id="flag-chips">
+          <button type="button" data-flag="all" class="chip active" aria-pressed="true">All bills</button>
+          <button type="button" data-flag="flagged" class="chip" aria-pressed="false" id="flagged-chip">&#9734; Flagged (0)</button>
+        </div>
+      </div>
+      <div class="filter-group">
         <span class="label" id="stance-label">Stance</span>
         <div class="chips" role="group" aria-labelledby="stance-label" id="stance-chips">
           <button type="button" data-stance="all" class="chip active" aria-pressed="true">All</button>
@@ -100,6 +107,7 @@
           <option value="filed-desc">File date (newest first)</option>
           <option value="filed-asc">File date (oldest first)</option>
           <option value="status">Bill status (Floor, Committee, Subcommittee, Pre-filed)</option>
+          <option value="flagged-first">Flagged first</option>
         </select>
       </div>
     </section>

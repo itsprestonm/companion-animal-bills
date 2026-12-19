@@ -37,7 +37,53 @@
       "sterilization",
       "low-cost veterinary",
       "veterinary professional",
-      "veterinarians"
+      "veterinarians",
+      "veterinary practice act",
+      "veterinary medicine",
+      "veterinarian",
+      "veterinary",
+      "veterinary technician specialist",
+      "licensed veterinary technician",
+      "registered veterinary technicians",
+      "rvt",
+      "lvt",
+      "veterinary professional associate",
+      "veterinary professional associates",
+      "vpa",
+      "midlevel veterinary",
+      "mid-level veterinary",
+      "veterinary practitioner",
+      "veterinary professionals",
+      "teletriage",
+      "vcpr",
+      "veterinarian-client-patient relationship",
+      "veterinary client patient relationship",
+      "veterinary licensing",
+      "veterinary license",
+      "veterinary licensure",
+      "veterinary reciprocity",
+      "veterinary compact",
+      "board of veterinary",
+      "veterinary medical board",
+      "veterinary medical examining",
+      "veterinary loan repayment",
+      "veterinary tax credit",
+      "veterinary scholarship",
+      "veterinary shortage",
+      "veterinary services",
+      "veterinary clinic",
+      "veterinary hospital",
+      "preventive veterinary",
+      "veterinary malpractice",
+      "veterinarian malpractice",
+      "veterinary liability",
+      "veterinary negligence",
+      "veterinary discipline",
+      "veterinary board",
+      "practice veterinary medicine",
+      "practice of veterinary medicine",
+      "spay and neuter",
+      "spaying and neutering"
     ],
     "community cats": [
       "community cat",
@@ -320,6 +366,223 @@
         "dog"
       ],
       "category": "dog bite and dangerous dogs"
+    },
+    {
+      "all": [
+        "noneconomic damages",
+        "veterinarian"
+      ],
+      "category": "veterinary access to care"
+    },
+    {
+      "all": [
+        "noneconomic damages",
+        "veterinary"
+      ],
+      "category": "veterinary access to care"
+    },
+    {
+      "all": [
+        "noneconomic damages",
+        "pet"
+      ],
+      "category": "veterinary access to care"
+    },
+    {
+      "all": [
+        "noneconomic damages",
+        "pets"
+      ],
+      "category": "veterinary access to care"
+    },
+    {
+      "all": [
+        "noneconomic damages",
+        "animal"
+      ],
+      "category": "veterinary access to care"
+    },
+    {
+      "all": [
+        "noneconomic damages",
+        "domestic animal"
+      ],
+      "category": "veterinary access to care"
+    },
+    {
+      "all": [
+        "noneconomic damages",
+        "companion animal"
+      ],
+      "category": "veterinary access to care"
+    },
+    {
+      "all": [
+        "non-economic damages",
+        "veterinarian"
+      ],
+      "category": "veterinary access to care"
+    },
+    {
+      "all": [
+        "non-economic damages",
+        "veterinary"
+      ],
+      "category": "veterinary access to care"
+    },
+    {
+      "all": [
+        "non-economic damages",
+        "pet"
+      ],
+      "category": "veterinary access to care"
+    },
+    {
+      "all": [
+        "non-economic damages",
+        "pets"
+      ],
+      "category": "veterinary access to care"
+    },
+    {
+      "all": [
+        "non-economic damages",
+        "animal"
+      ],
+      "category": "veterinary access to care"
+    },
+    {
+      "all": [
+        "non-economic damages",
+        "domestic animal"
+      ],
+      "category": "veterinary access to care"
+    },
+    {
+      "all": [
+        "non-economic damages",
+        "companion animal"
+      ],
+      "category": "veterinary access to care"
+    },
+    {
+      "all": [
+        "malpractice",
+        "veterinarian"
+      ],
+      "category": "veterinary access to care"
+    },
+    {
+      "all": [
+        "malpractice",
+        "veterinary"
+      ],
+      "category": "veterinary access to care"
+    },
+    {
+      "all": [
+        "malpractice",
+        "pet"
+      ],
+      "category": "veterinary access to care"
+    },
+    {
+      "all": [
+        "malpractice",
+        "pets"
+      ],
+      "category": "veterinary access to care"
+    },
+    {
+      "all": [
+        "malpractice",
+        "animal"
+      ],
+      "category": "veterinary access to care"
+    },
+    {
+      "all": [
+        "malpractice",
+        "domestic animal"
+      ],
+      "category": "veterinary access to care"
+    },
+    {
+      "all": [
+        "malpractice",
+        "companion animal"
+      ],
+      "category": "veterinary access to care"
+    },
+    {
+      "all": [
+        "damages",
+        "veterinarian"
+      ],
+      "category": "veterinary access to care"
+    },
+    {
+      "all": [
+        "damages",
+        "veterinary"
+      ],
+      "category": "veterinary access to care"
+    },
+    {
+      "all": [
+        "damages",
+        "pet"
+      ],
+      "category": "veterinary access to care"
+    },
+    {
+      "all": [
+        "damages",
+        "pets"
+      ],
+      "category": "veterinary access to care"
+    },
+    {
+      "all": [
+        "damages",
+        "animal"
+      ],
+      "category": "veterinary access to care"
+    },
+    {
+      "all": [
+        "damages",
+        "domestic animal"
+      ],
+      "category": "veterinary access to care"
+    },
+    {
+      "all": [
+        "damages",
+        "companion animal"
+      ],
+      "category": "veterinary access to care"
+    },
+    {
+      "all": [
+        "telehealth",
+        "veterinarian"
+      ],
+      "category": "veterinary access to care"
+    },
+    {
+      "all": [
+        "telehealth",
+        "veterinary"
+      ],
+      "category": "veterinary access to care"
+    },
+    {
+      "all": [
+        "telehealth",
+        "veterinarians"
+      ],
+      "category": "veterinary access to care"
     }
   ],
   "issue_labels": {

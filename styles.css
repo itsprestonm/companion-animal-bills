@@ -257,3 +257,25 @@ body.locked { min-height: 100vh; display: flex; align-items: center; justify-con
 .header-actions { margin: 10px 0 0; }
 .lock-btn { border: 1px solid rgba(255, 255, 255, .7); background: rgba(255, 255, 255, .12); color: #fff; border-radius: 999px; padding: 5px 14px; font-size: .9rem; cursor: pointer; }
 .lock-btn:hover { background: rgba(255, 255, 255, .24); }
+
+/* Flag / star important bills */
+.flag-btn {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.flag-btn:hover { border-color: #c99a1e; }
+.flag-btn:focus-visible { outline: 3px solid #9fd3bb; outline-offset: 2px; }
+.flag-btn .flag-star { font-size: 1.1rem; line-height: 1; color: #8a8f8b; }
+.flag-btn.flagged { background: #fff6dc; border-color: #d9a91f; color: #6b4e00; font-weight: 600; }
+.flag-btn.flagged .flag-star { color: #d9a91f; }
+.card.is-flagged { border-left: 4px solid #d9a91f; }

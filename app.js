@@ -2,7 +2,50 @@
 (function () {
   "use strict";
 
-  var state = { stance: "all", stage: "all", jurisdiction: "all", issue: "all", q: "", sort: "updated-desc" };
+  var state = { stance: "all", stage: "all", jurisdiction: "all", issue: "all", flag: "all", q: "", sort: "updated-desc" };
+
+  // ----- Flag / star important bills -----
+  // Saved per browser as { billId: true | false }. A bill with no saved choice uses Boolean(bill.flagged) from the data.
+  var FLAG_KEY = "tracker.flags.v1";
+  var flagOverrides = {};
+  try { flagOverrides = JSON.parse(localStorage.getItem(FLAG_KEY) || "{}") || {}; } catch (e) { flagOverrides = {}; }
+  if (typeof flagOverrides !== "object" || Array.isArray(flagOverrides)) flagOverrides = {};
+
+  function isFlagged(bill) {
+    if (!bill) return false;
+    if (Object.prototype.hasOwnProperty.call(flagOverrides, bill.id)) return flagOverrides[bill.id] === true;
+    return bill.flagged === true;
+  }
+
+  function saveFlags() {
+    try { localStorage.setItem(FLAG_KEY, JSON.stringify(flagOverrides)); } catch (e) { /* storage unavailable */ }
+  }
+
+  function setFlag(bill, on) {
+    if (Boolean(bill.flagged) === on) delete flagOverrides[bill.id];
+    else flagOverrides[bill.id] = on;
+    saveFlags();
+  }
+
+  function flaggedCount() {
+    return ((data && data.bills) || []).filter(isFlagged).length;
+  }
+
+  function updateFlagChip() {
+    var chip = document.getElementById("flagged-chip");
+    if (!chip) return;
+    var n = flaggedCount();
+    chip.innerHTML = (n ? "&#9733;" : "&#9734;") + " Flagged (" + n + ")";
+  }
+
+  function flagButtonHtml(bill) {
+    var on = isFlagged(bill);
+    var label = esc(bill.number || bill.id);
+    return '<button type="button" class="flag-btn' + (on ? " flagged" : "") + '" data-flag-id="' + esc(bill.id) +
+      '" aria-pressed="' + (on ? "true" : "false") + '" aria-label="' + (on ? "Unflag " : "Flag ") + label + '" title="' +
+      (on ? "Unflag this bill" : "Flag this bill as important") + '"><span class="flag-star" aria-hidden="true">' +
+      (on ? "&#9733;" : "&#9734;") + '</span><span class="flag-text">' + (on ? "Flagged" : "Flag") + "</span></button>";
+  }
   var data = null;
   var FYL = "https://www.congress.gov/members/find-your-member";
 
@@ -194,6 +237,10 @@
     var list = bills.slice();
     list.sort(function (a, b) {
       var r = 0;
+      if (mode === "flagged-first") {
+        var ga = isFlagged(a) ? 0 : 1, gb = isFlagged(b) ? 0 : 1;
+        if (ga !== gb) return ga - gb;
+      }
       if (mode === "filed-desc" || mode === "filed-asc") {
         var fa = isoDate(a, "filed_date", ""), fb = isoDate(b, "filed_date", "");
         if (!fa && fb) return 1;
@@ -225,7 +272,7 @@
 
   function card(bill) {
     var st = bill.stance || "Watch";
-    var html = '<article class="card" id="' + esc(bill.id) + '">';
+    var html = '<article class="card' + (isFlagged(bill) ? " is-flagged" : "") + '" id="' + esc(bill.id) + '">';
     html += '<div class="card-top">';
     if (bill.jurisdiction) html += '<span class="badge jurisdiction">' + esc(bill.jurisdiction) + "</span>";
     html += '<h2 class="bill-number">' + esc(bill.number) + "</h2>";
@@ -233,6 +280,7 @@
     if (bill.stage) html += '<span class="badge stage">' + esc(bill.stage) + "</span>";
     if (bill.chamber) html += '<span class="badge chamber">' + esc(bill.chamber) + "</span>";
     if (bill.issue) html += '<span class="badge issue">' + esc(bill.issue) + "</span>";
+    html += flagButtonHtml(bill);
     html += "</div>";
     html += '<h3 class="title">' + esc(bill.title) + "</h3>";
     html += '<p class="summary">' + esc(bill.summary) + "</p>";
@@ -259,6 +307,7 @@
     if (state.stage !== "all" && bill.stage !== state.stage) return false;
     if (state.jurisdiction !== "all" && bill.jurisdiction !== state.jurisdiction) return false;
     if (state.issue !== "all" && bill.issue !== state.issue) return false;
+    if (state.flag === "flagged" && !isFlagged(bill)) return false;
     if (state.q) {
       var hay = [bill.number, bill.title, bill.summary, bill.status, bill.stance, bill.stage, bill.chamber, bill.jurisdiction, bill.issue].join(" ").toLowerCase();
       if (hay.indexOf(state.q) === -1) return false;
@@ -267,10 +316,12 @@
   }
 
   function render() {
+    updateFlagChip();
     var list = document.getElementById("bill-list");
     var bills = sortBills((data.bills || []).filter(matches));
     list.innerHTML = bills.length ? bills.map(card).join("") :
-      '<div class="empty">No bills match these filters.</div>';
+      (state.flag === "flagged" ? '<div class="empty">No flagged bills match these filters. Use the Flag button on a bill card to flag it.</div>' :
+        '<div class="empty">No bills match these filters.</div>');
     document.getElementById("result-count").textContent =
       "Showing " + bills.length + " of " + (data.bills || []).length + " bill" + ((data.bills || []).length === 1 ? "" : "s");
   }
@@ -332,8 +383,25 @@
       state.issue = b.getAttribute("data-issue"); setChip("issue-chips", "data-issue", state.issue); render();
     });
     document.getElementById("sort").addEventListener("change", function (e) { state.sort = e.target.value; render(); });
+    document.getElementById("flag-chips").addEventListener("click", function (e) {
+      var b = e.target.closest(".chip"); if (!b) return;
+      state.flag = b.getAttribute("data-flag"); setChip("flag-chips", "data-flag", state.flag); render();
+    });
     document.getElementById("search").addEventListener("input", function (e) { state.q = e.target.value.trim().toLowerCase(); render(); });
     document.getElementById("bill-list").addEventListener("click", function (e) {
+      var f = e.target.closest("[data-flag-id]");
+      if (f) {
+        var fid = f.getAttribute("data-flag-id");
+        var fb = ((data && data.bills) || []).filter(function (x) { return x.id === fid; })[0];
+        if (!fb) return;
+        var nowOn = !isFlagged(fb);
+        setFlag(fb, nowOn);
+        render();
+        var again = document.querySelector('[data-flag-id="' + fid + '"]');
+        if (again) again.focus();
+        toast(nowOn ? "Bill flagged" : "Flag removed");
+        return;
+      }
       var b = e.target.closest("[data-copy]"); if (!b) return;
       copyText(b.getAttribute("data-copy")).then(function () { toast("Emails copied"); }, function () { toast("Could not copy. Please copy manually."); });
     });
@@ -429,7 +497,8 @@
   }
 
   function resetFilters() {
-    state = { stance: "all", stage: "all", jurisdiction: "all", issue: "all", q: "", sort: state.sort };
+    state = { stance: "all", stage: "all", jurisdiction: "all", issue: "all", flag: "all", q: "", sort: state.sort };
+    setChip("flag-chips", "data-flag", "all");
     setChip("stance-chips", "data-stance", "all");
     setChip("stage-chips", "data-stage", "all");
     document.getElementById("jurisdiction").value = "all";

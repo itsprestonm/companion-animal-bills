@@ -11,6 +11,8 @@ Sources (all free):
     - Texas Legislature Online bill history pages (90R pre-files)
     - Florida Senate 2027 bill list
     - Missouri House and Senate 2027 bill lists
+    - Arkansas 2027 bill lists (House, Senate, resolutions) on arkleg.state.ar.us
+    - Arizona 2027 bill list and bill texts from the official apps.azleg.gov data
   Optional free API keys (expand 50-state automation):
     - OPENSTATES_API_KEY  (Open States API v3, free tier)
     - LEGISCAN_API_KEY    (LegiScan API, free public tier)
@@ -268,8 +270,11 @@ def src_missouri(log):
             num = re.sub(r"([A-Z]+)(\d+)", r"\1 \2", bid)
             out.append({"key": "Missouri " + num, "jurisdiction": "Missouri", "number": num, "title": title, "status": "Listed on 2027 House bill list",
                         "sponsor": "", "url": "https://house.mo.gov/Bill.aspx?bill=%s&year=2027&code=R" % bid})
+        log.append("missouri house: %d bills parsed, %d matching" % (len(pairs), sum(1 for b in out if "house.mo.gov" in b["url"])))
     except Exception as e:  # noqa: BLE001
         log.append("missouri house failed: %s" % e)
+    sen_parsed = 0
+    sen_before = len(out)
     try:
         page = fetch("https://www.senate.mo.gov/BillTracking/Bills/BillList?year=2027&session=R")
         for card in re.split(r'<div class="card', page)[1:]:
@@ -277,6 +282,7 @@ def src_missouri(log):
             m = re.match(r"\S*\s*((?:SB|SJR|SCR|SR)\s*\d+)\s+Sponsor:\s*(.*?)\s+(.*?)\s+Actions", c)
             if not m:
                 continue
+            sen_parsed += 1
             sponsor, title = m.group(2), m.group(3)
             vm = re.search(r"\b(Creates|Modifies|Authorizes|Establishes|Regulates|Provides|Prohibits|Requires|Repeals|Enacts|Changes|Revises|Allows|Relating|Places|Increases|Sets|Adds|Removes)\b", title)
             if vm and vm.start() > 0:
@@ -284,14 +290,100 @@ def src_missouri(log):
                 title = title[vm.start():]
             if not classify(title, kw):
                 continue
-                continue
             link = re.search(r'href="(https://www\.senate\.mo\.gov/BillTracking/Bills/BillInformation[^"]+)"', card)
             out.append({"key": "Missouri " + m.group(1), "jurisdiction": "Missouri", "number": m.group(1), "title": title,
                         "status": "Listed on 2027 Senate bill list", "sponsor": sponsor,
                         "url": html.unescape(link.group(1)) if link else "https://www.senate.mo.gov/BillTracking/Bills/BillList?year=2027&session=R"})
+        log.append("missouri senate: %d bills parsed, %d matching" % (sen_parsed, len(out) - sen_before))
     except Exception as e:  # noqa: BLE001
         log.append("missouri senate failed: %s" % e)
     log.append("missouri: %d matching bills" % len(out))
+    return out
+
+
+def src_arkansas(log):
+    """Arkansas 2027 bill lists (official, no key). Pages are paginated 20 per page."""
+    out = []
+    kw = load_keywords()
+    sess = "2027%2F2027R"
+    parsed = 0
+    for typ in ["HB", "SB", "HJR", "SJR", "HCR", "SCR", "HR", "SR"]:
+        start = 0
+        seen = set()
+        while start < 5000:
+            try:
+                page = fetch("https://arkleg.state.ar.us/Bills/ViewBills?start=%d&type=%s&ddBienniumSession=%s" % (start, typ, sess), retries=2)
+            except Exception as e:  # noqa: BLE001
+                if start == 0 and typ in ("HJR", "SJR", "HCR", "SCR", "HR", "SR"):
+                    break
+                log.append("arkansas %s page %d failed: %s" % (typ, start, e))
+                break
+            text = clean(page)
+            entries = text.split("BILL: ")[1:]
+            fresh = 0
+            for ent in entries:
+                m = re.match(r"([A-Z]+\d+)\s+[A-Z]+\d+\s+Sponsor:\s*(.*?)\s+(.*?)\s+Bill Status", ent)
+                if not m or m.group(1) in seen:
+                    continue
+                seen.add(m.group(1))
+                fresh += 1
+                parsed += 1
+                bid, sponsor, title = m.group(1), m.group(2), m.group(3)
+                if not classify(title, kw):
+                    continue
+                num = re.sub(r"([A-Z]+)(\d+)", r"\1 \2", bid)
+                out.append({"key": "Arkansas " + num, "jurisdiction": "Arkansas", "number": num, "title": title,
+                            "status": "Listed on 2027 Arkansas bill list", "sponsor": sponsor,
+                            "url": "https://arkleg.state.ar.us/Bills/Detail?id=%s&ddBienniumSession=%s" % (bid, sess)})
+            if not fresh or len(entries) < 20:
+                break
+            start += 20
+    log.append("arkansas: %d bills parsed, %d matching" % (parsed, len(out)))
+    return out
+
+
+def src_arizona(log):
+    """Arizona bill list from the official apps.azleg.gov JSON used by the public bill site.
+    Titles are short, so the introduced bill text is also checked for veterinary terms."""
+    out = []
+    kw = load_keywords()
+    try:
+        sessions = json.loads(fetch("https://apps.azleg.gov/api/Session/"))
+        sess = [x for x in sessions if str(x.get("Name", "")).startswith("2027")]
+        sid = sess[0]["SessionId"] if sess else 131
+        bills = json.loads(fetch("https://apps.azleg.gov/api/Bill/?sessionId=%d" % sid)).get("ListItems", [])
+    except Exception as e:  # noqa: BLE001
+        log.append("arizona failed: %s" % e)
+        return out
+    checked_text = 0
+    for b in bills:
+        num = b.get("Number", "")
+        title = b.get("NOWTitle") or b.get("ShortTitle") or ""
+        hit = classify(title, kw)
+        matched_by_text = False
+        if not hit:
+            body = ""
+            for suf in ("P", "I"):
+                try:
+                    body = clean(fetch("https://www.azleg.gov/legtext/58leg/1R/bills/%s%s.htm" % (num, suf), retries=0, timeout=30))
+                    break
+                except Exception:  # noqa: BLE001
+                    continue
+            if body:
+                checked_text += 1
+                # Only veterinary terms in the text count, so unrelated bills that mention pets in passing are not flagged.
+                if re.search(r"veterinar(ian|y|ians)", body, re.I) and classify(title + " veterinarian", kw):
+                    hit = True
+                    matched_by_text = True
+        if not hit:
+            continue
+        pretty = re.sub(r"([A-Z]+)(\d+)", r"\1 \2", num)
+        intro = b.get("DateIntroduced", "")
+        out.append({"key": "Arizona " + pretty, "jurisdiction": "Arizona", "number": pretty,
+                    "title": title + (" [veterinary terms in bill text]" if matched_by_text else ""),
+                    "status": ("Introduced or prefiled %s" % intro) if intro else "", "sponsor": b.get("PrimarySponsorName") or "",
+                    "url": "https://apps.azleg.gov/BillStatus/BillOverview/%s" % b.get("BillId")})
+    log.append("arizona: %d bills parsed, %d texts checked, %d matching" % (len(bills), checked_text, len(out)))
     return out
 
 
@@ -302,7 +394,7 @@ def src_openstates(log):
         return []
     out = []
     kw = load_keywords()
-    queries = ["animal", "pet", "dog", "cat", "veterinary", "declaw", "breed", "dog bite", "dangerous dog", "vicious dog"]
+    queries = ["animal", "pet", "dog", "cat", "veterinary", "veterinarian", "veterinary technician", "veterinary malpractice", "veterinary telemedicine", "declaw", "breed", "dog bite", "dangerous dog", "vicious dog"]
     seen = set()
     for q in queries:
         page = 1
@@ -341,7 +433,7 @@ def src_legiscan(log):
         return []
     out = []
     kw = load_keywords()
-    for q in ["companion animal", "pet", "veterinary", "declaw", "community cats", "breed specific", "dog bite", "dangerous dog", "vicious dog"]:
+    for q in ["companion animal", "pet", "veterinary", "veterinarian", "veterinary technician", "veterinary malpractice", "veterinary telemedicine", "declaw", "community cats", "breed specific", "dog bite", "dangerous dog", "vicious dog"]:
         params = urllib.parse.urlencode({"key": key, "op": "getSearchRaw", "state": "ALL", "query": q, "year": 2})
         try:
             data = json.loads(fetch("https://api.legiscan.com/?" + params, retries=1))
@@ -363,6 +455,7 @@ def src_legiscan(log):
 
 
 SOURCES = {"govinfo": src_govinfo, "texas": src_texas, "florida": src_florida, "missouri": src_missouri,
+           "arkansas": src_arkansas, "arizona": src_arizona,
            "openstates": src_openstates, "legiscan": src_legiscan}
 
 
