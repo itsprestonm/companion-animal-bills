@@ -38,6 +38,14 @@ jobs:
           chmod 700 "$TRACKER_PRIVATE_DIR"
           python3 scripts/crypto_data.py decrypt
 
+      - name: Restore 50-state API cache (LegiScan change_hash and daily usage)
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/tracker-private/api_sweep_state.json
+          key: api-sweep-state-${{ github.run_id }}
+          restore-keys: |
+            api-sweep-state-
+
       - name: Snapshot bills before refresh
         env:
           TRACKER_PRIVATE_DIR: ${{ runner.temp }}/tracker-private
@@ -55,6 +63,8 @@ jobs:
         id: bills
         env:
           TRACKER_PRIVATE_DIR: ${{ runner.temp }}/tracker-private
+          LEGISCAN_API_KEY: ${{ secrets.LEGISCAN_API_KEY }}
+          OPENSTATES_API_KEY: ${{ secrets.OPENSTATES_API_KEY }}
         run: python3 scripts/refresh_bills.py
 
       - name: Re-encrypt and commit only if new bills were added
