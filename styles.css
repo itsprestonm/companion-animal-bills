@@ -996,3 +996,26 @@ main.wrap { padding-top: 20px; padding-bottom: 48px; }
   .triage-tab { justify-content: center; padding: 9px 10px; font-size: 0.85rem; }
   .comment-form { flex-direction: column; }
 }
+
+/* ----- Solo triage: Don't track, notes, reviewed-not-tracking ----- */
+.triage-action-btn.btn-donttrack { border-color: #cbd5e1; color: #475569; background: #f8fafc; }
+.triage-action-btn.btn-donttrack:hover { background: #e2e8f0; }
+.triage-action-btn.btn-donttrack.is-active { background: #475569; border-color: #475569; color: #fff; }
+.badge.triage-badge-priority { background: var(--priority-bg); color: var(--priority); border-color: var(--priority-border); }
+.badge.triage-badge-watch { background: var(--watch-act-bg); color: var(--watch-act); border-color: var(--watch-act-border); }
+.badge.triage-badge-donttrack { background: #e2e8f0; color: #334155; border-color: #cbd5e1; }
+.notes-box { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+.notes-label { display: block; margin-bottom: 5px; font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+.notes-input { width: 100%; min-height: 58px; resize: vertical; padding: 8px 10px; border: 1px solid var(--border-strong); border-radius: 8px; font-family: inherit; font-size: 0.9rem; color: var(--ink); background: #fff; }
+.notes-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(28, 78, 128, 0.14); }
+.notes-status { display: inline-block; min-height: 1em; font-size: 0.74rem; color: var(--muted); }
+.not-tracking { margin-top: 22px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 16px; }
+.not-tracking > summary { cursor: pointer; font-weight: 700; color: var(--muted); }
+.not-tracking[open] > summary { margin-bottom: 8px; }
+.not-tracking .card { background: #fbfcfd; }
+.swipe-wrap.swiping-up .swipe-bg { opacity: 1; background: #e2e8f0; color: #334155; }
+.swipe-wrap.swiping-up .swipe-bg::after { content: "↑ Don't track"; position: absolute; left: 50%; top: 10px; transform: translateX(-50%); font-weight: 800; }
+@media (max-width: 899px) {
+  .triage-btn-stack.triage-btn-stack-3 { grid-template-columns: 1fr 1fr; }
+  .triage-btn-stack.triage-btn-stack-3 .btn-donttrack { grid-column: 1 / -1; }
+}

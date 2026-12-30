@@ -32,17 +32,12 @@
   <header class="site-header">
     <div class="wrap header-inner">
       <div class="header-copy">
-        <p class="eyebrow">Federal and state legislation &middot; 2027 sessions &middot; Team Triage</p>
+        <p class="eyebrow">Federal and state legislation &middot; 2027 sessions</p>
         <h1>National Companion Animal Bill Action Tracker</h1>
-        <p class="sub">Shared team triage for bills and news on companion animals, pet-inclusive housing, veterinary access to care, spay and neuter, community cats, cat declawing, breed laws, and dog bite and dangerous dog laws.</p>
+        <p class="sub">Triage for bills and news on companion animals, pet-inclusive housing, veterinary access to care, spay and neuter, community cats, cat declawing, breed laws, and dog bite and dangerous dog laws.</p>
         <p class="sub note">Bills are checked on official legislature and Congress websites. Puppy mill, commercial breeder, pet store sale, and livestock bills are not tracked here.</p>
       </div>
-      <div class="header-bar" aria-label="Team identity and sync controls">
-        <button type="button" class="identity-btn" id="identity-btn" aria-haspopup="dialog">
-          <span class="identity-dot" aria-hidden="true"></span>
-          <span class="identity-label" id="identity-label">Choose who you are</span>
-          <span class="identity-caret" aria-hidden="true">&#9662;</span>
-        </button>
+      <div class="header-bar" aria-label="Sync controls">
         <button type="button" class="sync-pill sync-local" id="sync-status-btn" title="Click to sync with Google Sheets">
           <span class="sync-dot" aria-hidden="true"></span>
           <span id="sync-status-text">Local</span>
@@ -58,7 +53,6 @@
       <div class="tablist" role="tablist" aria-label="Site sections">
         <a class="tab active" id="tab-bills" href="#bills" role="tab" aria-controls="panel-bills" aria-selected="true"><span class="tab-label">Bill Tracker</span> <span class="tab-count" id="bills-count" hidden></span></a>
         <a class="tab" id="tab-news" href="#news" role="tab" aria-controls="panel-news" aria-selected="false" tabindex="-1"><span class="tab-label">News &amp; Buzz</span> <span class="tab-count" id="news-count" hidden></span></a>
-        <a class="tab" id="tab-team" href="#team" role="tab" aria-controls="panel-team" aria-selected="false" tabindex="-1"><span class="tab-label">Team Activity</span> <span class="tab-count" id="team-count" hidden></span></a>
       </div>
     </div>
   </nav>
@@ -85,13 +79,6 @@
           <label for="jurisdiction">State / Jurisdiction</label>
           <select id="jurisdiction">
             <option value="all">All</option>
-          </select>
-        </div>
-        <div class="filter-group">
-          <label for="assignee-filter">Assignee</label>
-          <select id="assignee-filter">
-            <option value="all">All assignees</option>
-            <option value="__unassigned">Unassigned</option>
           </select>
         </div>
         <div class="filter-group">
@@ -122,12 +109,10 @@
           </div>
         </div>
         <div class="filter-group filter-wide">
-          <span class="label" id="team-filter-label">Team filters</span>
+          <span class="label" id="team-filter-label">Show only</span>
           <div class="chips" role="group" aria-labelledby="team-filter-label" id="team-filter-chips">
-            <button type="button" class="chip" id="unseen-chip" aria-pressed="false">Not yet seen by me (0)</button>
-            <button type="button" class="chip" id="discuss-chip" aria-pressed="false">&#128197; Discuss Monday (0)</button>
+            <button type="button" class="chip chip-monday" id="discuss-chip" aria-pressed="false">&#128197; Discuss Monday (0)</button>
             <button type="button" class="chip" id="flagged-chip" aria-pressed="false">&#9734; Important (0)</button>
-            <button type="button" class="chip" id="split-chip" aria-pressed="false">&#9889; Split votes (0)</button>
           </div>
         </div>
         <div class="filter-group">
@@ -158,17 +143,22 @@
         <button type="button" class="triage-tab triage-tab-watch" data-triage-tab="watch" aria-pressed="false"><span class="triage-tab-label">Watch for Movement</span> <span class="triage-tab-count" data-triage-count="watch">(0)</span></button>
         <button type="button" class="triage-tab" data-triage-tab="all" aria-pressed="false"><span class="triage-tab-label">All Bills</span> <span class="triage-tab-count" data-triage-count="all">(0)</span></button>
       </div>
-      <p class="triage-hint triage-hint-desktop">Click <strong>Priority monitoring</strong> or <strong>Watch for movement</strong> on any card. Keyboard: <kbd>&#8593;</kbd>/<kbd>&#8595;</kbd> select card &middot; <kbd>&#8594;</kbd> Priority &middot; <kbd>&#8592;</kbd> Watch &middot; <kbd>M</kbd> Discuss Monday &middot; <kbd>F</kbd> Important. Choices sync to the shared team Google Sheet.</p>
-      <p class="triage-hint triage-hint-mobile">Swipe right for <strong>Priority monitoring</strong> or left for <strong>Watch for movement</strong>, or tap the buttons on each card. Choices sync to the shared team Google Sheet.</p>
+      <p class="triage-hint triage-hint-desktop">Click <strong>Priority monitoring</strong> or <strong>Watch for movement</strong> on any card. Or click <strong>Don&rsquo;t track</strong> to mark a bill reviewed without tracking it. Keyboard: <kbd>&#8593;</kbd>/<kbd>&#8595;</kbd> select card &middot; <kbd>&#8594;</kbd> Priority &middot; <kbd>&#8592;</kbd> Watch &middot; <kbd>D</kbd> Don&rsquo;t track &middot; <kbd>M</kbd> Discuss Monday &middot; <kbd>F</kbd> Important. Choices sync to your Google Sheet.</p>
+      <p class="triage-hint triage-hint-mobile">Swipe right for <strong>Priority monitoring</strong> or left for <strong>Watch for movement</strong>, or tap <strong>Priority monitoring</strong>, <strong>Watch for movement</strong>, or <strong>Don&rsquo;t track</strong> on each card. Choices sync to your Google Sheet.</p>
 
       <p id="result-count" class="result-count" aria-live="polite"></p>
       <section id="bill-list" class="bill-list" aria-label="Bills"></section>
+      <details class="not-tracking" id="not-tracking">
+        <summary>Reviewed &ndash; not tracking <span class="not-tracking-count" id="not-tracking-count">(0)</span></summary>
+        <p class="triage-hint">Bills you marked <strong>Don&rsquo;t track</strong>. They are recorded in the Google Sheet as reviewed, but stay out of the main lists and counts. Use the buttons on a card to move it to Priority monitoring, Watch for movement, or back to Needs Triage.</p>
+        <section id="not-tracking-list" class="bill-list" aria-label="Reviewed but not tracking"></section>
+      </details>
     </div>
 
     <div id="panel-news" class="panel" role="tabpanel" aria-labelledby="tab-news" hidden>
       <div class="news-head">
         <h2>News &amp; Buzz</h2>
-        <p class="meta-line">Shared team triage for recent companion-animal news and social buzz. <span id="news-updated"></span></p>
+        <p class="meta-line">Recent companion-animal news and social buzz. <span id="news-updated"></span></p>
       </div>
       <section class="filters news-filters" aria-label="Filter news">
         <div class="filter-group">
@@ -191,13 +181,6 @@
             <button type="button" data-news-issue="Misc" class="chip" aria-pressed="false">Misc</button>
           </div>
         </div>
-        <div class="filter-group filter-wide">
-          <span class="label" id="news-team-label">Team filters</span>
-          <div class="chips" role="group" aria-labelledby="news-team-label">
-            <button type="button" class="chip" id="news-unseen-chip" aria-pressed="false">Not yet seen by me (0)</button>
-            <button type="button" class="chip" id="news-split-chip" aria-pressed="false">&#9889; Split votes (0)</button>
-          </div>
-        </div>
       </section>
       <div class="triage-tabs news-triage-tabs" id="news-triage-tabs" role="group" aria-label="News triage lists">
         <button type="button" class="triage-tab active" data-news-tab="review" aria-pressed="true"><span class="triage-tab-label">Needs Review</span> <span class="triage-tab-count" data-news-count="review">(0)</span></button>
@@ -205,8 +188,8 @@
         <button type="button" class="triage-tab triage-tab-watch" data-news-tab="skipped" aria-pressed="false"><span class="triage-tab-label">Skipped</span> <span class="triage-tab-count" data-news-count="skipped">(0)</span></button>
         <button type="button" class="triage-tab" data-news-tab="all" aria-pressed="false"><span class="triage-tab-label">All</span> <span class="triage-tab-count" data-news-count="all">(0)</span></button>
       </div>
-      <p class="triage-hint triage-hint-desktop">Click <strong>Share</strong> or <strong>Skip</strong> on any article. Keyboard: <kbd>&#8593;</kbd>/<kbd>&#8595;</kbd> select &middot; <kbd>&#8594;</kbd> Share &middot; <kbd>&#8592;</kbd> Skip. Choices sync to the News &amp; Buzz tab of the shared Google Sheet.</p>
-      <p class="triage-hint triage-hint-mobile">Swipe right to <strong>Share</strong> or left to <strong>Skip</strong>, or tap the buttons on each card. Choices sync to the shared Google Sheet.</p>
+      <p class="triage-hint triage-hint-desktop">Click <strong>Share</strong> or <strong>Skip</strong> on any article. Keyboard: <kbd>&#8593;</kbd>/<kbd>&#8595;</kbd> select &middot; <kbd>&#8594;</kbd> Share &middot; <kbd>&#8592;</kbd> Skip. Choices sync to the News &amp; Buzz tab of your Google Sheet.</p>
+      <p class="triage-hint triage-hint-mobile">Swipe right to <strong>Share</strong> or left to <strong>Skip</strong>, or tap the buttons on each card. Choices sync to your Google Sheet.</p>
       <div class="news-toolbar">
         <p id="news-result-count" class="result-count" aria-live="polite"></p>
         <button type="button" class="btn secondary" id="copy-saved-news" hidden>Copy Share List</button>
@@ -219,37 +202,6 @@
       </details>
     </div>
 
-    <div id="panel-team" class="panel" role="tabpanel" aria-labelledby="tab-team" hidden>
-      <div class="team-head">
-        <div>
-          <h2>Team Triage Overview</h2>
-          <p class="meta-line">Assignments, Monday agenda items, split votes, and recent team activity across bills and news.</p>
-        </div>
-        <button type="button" class="btn secondary" id="team-sync-now">Sync now</button>
-      </div>
-      <div class="team-grid">
-        <section class="team-panel-card" aria-labelledby="team-assignees-title">
-          <h3 id="team-assignees-title">Bills by Assignee</h3>
-          <div id="team-assignees-list" class="team-summary-list"></div>
-        </section>
-        <section class="team-panel-card" aria-labelledby="team-monday-title">
-          <h3 id="team-monday-title">&#128197; Discuss Monday</h3>
-          <div id="team-monday-list" class="team-summary-list"></div>
-        </section>
-        <section class="team-panel-card" aria-labelledby="team-splits-title">
-          <h3 id="team-splits-title">&#9889; Split Votes / Disagreements</h3>
-          <div id="team-splits-list" class="team-summary-list"></div>
-        </section>
-      </div>
-      <section class="team-panel-card team-activity-card" aria-labelledby="team-activity-title">
-        <div class="team-activity-head">
-          <h3 id="team-activity-title">Recent Team Activity</h3>
-          <span class="meta-line" id="team-last-sync"></span>
-        </div>
-        <div id="team-activity-feed" class="activity-feed"></div>
-      </section>
-    </div>
-
     <noscript><p>Please turn on JavaScript to view the bill list and news.</p></noscript>
   </main>
 
@@ -260,48 +212,6 @@
     </div>
   </footer>
 
-  <!-- Identity & Roster Modal -->
-  <div id="identity-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="identity-modal-title" hidden>
-    <div class="modal-card">
-      <div class="modal-head">
-        <h2 id="identity-modal-title">Who are you?</h2>
-        <button type="button" class="modal-close" id="identity-modal-close" aria-label="Close">&times;</button>
-      </div>
-      <p class="modal-sub">Pick your name so your bill votes, assignments, Discuss Monday flags, and comments are recorded under you. Saved on this device.</p>
-      <div id="roster-picker" class="roster-picker" role="group" aria-label="Team members"></div>
-
-      <details class="modal-section" id="roster-manage-details">
-        <summary>Add or rename teammates</summary>
-        <div class="modal-section-body">
-          <form id="roster-add-form" class="inline-form">
-            <label for="roster-add-input" class="sr-only">New teammate name</label>
-            <input id="roster-add-input" type="text" placeholder="Add a person (e.g. Jordan)" maxlength="40" required>
-            <button type="submit" class="btn primary">Add</button>
-          </form>
-          <form id="roster-rename-form" class="inline-form rename-form">
-            <label for="roster-rename-select" class="sr-only">Person to rename</label>
-            <select id="roster-rename-select"></select>
-            <label for="roster-rename-input" class="sr-only">New name</label>
-            <input id="roster-rename-input" type="text" placeholder="New name" maxlength="40" required>
-            <button type="submit" class="btn secondary">Rename</button>
-          </form>
-        </div>
-      </details>
-
-      <details class="modal-section" id="sync-settings-details">
-        <summary>Sync &amp; Google Sheet settings</summary>
-        <div class="modal-section-body">
-          <p class="meta-line" id="sync-settings-status"></p>
-          <p class="meta-line"><a id="sync-sheet-link" href="https://docs.google.com/spreadsheets/d/1LEmsoGx-yE4UaXsZ3N_YVqPwbS72O-CfVfWGhvsrxVw/edit" target="_blank" rel="noopener">Open National Bill Triage Log (Google Sheet) &#8599;</a></p>
-          <form id="sync-url-form" class="inline-form">
-            <label for="sync-url-input" class="sr-only">Custom Apps Script Web App URL</label>
-            <input id="sync-url-input" type="url" placeholder="Optional custom Apps Script /exec URL">
-            <button type="submit" class="btn secondary">Save URL</button>
-          </form>
-        </div>
-      </details>
-    </div>
-  </div>
   </template>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
