@@ -3,6 +3,7 @@
 
 Sources (no paid APIs, Python standard library only):
   * Google News RSS search queries, one or more per issue category.
+  * GDELT DOC 2.0 supplemental US English news (automatic daily mode).
   * Public publisher RSS feeds (veterinary trade press, shelter data).
   * Mastodon public hashtag RSS feeds (optional "Social Buzz").
 
@@ -23,12 +24,12 @@ news.json (they appear in Needs Review on the site), adds at most --max-add
 items per run, resolves at most --resolve-limit Google News links, and prunes
 feed-added items older than --keep-days (default 60). Existing items keep their
 ids and metadata; if a feed item cannot be resolved to a direct publisher URL,
-or has no usable feed date, it is left out rather than guessed. bills.json and
-config.json are never read or written. news.json is rewritten only when items
+or has no usable feed date, it is left out rather than guessed. config.json is only read when
+the feed nears capacity. news.json is rewritten only when items
 were added or pruned, and the script prints "news.json changed: yes" or
 "news.json changed: no". Existing items, saved swipe decisions, and the
-tracker changelog posts are kept. The script never touches bills.json or
-config.json and never prints secrets.
+tracker changelog posts are kept. The automatic refresh also updates related-news metadata in bills.json.
+The script never prints secrets.
 
 Private data directory (first match wins):
   --data-dir, TRACKER_PRIVATE_DIR, COMPANION_BILLS_PRIVATE_DIR,
@@ -54,6 +55,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+
+import gdelt_news
 from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -566,6 +569,7 @@ def run_auto(args, pdir, news_path, news, existing, log):
     started = time.time()
     days = min(args.days, 14)
     cands = collect(days, log)
+    base_raw = list(cands)
     total_raw = len(cands)
     cands = [c for c in cands if relevant(c["title"], c["source"]) and auto_ok(c)]
     cands = dedupe(cands)
@@ -578,6 +582,13 @@ def run_auto(args, pdir, news_path, news, existing, log):
     new.sort(key=auto_score, reverse=True)
 
     added, resolutions, attempts = [], 0, 0
+    metadata_changed = False
+    # The feed previously stopped forever at 60 items. Keep a larger bounded feed,
+    # and when full, retire the oldest automatic articles while preserving saved ones.
+    evicted = set()
+    if len(existing) + args.max_add + 10 > args.max_items and not args.gdelt_backfill_only:
+        evicted = retire_for_capacity(pdir, existing, len(existing) + args.max_add + 10 - args.max_items, log)
+    existing = [x for x in existing if x.get("id") not in evicted]
     room = max(0, args.max_items - len(existing))
     for c in new:
         if len(added) >= min(args.max_add, room):
@@ -604,7 +615,16 @@ def run_auto(args, pdir, news_path, news, existing, log):
         summary = feed_summary(c)
         if re.search(r"preston|moore|humane world", " ".join([c["title"], c["source"], summary]), re.I):
             continue
+        if any(gdelt_news.norm_url(c["url"]) == gdelt_news.norm_url(x.get("url", "")) or
+               (x.get("feedSource") and "GDELT" in (x.get("feedSources") or []) and gdelt_news.duplicate(c, x))
+               for x in existing + added):
+            match = next((x for x in existing + added if gdelt_news.duplicate(c, x)), None)
+            if match is not None and c["via"] == "google-news":
+                if gdelt_news.add_tag(match, "Google News") and any(match is x for x in existing):
+                    metadata_changed = True
+            continue
         rec = item_record(c, summary=summary)
+        gdelt_news.add_tag(rec, gdelt_news.tag(c))
         if rec["id"] in have_ids or not rec["source"]:
             continue
         if any(same_story(rec["title"], a["title"]) for a in added):
@@ -614,12 +634,43 @@ def run_auto(args, pdir, news_path, news, existing, log):
         have_u.add(cu)
         have_ids.add(rec["id"])
 
+    if not args.no_gdelt:
+        try:
+            gd = args.gdelt_days or 2
+            client = gdelt_news.Client(log, budget_seconds=900 if args.gdelt_backfill else 600)
+            gcands = gdelt_news.collect(sys.modules[__name__], client, days=gd, backfill=args.gdelt_backfill)
+            # Use the same minimum relevance score; backfilled articles are scored as recent
+            # because they are intentionally being collected after publication.
+            def merit(c):
+                if args.gdelt_backfill:
+                    c = dict(c, date=dt.datetime.now(dt.timezone.utc))
+                return auto_score(c)
+            gcands = [c for c in gcands if merit(c) >= AUTO_MIN_SCORE]
+            supplemental, stats, changed_meta = gdelt_news.merge(
+                sys.modules[__name__], client, gcands, base_raw, existing, added,
+                limit_per_issue=4 if args.gdelt_backfill else 2,
+                max_total=30 if args.gdelt_backfill else 10,
+                room=max(0, args.max_items - len(existing) - len(added)))
+            added.extend(supplemental)
+            metadata_changed = metadata_changed or changed_meta
+            print("GDELT: %d articles returned, %d relevant after filters, %d added." % (
+                sum(v["raw"] for v in client.stats.values()), len(gcands), len(supplemental)))
+            for issue, st in stats.items():
+                if any(st.values()):
+                    print("GDELT issue: %s | unique %d | overlap with Google News %d | duplicates %d | added %d | capped %d" % (
+                        issue, st["unique"], st["overlap_google"], st["duplicate"], st["added"], st["capped"]))
+            if args.report:
+                write_private(args.report, {"fetch": client.stats, "merge": stats,
+                                            "candidates": [dict(c, date=c["date"].isoformat()) for c in gcands]})
+        except Exception as e:
+            log.append("GDELT skipped (%s); other news sources are unaffected" % type(e).__name__)
+
     # Prune feed-added items older than keep-days. Reviewed/curated items are kept.
     cutoff = (dt.datetime.now(CT).date() - dt.timedelta(days=args.keep_days)).isoformat()
     kept = [x for x in existing if not (x.get("autoAdded") and (x.get("publishedDate") or "9999") < cutoff)]
-    pruned = len(existing) - len(kept)
+    pruned = len(existing) - len(kept) + len(evicted)
 
-    changed = bool(added) or pruned > 0
+    changed = bool(added) or pruned > 0 or metadata_changed
     print("Auto refresh: fetched %d raw entries, %d passed filters, %d new after dedupe, %d Google News links tried, %d resolved." % (
         total_raw, len(cands), len(new), attempts, resolutions))
     print("Auto refresh: added %d, pruned %d, total items %d, %.0f seconds." % (
@@ -634,6 +685,78 @@ def run_auto(args, pdir, news_path, news, existing, log):
         news["items"] = sorted(items, key=lambda x: x.get("publishedDate", ""), reverse=True)
         news["updated"] = today_ct_label()
         write_private(news_path, news)
+        try:
+            import campaign_enrich
+            bills_path = os.path.join(pdir, "bills.json")
+            bills = load_json(bills_path, None)
+            if bills is not None:
+                campaign = (bills.get("meta") or {}).get("campaign") or {}
+                cb = campaign.get("bills")
+                if isinstance(cb, dict):
+                    matched = campaign_enrich._match_news_to_bills(bills.get("bills") or [], cb, pdir)
+                    billing_changed = False
+                    for b in bills.get("bills") or []:
+                        bid = b["id"]
+                        entry = cb.get(bid)
+                        if entry is None:
+                            if bid not in matched:
+                                continue
+                            entry = cb[bid] = {}
+                        old = entry.get("related_news") or []
+                        new_matches = matched.get(bid) or []
+                        live_ids = {x.get("id") for x in news["items"]}
+                        # Keep previously matched articles only while they remain in the feed.
+                        combined = list(new_matches)
+                        seen = {x.get("id") for x in combined}
+                        for x in old:
+                            if x.get("id") in live_ids and x.get("id") not in seen:
+                                combined.append(x)
+                                seen.add(x.get("id"))
+                        combined.sort(key=lambda x: x.get("publishedDate") or "", reverse=True)
+                        combined = combined[:5]
+                        if combined != old:
+                            entry["related_news"] = combined
+                            billing_changed = True
+                    if billing_changed:
+                        write_private(bills_path, bills)
+                        print("Updated bill-news matches.")
+        except Exception as e:
+            print("  note: bill-news matching deferred (%s)" % type(e).__name__)
+
+
+def retire_for_capacity(pdir, existing, count, log):
+    # Retire old automatic articles only when the feed is near capacity.
+    try:
+        cfg = load_json(os.path.join(pdir, "config.json"), {})
+        url = (cfg.get("syncWebhookUrl") or "").strip()
+        token = (cfg.get("syncToken") or "").strip()
+        if not url:
+            return set()
+        url += ("&" if "?" in url else "?") + "token=" + urllib.parse.quote(token)
+        req = urllib.request.Request(url, headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            remote = json.loads(r.read().decode("utf-8", "ignore"))
+        if not remote.get("ok") or not isinstance(remote.get("news"), dict):
+            return set()
+        states = remote["news"]
+        cutoff = (dt.datetime.now(CT).date() - dt.timedelta(days=15)).isoformat()
+        eligible = []
+        for x in existing:
+            if not x.get("autoAdded") or (x.get("publishedDate") or "9999") >= cutoff:
+                continue
+            st = states.get(x.get("id")) or {}
+            state = st.get("state") or st.get("triage") or ""
+            if state in ("saved", "Share") or str(st.get("notes") or "").strip():
+                continue
+            # Unknown remote states are preserved rather than risk deleting a saved article.
+            if st and state not in ("skipped", "review", "Skip"):
+                continue
+            eligible.append((0 if state in ("skipped", "Skip") else 1, x.get("publishedDate") or "", x.get("id")))
+        eligible.sort()
+        return {x[2] for x in eligible[:max(0, count)]}
+    except Exception as e:
+        log.append("news capacity check skipped (%s)" % type(e).__name__)
+        return set()
 
 
 def main():
@@ -643,12 +766,21 @@ def main():
     ap.add_argument("--apply", metavar="SELECTION", help="Merge reviewed items from a selection JSON file into news.json.")
     ap.add_argument("--auto", action="store_true", help="Daily mode: insert top filtered new items into news.json and prune old feed-added items.")
     ap.add_argument("--max-add", type=int, default=10, help="Auto mode: add at most this many new items per run (default 10).")
-    ap.add_argument("--max-items", type=int, default=60, help="Auto mode: stop adding once news.json holds this many items (default 60).")
+    ap.add_argument("--max-items", type=int, default=180, help="Auto mode: maximum news items (default 180).")
     ap.add_argument("--resolve", action="store_true", default=True, help="Resolve direct publisher URLs for the top candidates (default).")
     ap.add_argument("--no-resolve", dest="resolve", action="store_false")
     ap.add_argument("--resolve-limit", type=int, default=None, help="Resolve at most this many Google News links (default 35; 18 in auto mode).")
     ap.add_argument("--keep-days", type=int, default=None, help="Auto mode: prune feed-added items older than N days (default 60).")
+    ap.add_argument("--no-gdelt", action="store_true", help="Auto mode: skip the supplemental GDELT source.")
+    ap.add_argument("--gdelt-days", type=int, choices=range(1, 15), default=None, help="GDELT lookback in days (default 2).")
+    ap.add_argument("--gdelt-backfill", action="store_true", help="Allow a larger GDELT backfill (use with --gdelt-days 7).")
+    ap.add_argument("--gdelt-backfill-only", action="store_true", help="Backfill GDELT only, without adding other news or retiring items.")
+    ap.add_argument("--report", help="Optional path for a private GDELT run report.")
     args = ap.parse_args()
+    if args.gdelt_backfill_only:
+        args.gdelt_backfill = True
+        args.max_add = 0
+        args.gdelt_days = args.gdelt_days or 7
 
     pdir = private_dir(args.data_dir)
     news_path = os.path.join(pdir, "news.json")

@@ -847,7 +847,12 @@
         body += '<li><a href="' + esc(rn.url) + '" target="_blank" rel="noopener">' + esc(rn.title) + " &#8599;</a>" +
           ' <span class="detail-muted">&middot; ' + esc(rn.source || "") +
           (rn.publishedDate ? " &middot; " + esc(rn.publishedDate) : "") +
-          (rn.reason ? " (" + esc(rn.reason) + ")" : "") + "</span></li>";
+          (rn.reason ? " (" + esc(rn.reason) + ")" : "") +
+          (function () {
+            var item = rn.id ? findNewsById(rn.id) : null;
+            var feeds = item && Array.isArray(item.feedSources) ? item.feedSources : [];
+            return feeds.length ? " &middot; Via " + esc(feeds.join(", ")) : "";
+          })() + "</span></li>";
       });
       body += "</ul></div>";
     }
@@ -1407,7 +1412,7 @@
     if (newsFilter.issue !== "all" && it.issue !== newsFilter.issue) return false;
     if (newsFilter.search) {
       var q = newsFilter.search.toLowerCase();
-      var hay = [it.title, it.source, it.issue, it.summary, getNewsNotes(it.id)].join(" ").toLowerCase();
+      var hay = [it.title, it.source, it.issue, it.summary, getNewsNotes(it.id)].concat(it.feedSources || []).join(" ").toLowerCase();
       if (hay.indexOf(q) === -1) return false;
     }
     return true;
@@ -1424,6 +1429,9 @@
     html += '<div class="card-top">';
     if (it.source) html += '<span class="badge jurisdiction">' + esc(it.source) + "</span>";
     if (it.type) html += '<span class="badge">' + esc(it.type) + "</span>";
+    (Array.isArray(it.feedSources) ? it.feedSources : (it.feedSource ? [it.feedSource] : [])).forEach(function (feed) {
+      html += '<span class="badge news-feed-badge' + (feed === "GDELT" ? " news-feed-gdelt" : "") + '" title="Discovered via ' + esc(feed) + '">Via ' + esc(feed) + "</span>";
+    });
     if (it.issue) html += '<span class="badge issue">' + issueDotHtml(it.issue) + esc(it.issue) + "</span>";
     if (ns !== "review") html += '<span class="badge triage-badge triage-badge-' + (ns === "saved" ? "priority" : "watch") + '">' + esc(ns === "saved" ? "Shared" : "Skipped") + "</span>";
     html += "</div>";

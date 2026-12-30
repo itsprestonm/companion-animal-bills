@@ -1496,3 +1496,6 @@ main.wrap { padding-top: 20px; padding-bottom: 48px; }
 .add-bill-error { color: #b91c1c; font-size: .85rem; margin: 8px 0; }
 .add-bill-actions { display: flex; justify-content: flex-end; gap: 8px; }
 @media (max-width: 480px) { .add-bill-row { grid-template-columns: 1fr; gap: 0; } }
+
+/* Supplemental news source labels */
+.news-feed-gdelt { background: #e6f4f1; color: #115e59; }
