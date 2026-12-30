@@ -27,14 +27,29 @@
       <noscript><p>Please turn on JavaScript to unlock this page.</p></noscript>
     </main>
   </div>
+
   <template id="app-template">
   <header class="site-header">
-    <div class="wrap">
-      <p class="eyebrow">Federal and state legislation &middot; 2027 sessions</p>
-      <h1>National Companion Animal Bill Action Tracker</h1>
-      <p class="sub">Plain-language updates on bills about companion animals, pet-inclusive housing, veterinary access to care, spay and neuter, community cats, cat declawing, breed laws, and dog bite and dangerous dog laws, and how you can take action at each stage. Other pet bills are listed under Companion Animals or Misc.</p>
-      <p class="header-actions"><button type="button" class="lock-btn" id="lock-btn">Lock</button></p>
-      <p class="sub note">Bills are checked on official legislature and Congress websites. Puppy mill, commercial breeder, pet store sale, and livestock bills are not tracked here.</p>
+    <div class="wrap header-inner">
+      <div class="header-copy">
+        <p class="eyebrow">Federal and state legislation &middot; 2027 sessions &middot; Team Triage</p>
+        <h1>National Companion Animal Bill Action Tracker</h1>
+        <p class="sub">Shared team triage for bills and news on companion animals, pet-inclusive housing, veterinary access to care, spay and neuter, community cats, cat declawing, breed laws, and dog bite and dangerous dog laws.</p>
+        <p class="sub note">Bills are checked on official legislature and Congress websites. Puppy mill, commercial breeder, pet store sale, and livestock bills are not tracked here.</p>
+      </div>
+      <div class="header-bar" aria-label="Team identity and sync controls">
+        <button type="button" class="identity-btn" id="identity-btn" aria-haspopup="dialog">
+          <span class="identity-dot" aria-hidden="true"></span>
+          <span class="identity-label" id="identity-label">Choose who you are</span>
+          <span class="identity-caret" aria-hidden="true">&#9662;</span>
+        </button>
+        <button type="button" class="sync-pill sync-local" id="sync-status-btn" title="Click to sync with Google Sheets">
+          <span class="sync-dot" aria-hidden="true"></span>
+          <span id="sync-status-text">Local</span>
+        </button>
+        <a class="header-link-btn" id="sheet-link-btn" href="https://docs.google.com/spreadsheets/d/1LEmsoGx-yE4UaXsZ3N_YVqPwbS72O-CfVfWGhvsrxVw/edit" target="_blank" rel="noopener">Triage Sheet &#8599;</a>
+        <button type="button" class="lock-btn" id="lock-btn">Lock</button>
+      </div>
     </div>
   </header>
 
@@ -43,137 +58,158 @@
       <div class="tablist" role="tablist" aria-label="Site sections">
         <a class="tab active" id="tab-bills" href="#bills" role="tab" aria-controls="panel-bills" aria-selected="true"><span class="tab-label">Bill Tracker</span> <span class="tab-count" id="bills-count" hidden></span></a>
         <a class="tab" id="tab-news" href="#news" role="tab" aria-controls="panel-news" aria-selected="false" tabindex="-1"><span class="tab-label">News &amp; Buzz</span> <span class="tab-count" id="news-count" hidden></span></a>
+        <a class="tab" id="tab-team" href="#team" role="tab" aria-controls="panel-team" aria-selected="false" tabindex="-1"><span class="tab-label">Team Activity</span> <span class="tab-count" id="team-count" hidden></span></a>
       </div>
     </div>
   </nav>
 
   <main class="wrap">
     <div id="panel-bills" class="panel" role="tabpanel" aria-labelledby="tab-bills">
-    <section class="issue-chart" id="issue-chart" aria-labelledby="issue-chart-title">
-      <div class="issue-chart-head">
-        <h2 class="issue-chart-title" id="issue-chart-title">Bills by issue</h2>
-        <p class="issue-chart-total" id="issue-chart-total"></p>
-      </div>
-      <div class="issue-bar" id="issue-bar" role="group" aria-label="Share of bills by issue. Select an issue to filter."></div>
-      <div class="issue-tip" id="issue-tip" role="tooltip" hidden></div>
-      <ul class="issue-legend" id="issue-legend" aria-label="Issue legend. Select an issue to filter."></ul>
-      <p class="issue-chart-hint">Tap a color or legend item to filter by that issue. Tap it again to show all issues.</p>
-    </section>
+      <section class="issue-chart" id="issue-chart" aria-labelledby="issue-chart-title">
+        <div class="issue-chart-head">
+          <h2 class="issue-chart-title" id="issue-chart-title">Bills by issue</h2>
+          <p class="issue-chart-total" id="issue-chart-total"></p>
+        </div>
+        <div class="issue-bar" id="issue-bar" role="group" aria-label="Share of bills by issue. Select an issue to filter."></div>
+        <div class="issue-tip" id="issue-tip" role="tooltip" hidden></div>
+        <ul class="issue-legend" id="issue-legend" aria-label="Issue legend. Select an issue to filter."></ul>
+        <p class="issue-chart-hint">Click or tap a color or legend item to filter by that issue. Click again to show all issues.</p>
+      </section>
 
-    <section class="filters" aria-label="Filter bills">
-      <div class="filter-group">
-        <label for="search">Search</label>
-        <input id="search" type="search" placeholder="Bill number, state, topic, or keyword">
-      </div>
-      <div class="filter-group">
-        <label for="jurisdiction">State / Jurisdiction</label>
-        <select id="jurisdiction">
-          <option value="all">All</option>
-        </select>
-      </div>
-      <div class="filter-group filter-wide">
-        <span class="label" id="issue-label">Issue</span>
-        <div class="chips" role="group" aria-labelledby="issue-label" id="issue-chips">
-          <button type="button" data-issue="all" class="chip active" aria-pressed="true">All</button>
-          <button type="button" data-issue="Pet-Inclusive Housing" class="chip" aria-pressed="false">Pet-Inclusive Housing</button>
-          <button type="button" data-issue="Vet Access to Care" class="chip" aria-pressed="false">Vet Access to Care</button>
-          <button type="button" data-issue="Spay/Neuter" class="chip" aria-pressed="false">Spay/Neuter</button>
-          <button type="button" data-issue="Community Cats" class="chip" aria-pressed="false">Community Cats</button>
-          <button type="button" data-issue="Cat Declawing" class="chip" aria-pressed="false">Cat Declawing</button>
-          <button type="button" data-issue="BSL / Breed Laws" class="chip" aria-pressed="false">BSL / Breed Laws</button>
-          <button type="button" data-issue="Dog Bite &amp; Dangerous Dog" class="chip" aria-pressed="false">Dog Bite &amp; Dangerous Dog</button>
-          <button type="button" data-issue="Companion Animals" class="chip" aria-pressed="false">Companion Animals</button>
-          <button type="button" data-issue="State Animal Agencies" class="chip" aria-pressed="false">State Animal Agencies</button>
-          <button type="button" data-issue="Misc" class="chip" aria-pressed="false">Misc</button>
+      <section class="filters" aria-label="Filter bills">
+        <div class="filter-group">
+          <label for="search">Search</label>
+          <input id="search" type="search" placeholder="Bill number, state, topic, or note">
         </div>
-      </div>
-      <div class="filter-group">
-        <span class="label" id="flag-label">Flagged</span>
-        <div class="chips" role="group" aria-labelledby="flag-label" id="flag-chips">
-          <button type="button" data-flag="all" class="chip active" aria-pressed="true">All bills</button>
-          <button type="button" data-flag="flagged" class="chip" aria-pressed="false" id="flagged-chip">&#9734; Flagged (0)</button>
+        <div class="filter-group">
+          <label for="jurisdiction">State / Jurisdiction</label>
+          <select id="jurisdiction">
+            <option value="all">All</option>
+          </select>
         </div>
-      </div>
-      <div class="filter-group">
-        <span class="label" id="stance-label">Stance</span>
-        <div class="chips" role="group" aria-labelledby="stance-label" id="stance-chips">
-          <button type="button" data-stance="all" class="chip active" aria-pressed="true">All</button>
-          <button type="button" data-stance="Support" class="chip" aria-pressed="false">Support</button>
-          <button type="button" data-stance="Oppose" class="chip" aria-pressed="false">Oppose</button>
-          <button type="button" data-stance="Watch" class="chip" aria-pressed="false">Watch</button>
+        <div class="filter-group">
+          <label for="assignee-filter">Assignee</label>
+          <select id="assignee-filter">
+            <option value="all">All assignees</option>
+            <option value="__unassigned">Unassigned</option>
+          </select>
         </div>
-      </div>
-      <div class="filter-group">
-        <span class="label" id="stage-label">Stage</span>
-        <div class="chips" role="group" aria-labelledby="stage-label" id="stage-chips">
-          <button type="button" data-stage="all" class="chip active" aria-pressed="true">All</button>
-          <button type="button" data-stage="Pre-filed" class="chip" aria-pressed="false">Pre-filed</button>
-          <button type="button" data-stage="Subcommittee" class="chip" aria-pressed="false">Subcommittee</button>
-          <button type="button" data-stage="Committee" class="chip" aria-pressed="false">Committee</button>
-          <button type="button" data-stage="Floor" class="chip" aria-pressed="false">Floor</button>
+        <div class="filter-group">
+          <label for="sort">Sort by</label>
+          <select id="sort">
+            <option value="updated-desc" selected>Most recent update (newest first)</option>
+            <option value="filed-desc">File date (newest first)</option>
+            <option value="filed-asc">File date (oldest first)</option>
+            <option value="status">Bill status (Floor, Committee, Subcommittee, Pre-filed)</option>
+            <option value="discuss-first">Discuss Monday first</option>
+            <option value="flagged-first">Important first</option>
+          </select>
         </div>
-      </div>
-      <div class="filter-group">
-        <label for="sort">Sort by</label>
-        <select id="sort">
-          <option value="updated-desc" selected>Most recent update (newest first)</option>
-          <option value="filed-desc">File date (newest first)</option>
-          <option value="filed-asc">File date (oldest first)</option>
-          <option value="status">Bill status (Floor, Committee, Subcommittee, Pre-filed)</option>
-          <option value="flagged-first">Flagged first</option>
-        </select>
-      </div>
-    </section>
+        <div class="filter-group filter-wide">
+          <span class="label" id="issue-label">Issue</span>
+          <div class="chips" role="group" aria-labelledby="issue-label" id="issue-chips">
+            <button type="button" data-issue="all" class="chip active" aria-pressed="true">All</button>
+            <button type="button" data-issue="Pet-Inclusive Housing" class="chip" aria-pressed="false">Pet-Inclusive Housing</button>
+            <button type="button" data-issue="Vet Access to Care" class="chip" aria-pressed="false">Vet Access to Care</button>
+            <button type="button" data-issue="Spay/Neuter" class="chip" aria-pressed="false">Spay/Neuter</button>
+            <button type="button" data-issue="Community Cats" class="chip" aria-pressed="false">Community Cats</button>
+            <button type="button" data-issue="Cat Declawing" class="chip" aria-pressed="false">Cat Declawing</button>
+            <button type="button" data-issue="BSL / Breed Laws" class="chip" aria-pressed="false">BSL / Breed Laws</button>
+            <button type="button" data-issue="Dog Bite &amp; Dangerous Dog" class="chip" aria-pressed="false">Dog Bite &amp; Dangerous Dog</button>
+            <button type="button" data-issue="Companion Animals" class="chip" aria-pressed="false">Companion Animals</button>
+            <button type="button" data-issue="State Animal Agencies" class="chip" aria-pressed="false">State Animal Agencies</button>
+            <button type="button" data-issue="Misc" class="chip" aria-pressed="false">Misc</button>
+          </div>
+        </div>
+        <div class="filter-group filter-wide">
+          <span class="label" id="team-filter-label">Team filters</span>
+          <div class="chips" role="group" aria-labelledby="team-filter-label" id="team-filter-chips">
+            <button type="button" class="chip" id="unseen-chip" aria-pressed="false">Not yet seen by me (0)</button>
+            <button type="button" class="chip" id="discuss-chip" aria-pressed="false">&#128197; Discuss Monday (0)</button>
+            <button type="button" class="chip" id="flagged-chip" aria-pressed="false">&#9734; Important (0)</button>
+            <button type="button" class="chip" id="split-chip" aria-pressed="false">&#9889; Split votes (0)</button>
+          </div>
+        </div>
+        <div class="filter-group">
+          <span class="label" id="stance-label">Stance</span>
+          <div class="chips" role="group" aria-labelledby="stance-label" id="stance-chips">
+            <button type="button" data-stance="all" class="chip active" aria-pressed="true">All</button>
+            <button type="button" data-stance="Support" class="chip" aria-pressed="false">Support</button>
+            <button type="button" data-stance="Oppose" class="chip" aria-pressed="false">Oppose</button>
+            <button type="button" data-stance="Watch" class="chip" aria-pressed="false">Watch</button>
+          </div>
+        </div>
+        <div class="filter-group filter-span-2">
+          <span class="label" id="stage-label">Stage</span>
+          <div class="chips" role="group" aria-labelledby="stage-label" id="stage-chips">
+            <button type="button" data-stage="all" class="chip active" aria-pressed="true">All</button>
+            <button type="button" data-stage="Pre-filed" class="chip" aria-pressed="false">Pre-filed</button>
+            <button type="button" data-stage="Introduced" class="chip" aria-pressed="false">Introduced</button>
+            <button type="button" data-stage="Subcommittee" class="chip" aria-pressed="false">Subcommittee</button>
+            <button type="button" data-stage="Committee" class="chip" aria-pressed="false">Committee</button>
+            <button type="button" data-stage="Floor" class="chip" aria-pressed="false">Floor</button>
+          </div>
+        </div>
+      </section>
 
-    <div class="triage-tabs" id="triage-tabs" role="group" aria-label="Triage lists">
-      <button type="button" class="triage-tab active" data-triage-tab="inbox" aria-pressed="true"><span class="triage-tab-label">Home (Needs Triage)</span> <span class="triage-tab-count" data-triage-count="inbox">(0)</span></button>
-      <button type="button" class="triage-tab triage-tab-priority" data-triage-tab="priority" aria-pressed="false"><span class="triage-tab-label">Priority Monitoring</span> <span class="triage-tab-count" data-triage-count="priority">(0)</span></button>
-      <button type="button" class="triage-tab triage-tab-watch" data-triage-tab="watch" aria-pressed="false"><span class="triage-tab-label">Watch for Movement</span> <span class="triage-tab-count" data-triage-count="watch">(0)</span></button>
-      <button type="button" class="triage-tab" data-triage-tab="all" aria-pressed="false"><span class="triage-tab-label">All Bills</span> <span class="triage-tab-count" data-triage-count="all">(0)</span></button>
-    </div>
-    <p class="triage-hint">Swipe a bill right for Priority Monitoring or left for Watch for Movement, or use the buttons at the bottom of each card. Choices are saved in this browser.</p>
+      <div class="triage-tabs" id="triage-tabs" role="group" aria-label="Triage lists">
+        <button type="button" class="triage-tab active" data-triage-tab="inbox" aria-pressed="true"><span class="triage-tab-label">Needs Triage</span> <span class="triage-tab-count" data-triage-count="inbox">(0)</span></button>
+        <button type="button" class="triage-tab triage-tab-priority" data-triage-tab="priority" aria-pressed="false"><span class="triage-tab-label">Priority Monitoring</span> <span class="triage-tab-count" data-triage-count="priority">(0)</span></button>
+        <button type="button" class="triage-tab triage-tab-watch" data-triage-tab="watch" aria-pressed="false"><span class="triage-tab-label">Watch for Movement</span> <span class="triage-tab-count" data-triage-count="watch">(0)</span></button>
+        <button type="button" class="triage-tab" data-triage-tab="all" aria-pressed="false"><span class="triage-tab-label">All Bills</span> <span class="triage-tab-count" data-triage-count="all">(0)</span></button>
+      </div>
+      <p class="triage-hint triage-hint-desktop">Click <strong>Priority monitoring</strong> or <strong>Watch for movement</strong> on any card. Keyboard: <kbd>&#8593;</kbd>/<kbd>&#8595;</kbd> select card &middot; <kbd>&#8594;</kbd> Priority &middot; <kbd>&#8592;</kbd> Watch &middot; <kbd>M</kbd> Discuss Monday &middot; <kbd>F</kbd> Important. Choices sync to the shared team Google Sheet.</p>
+      <p class="triage-hint triage-hint-mobile">Swipe right for <strong>Priority monitoring</strong> or left for <strong>Watch for movement</strong>, or tap the buttons on each card. Choices sync to the shared team Google Sheet.</p>
 
-    <p id="result-count" class="result-count" aria-live="polite"></p>
-    <section id="bill-list" class="bill-list" aria-label="Bills"></section>
+      <p id="result-count" class="result-count" aria-live="polite"></p>
+      <section id="bill-list" class="bill-list" aria-label="Bills"></section>
     </div>
 
     <div id="panel-news" class="panel" role="tabpanel" aria-labelledby="tab-news" hidden>
       <div class="news-head">
         <h2>News &amp; Buzz</h2>
-        <p class="meta-line">Recent news and social buzz on companion animal issues. Swipe right to save an item to share, or swipe left to skip it. <span id="news-updated"></span></p>
+        <p class="meta-line">Shared team triage for recent companion-animal news and social buzz. <span id="news-updated"></span></p>
       </div>
       <section class="filters news-filters" aria-label="Filter news">
         <div class="filter-group">
           <label for="news-search">Search</label>
-          <input id="news-search" type="search" placeholder="Headline, source, or keyword">
+          <input id="news-search" type="search" placeholder="Headline, outlet, or keyword">
         </div>
         <div class="filter-group filter-wide">
-          <span class="label" id="news-issue-label">Issue</span>
+          <span class="label" id="news-issue-label">Topic / Category</span>
           <div class="chips" role="group" aria-labelledby="news-issue-label" id="news-issue-chips">
-          <button type="button" data-news-issue="all" class="chip active" aria-pressed="true">All</button>
-          <button type="button" data-news-issue="Pet-Inclusive Housing" class="chip" aria-pressed="false">Pet-Inclusive Housing</button>
-          <button type="button" data-news-issue="Vet Access to Care" class="chip" aria-pressed="false">Vet Access to Care</button>
-          <button type="button" data-news-issue="Spay/Neuter" class="chip" aria-pressed="false">Spay/Neuter</button>
-          <button type="button" data-news-issue="Community Cats" class="chip" aria-pressed="false">Community Cats</button>
-          <button type="button" data-news-issue="Cat Declawing" class="chip" aria-pressed="false">Cat Declawing</button>
-          <button type="button" data-news-issue="BSL / Breed Laws" class="chip" aria-pressed="false">BSL / Breed Laws</button>
-          <button type="button" data-news-issue="Dog Bite &amp; Dangerous Dog" class="chip" aria-pressed="false">Dog Bite &amp; Dangerous Dog</button>
-          <button type="button" data-news-issue="Companion Animals" class="chip" aria-pressed="false">Companion Animals</button>
-          <button type="button" data-news-issue="State Animal Agencies" class="chip" aria-pressed="false">State Animal Agencies</button>
-          <button type="button" data-news-issue="Misc" class="chip" aria-pressed="false">Misc</button>
+            <button type="button" data-news-issue="all" class="chip active" aria-pressed="true">All</button>
+            <button type="button" data-news-issue="Pet-Inclusive Housing" class="chip" aria-pressed="false">Pet-Inclusive Housing</button>
+            <button type="button" data-news-issue="Vet Access to Care" class="chip" aria-pressed="false">Vet Access to Care</button>
+            <button type="button" data-news-issue="Spay/Neuter" class="chip" aria-pressed="false">Spay/Neuter</button>
+            <button type="button" data-news-issue="Community Cats" class="chip" aria-pressed="false">Community Cats</button>
+            <button type="button" data-news-issue="Cat Declawing" class="chip" aria-pressed="false">Cat Declawing</button>
+            <button type="button" data-news-issue="BSL / Breed Laws" class="chip" aria-pressed="false">BSL / Breed Laws</button>
+            <button type="button" data-news-issue="Dog Bite &amp; Dangerous Dog" class="chip" aria-pressed="false">Dog Bite &amp; Dangerous Dog</button>
+            <button type="button" data-news-issue="Companion Animals" class="chip" aria-pressed="false">Companion Animals</button>
+            <button type="button" data-news-issue="State Animal Agencies" class="chip" aria-pressed="false">State Animal Agencies</button>
+            <button type="button" data-news-issue="Misc" class="chip" aria-pressed="false">Misc</button>
+          </div>
+        </div>
+        <div class="filter-group filter-wide">
+          <span class="label" id="news-team-label">Team filters</span>
+          <div class="chips" role="group" aria-labelledby="news-team-label">
+            <button type="button" class="chip" id="news-unseen-chip" aria-pressed="false">Not yet seen by me (0)</button>
+            <button type="button" class="chip" id="news-split-chip" aria-pressed="false">&#9889; Split votes (0)</button>
           </div>
         </div>
       </section>
-      <div class="triage-tabs news-tabs" id="news-tabs" role="group" aria-label="News lists">
+      <div class="triage-tabs news-triage-tabs" id="news-triage-tabs" role="group" aria-label="News triage lists">
         <button type="button" class="triage-tab active" data-news-tab="review" aria-pressed="true"><span class="triage-tab-label">Needs Review</span> <span class="triage-tab-count" data-news-count="review">(0)</span></button>
-        <button type="button" class="triage-tab news-tab-saved" data-news-tab="saved" aria-pressed="false"><span class="triage-tab-label">Saved to Share</span> <span class="triage-tab-count" data-news-count="saved">(0)</span></button>
-        <button type="button" class="triage-tab news-tab-skipped" data-news-tab="skipped" aria-pressed="false"><span class="triage-tab-label">Skipped</span> <span class="triage-tab-count" data-news-count="skipped">(0)</span></button>
+        <button type="button" class="triage-tab triage-tab-priority" data-news-tab="saved" aria-pressed="false"><span class="triage-tab-label">Share</span> <span class="triage-tab-count" data-news-count="saved">(0)</span></button>
+        <button type="button" class="triage-tab triage-tab-watch" data-news-tab="skipped" aria-pressed="false"><span class="triage-tab-label">Skipped</span> <span class="triage-tab-count" data-news-count="skipped">(0)</span></button>
         <button type="button" class="triage-tab" data-news-tab="all" aria-pressed="false"><span class="triage-tab-label">All</span> <span class="triage-tab-count" data-news-count="all">(0)</span></button>
       </div>
-      <p class="triage-hint">Swipe an item right to save it to share or left to skip it, or use the buttons at the bottom of each card. Choices are saved in this browser.</p>
+      <p class="triage-hint triage-hint-desktop">Click <strong>Share</strong> or <strong>Skip</strong> on any article. Keyboard: <kbd>&#8593;</kbd>/<kbd>&#8595;</kbd> select &middot; <kbd>&#8594;</kbd> Share &middot; <kbd>&#8592;</kbd> Skip. Choices sync to the News &amp; Buzz tab of the shared Google Sheet.</p>
+      <p class="triage-hint triage-hint-mobile">Swipe right to <strong>Share</strong> or left to <strong>Skip</strong>, or tap the buttons on each card. Choices sync to the shared Google Sheet.</p>
       <div class="news-toolbar">
         <p id="news-result-count" class="result-count" aria-live="polite"></p>
-        <button type="button" class="btn secondary" id="copy-saved-news" hidden>Copy Saved List</button>
+        <button type="button" class="btn secondary" id="copy-saved-news" hidden>Copy Share List</button>
         <span class="copy-saved-status" id="copy-saved-status" role="status" aria-live="polite"></span>
       </div>
       <section id="news-buzz-list" class="bill-list news-buzz-list" aria-label="News and buzz items"></section>
@@ -182,17 +218,90 @@
         <section id="news-list" class="news-list" aria-label="Tracker changelog posts"></section>
       </details>
     </div>
+
+    <div id="panel-team" class="panel" role="tabpanel" aria-labelledby="tab-team" hidden>
+      <div class="team-head">
+        <div>
+          <h2>Team Triage Overview</h2>
+          <p class="meta-line">Assignments, Monday agenda items, split votes, and recent team activity across bills and news.</p>
+        </div>
+        <button type="button" class="btn secondary" id="team-sync-now">Sync now</button>
+      </div>
+      <div class="team-grid">
+        <section class="team-panel-card" aria-labelledby="team-assignees-title">
+          <h3 id="team-assignees-title">Bills by Assignee</h3>
+          <div id="team-assignees-list" class="team-summary-list"></div>
+        </section>
+        <section class="team-panel-card" aria-labelledby="team-monday-title">
+          <h3 id="team-monday-title">&#128197; Discuss Monday</h3>
+          <div id="team-monday-list" class="team-summary-list"></div>
+        </section>
+        <section class="team-panel-card" aria-labelledby="team-splits-title">
+          <h3 id="team-splits-title">&#9889; Split Votes / Disagreements</h3>
+          <div id="team-splits-list" class="team-summary-list"></div>
+        </section>
+      </div>
+      <section class="team-panel-card team-activity-card" aria-labelledby="team-activity-title">
+        <div class="team-activity-head">
+          <h3 id="team-activity-title">Recent Team Activity</h3>
+          <span class="meta-line" id="team-last-sync"></span>
+        </div>
+        <div id="team-activity-feed" class="activity-feed"></div>
+      </section>
+    </div>
+
     <noscript><p>Please turn on JavaScript to view the bill list and news.</p></noscript>
   </main>
 
   <footer class="site-footer">
     <div class="wrap">
-      <p>Bill details link to official sources such as <a href="https://www.congress.gov/" target="_blank" rel="noopener">congress.gov</a> and state legislature websites. Find your members of Congress: <a href="https://www.congress.gov/members/find-your-member" target="_blank" rel="noopener">Find Your Member</a>.</p>
-      <p>Each bill is set to Watch until a Support or Oppose position is confirmed. Always check the official bill page for the latest status.</p>
+      <p>Bill details link to official sources such as <a href="https://www.congress.gov/" target="_blank" rel="noopener">congress.gov</a> and state legislature websites. Always check the official bill page for the latest status.</p>
       <p><span id="updated"></span></p>
     </div>
   </footer>
 
+  <!-- Identity & Roster Modal -->
+  <div id="identity-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="identity-modal-title" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="identity-modal-title">Who are you?</h2>
+        <button type="button" class="modal-close" id="identity-modal-close" aria-label="Close">&times;</button>
+      </div>
+      <p class="modal-sub">Pick your name so your bill votes, assignments, Discuss Monday flags, and comments are recorded under you. Saved on this device.</p>
+      <div id="roster-picker" class="roster-picker" role="group" aria-label="Team members"></div>
+
+      <details class="modal-section" id="roster-manage-details">
+        <summary>Add or rename teammates</summary>
+        <div class="modal-section-body">
+          <form id="roster-add-form" class="inline-form">
+            <label for="roster-add-input" class="sr-only">New teammate name</label>
+            <input id="roster-add-input" type="text" placeholder="Add a person (e.g. Jordan)" maxlength="40" required>
+            <button type="submit" class="btn primary">Add</button>
+          </form>
+          <form id="roster-rename-form" class="inline-form rename-form">
+            <label for="roster-rename-select" class="sr-only">Person to rename</label>
+            <select id="roster-rename-select"></select>
+            <label for="roster-rename-input" class="sr-only">New name</label>
+            <input id="roster-rename-input" type="text" placeholder="New name" maxlength="40" required>
+            <button type="submit" class="btn secondary">Rename</button>
+          </form>
+        </div>
+      </details>
+
+      <details class="modal-section" id="sync-settings-details">
+        <summary>Sync &amp; Google Sheet settings</summary>
+        <div class="modal-section-body">
+          <p class="meta-line" id="sync-settings-status"></p>
+          <p class="meta-line"><a id="sync-sheet-link" href="https://docs.google.com/spreadsheets/d/1LEmsoGx-yE4UaXsZ3N_YVqPwbS72O-CfVfWGhvsrxVw/edit" target="_blank" rel="noopener">Open National Bill Triage Log (Google Sheet) &#8599;</a></p>
+          <form id="sync-url-form" class="inline-form">
+            <label for="sync-url-input" class="sr-only">Custom Apps Script Web App URL</label>
+            <input id="sync-url-input" type="url" placeholder="Optional custom Apps Script /exec URL">
+            <button type="submit" class="btn secondary">Save URL</button>
+          </form>
+        </div>
+      </details>
+    </div>
+  </div>
   </template>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>

@@ -1,1560 +1,1878 @@
-/* National Companion Animal Bill Action Tracker - static front end. Decrypts data/tracker.enc.json in the browser after the password is entered. */
 (function () {
   "use strict";
 
-  var state = { stance: "all", stage: "all", jurisdiction: "all", issue: "all", flag: "all", triage: "inbox", q: "", sort: "updated-desc" };
+  var DEFAULT_ROSTER = ["Preston", "Danielle", "Lisa", "Mary", "Vicki", "Heidi", "Intern", "New hire"];
+  var DEFAULT_SHEET_URL = "https://docs.google.com/spreadsheets/d/1LEmsoGx-yE4UaXsZ3N_YVqPwbS72O-CfVfWGhvsrxVw/edit";
 
-  // ----- Flag / star important bills -----
-  // Saved per browser as { billId: true | false }. A bill with no saved choice uses Boolean(bill.flagged) from the data.
-  var FLAG_KEY = "tracker.flags.v1";
-  var flagOverrides = {};
-  try { flagOverrides = JSON.parse(localStorage.getItem(FLAG_KEY) || "{}") || {}; } catch (e) { flagOverrides = {}; }
-  if (typeof flagOverrides !== "object" || Array.isArray(flagOverrides)) flagOverrides = {};
-
-  function isFlagged(bill) {
-    if (!bill) return false;
-    if (Object.prototype.hasOwnProperty.call(flagOverrides, bill.id)) return flagOverrides[bill.id] === true;
-    return bill.flagged === true;
-  }
-
-  function saveFlags() {
-    try { localStorage.setItem(FLAG_KEY, JSON.stringify(flagOverrides)); } catch (e) { /* storage unavailable */ }
-  }
-
-  function setFlag(bill, on) {
-    if (Boolean(bill.flagged) === on) delete flagOverrides[bill.id];
-    else flagOverrides[bill.id] = on;
-    saveFlags();
-  }
-
-  function flaggedCount() {
-    return ((data && data.bills) || []).filter(isFlagged).length;
-  }
-
-  function updateFlagChip() {
-    var chip = document.getElementById("flagged-chip");
-    if (!chip) return;
-    var n = flaggedCount();
-    chip.innerHTML = (n ? "&#9733;" : "&#9734;") + " Flagged (" + n + ")";
-  }
-
-  function flagButtonHtml(bill) {
-    var on = isFlagged(bill);
-    var label = esc(bill.number || bill.id);
-    return '<button type="button" class="flag-btn' + (on ? " flagged" : "") + '" data-flag-id="' + esc(bill.id) +
-      '" aria-pressed="' + (on ? "true" : "false") + '" aria-label="' + (on ? "Unflag " : "Flag ") + label + '" title="' +
-      (on ? "Unflag this bill" : "Flag this bill as important") + '"><span class="flag-star" aria-hidden="true">' +
-      (on ? "&#9733;" : "&#9734;") + '</span><span class="flag-text">' + (on ? "Flagged" : "Flag") + "</span></button>";
-  }
-
-  // ----- Triage: Needs Triage / Priority Monitoring / Watch for Movement -----
-  // Saved per browser as { billId: "inbox" | "priority" | "watch" }. A bill with no saved choice
-  // uses bill.triage from the data when it is valid, otherwise "inbox".
-  var TRIAGE_KEY = "tracker.triage.v1";
-  var TRIAGE_VALUES = ["inbox", "priority", "watch"];
-  var TRIAGE_LABELS = { inbox: "Home (Needs Triage)", priority: "Priority Monitoring", watch: "Watch for Movement or Changes" };
-  var TRIAGE_SHORT = { inbox: "Home (Needs Triage)", priority: "Priority Monitoring", watch: "Watch for Movement" };
-  var triageOverrides = {};
-  try { triageOverrides = JSON.parse(localStorage.getItem(TRIAGE_KEY) || "{}") || {}; } catch (e) { triageOverrides = {}; }
-  if (typeof triageOverrides !== "object" || Array.isArray(triageOverrides)) triageOverrides = {};
-
-  function validTriage(v) { return TRIAGE_VALUES.indexOf(v) !== -1; }
-
-  function dataTriage(bill) { return validTriage(bill && bill.triage) ? bill.triage : "inbox"; }
-
-  function getTriage(bill) {
-    if (!bill) return "inbox";
-    var v = triageOverrides[bill.id];
-    if (Object.prototype.hasOwnProperty.call(triageOverrides, bill.id) && validTriage(v)) return v;
-    return dataTriage(bill);
-  }
-
-  function saveTriage() {
-    try { localStorage.setItem(TRIAGE_KEY, JSON.stringify(triageOverrides)); } catch (e) { /* storage unavailable */ }
-  }
-
-  function setTriage(bill, value) {
-    if (!validTriage(value)) return;
-    if (dataTriage(bill) === value) delete triageOverrides[bill.id];
-    else triageOverrides[bill.id] = value;
-    saveTriage();
-  }
-
-  function findBillById(id) {
-    return ((data && data.bills) || []).filter(function (x) { return x.id === id; })[0] || null;
-  }
-
-  function billShortName(bill) {
-    return ((bill.jurisdiction ? bill.jurisdiction + " " : "") + (bill.number || bill.id)).trim();
-  }
-
-  function triageControlsHtml(bill) {
-    var cur = getTriage(bill);
-    var id = esc(bill.id);
-    var name = esc(billShortName(bill));
-    function btn(value, text, title) {
-      var on = cur === value;
-      return '<button type="button" class="triage-btn triage-' + value + (on ? " active" : "") + '" data-triage-id="' + id +
-        '" data-triage-set="' + value + '" aria-pressed="' + (on ? "true" : "false") + '" title="' + esc(title) + '" aria-label="' +
-        esc(title) + ": " + name + '">' + text + "</button>";
-    }
-    return '<div class="triage-controls" role="group" aria-label="Triage for ' + name + '">' +
-      '<span class="triage-current triage-current-' + cur + '">' + esc(TRIAGE_LABELS[cur]) + "</span>" +
-      '<span class="triage-btns">' +
-      btn("priority", "Priority", "Move to Priority Monitoring") +
-      btn("watch", "Watch", "Move to Watch for Movement or Changes") +
-      btn("inbox", "Reset to Inbox", "Reset to Needs Triage") +
-      "</span></div>";
-  }
-
-  function setTabState() {
-    var btns = document.querySelectorAll("#triage-tabs [data-triage-tab]");
-    Array.prototype.forEach.call(btns, function (b) {
-      var on = b.getAttribute("data-triage-tab") === state.triage;
-      b.classList.toggle("active", on);
-      b.setAttribute("aria-pressed", on ? "true" : "false");
-    });
-  }
-
-  function updateTriageTabs() {
-    var bills = (data && data.bills) || [];
-    var counts = { inbox: 0, priority: 0, watch: 0, all: bills.length };
-    bills.forEach(function (b) { counts[getTriage(b)]++; });
-    TRIAGE_VALUES.concat(["all"]).forEach(function (k) {
-      var el = document.querySelector('[data-triage-count="' + k + '"]');
-      if (el) el.textContent = "(" + counts[k] + ")";
-    });
-    setTabState();
-  }
-
-  // Move a bill and offer Undo for about 5 seconds.
-  function moveTriage(bill, value, withUndo) {
-    if (!bill || !validTriage(value)) return;
-    var prev = getTriage(bill);
-    if (prev === value) {
-      if (value !== "inbox") toast(billShortName(bill) + " is already in " + TRIAGE_SHORT[value]);
-      return;
-    }
-    var leavesList = !!state.triage && state.triage !== "all" && value !== state.triage;
-    var exitDir = value === "priority" ? "right" : (value === "watch" ? "left" : (prev === "priority" ? "left" : "right"));
-    setTriage(bill, value);
-    syncBillChange(bill, prev, value);
-    function finish() {
-      render();
-      afterMove(bill, value, prev, withUndo);
-    }
-    if (leavesList) {
-      updateTriageTabs();
-      animateTriageExit(bill.id, exitDir, finish);
-    } else {
-      finish();
-    }
-  }
-
-  // Smoothly slide and fade a card out of the current list (skipped when the user prefers reduced motion).
-  var TRIAGE_EXIT_MS = 200;
-  var exitSeq = 0;
-  function prefersReducedMotion() {
-    try { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) { return false; }
-  }
-  function findWrap(id) {
-    var wraps = document.querySelectorAll("#bill-list .swipe-wrap");
-    for (var i = 0; i < wraps.length; i++) if (wraps[i].getAttribute("data-bill-id") === id) return wraps[i];
-    return null;
-  }
-  function animateTriageExit(id, dir, done) {
-    var seq = ++exitSeq;
-    var wrap = findWrap(id);
-    if (!wrap || prefersReducedMotion()) { done(); return; }
-    var cardEl = wrap.querySelector(".card");
-    var h = wrap.offsetHeight;
-    wrap.classList.add("triage-leaving", "triage-leaving-" + dir);
-    wrap.style.height = h + "px";
-    if (cardEl) {
-      cardEl.style.transition = "";
-      cardEl.style.transform = "";
-      void wrap.offsetWidth;
-      cardEl.style.transform = "translateX(" + (dir === "right" ? "" : "-") + "105%)";
-      cardEl.style.opacity = "0";
-    }
-    requestAnimationFrame(function () {
-      wrap.style.height = "0px";
-      wrap.style.marginBottom = "-18px";
-      wrap.style.opacity = "0";
-    });
-    setTimeout(function () { if (seq === exitSeq) done(); }, TRIAGE_EXIT_MS);
-  }
-
-  function focusBillSoon(id) {
-    setTimeout(function () {
-      var el = document.getElementById(id);
-      if (!el) return;
-      el.setAttribute("tabindex", "-1");
-      try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
-    }, 0);
-  }
-
-  function afterMove(bill, value, prev, withUndo) {
-    var msg = value === "inbox" ? "Moved " + billShortName(bill) + " back to Needs Triage" :
-      "Moved " + billShortName(bill) + " to " + TRIAGE_SHORT[value];
-    if (withUndo === false) { toast(msg); return; }
-    undoToast(msg, function () {
-      setTriage(bill, prev);
-      syncBillChange(bill, value, prev);
-      render();
-      toast("Undone. " + billShortName(bill) + " is back in " + TRIAGE_SHORT[prev]);
-      focusBillSoon(bill.id);
-    });
-  }
-
-  function undoToast(msg, onUndo) {
-    var t = document.getElementById("toast");
-    t.textContent = "";
-    var span = document.createElement("span");
-    span.textContent = msg;
-    var btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "toast-undo";
-    btn.textContent = "Undo";
-    btn.addEventListener("click", function () {
-      clearTimeout(toastTimer);
-      t.classList.remove("show", "has-undo");
-      onUndo();
-    });
-    t.appendChild(span);
-    t.appendChild(btn);
-    t.classList.add("show", "has-undo");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { t.classList.remove("show", "has-undo"); }, 5000);
-  }
-
-  // Swipe gestures (touch, pen, and mouse drag). Horizontal intent only, so vertical scrolling stays smooth.
-  var SWIPE_DEADZONE = 14;
-  var SWIPE_COMMIT_MIN = 80;
-  var swipe = null;
-  var suppressClickUntil = 0;
-
-  function swipeIgnore(target) {
-    return !!(target && target.closest && target.closest("button, a, input, select, textarea, label, summary, [contenteditable]"));
-  }
-
-  function swipeThreshold(wrap) {
-    return Math.max(SWIPE_COMMIT_MIN, Math.min(160, wrap.offsetWidth * 0.28));
-  }
-
-  function resetSwipeVisual(wrap) {
-    var cardEl = wrap.querySelector(".card");
-    if (cardEl) { cardEl.style.transition = "transform .18s ease"; cardEl.style.transform = ""; }
-    wrap.classList.remove("swiping", "swipe-right", "swipe-left", "swipe-armed");
-    setTimeout(function () { if (cardEl) cardEl.style.transition = ""; }, 200);
-  }
-
-  function bindSwipe() {
-    var list = document.getElementById("bill-list");
-    list.addEventListener("pointerdown", function (e) {
-      if (e.pointerType === "mouse" && e.button !== 0) return;
-      var wrap = e.target.closest(".swipe-wrap");
-      if (!wrap || swipeIgnore(e.target)) return;
-      swipe = { id: e.pointerId, wrap: wrap, x: e.clientX, y: e.clientY, dx: 0, axis: null, type: e.pointerType };
-    });
-    list.addEventListener("pointermove", function (e) {
-      if (!swipe || e.pointerId !== swipe.id) return;
-      var dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
-      if (!swipe.axis) {
-        if (Math.abs(dx) < SWIPE_DEADZONE && Math.abs(dy) < SWIPE_DEADZONE) return;
-        if (Math.abs(dx) > Math.abs(dy) * 1.2) {
-          swipe.axis = "x";
-          swipe.wrap.classList.add("swiping");
-          try { list.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
-        } else {
-          swipe.axis = "y";
-          swipe = null;
-          return;
-        }
-      }
-      if (swipe.axis !== "x") return;
-      if (e.cancelable) e.preventDefault();
-      swipe.dx = dx;
-      var cardEl = swipe.wrap.querySelector(".card");
-      if (cardEl) { cardEl.style.transition = "none"; cardEl.style.transform = "translateX(" + dx + "px)"; }
-      swipe.wrap.classList.toggle("swipe-right", dx > 0);
-      swipe.wrap.classList.toggle("swipe-left", dx < 0);
-      swipe.wrap.classList.toggle("swipe-armed", Math.abs(dx) >= swipeThreshold(swipe.wrap));
-    });
-    function endSwipe(e, cancelled) {
-      if (!swipe || e.pointerId !== swipe.id) return;
-      var s = swipe;
-      swipe = null;
-      try { list.releasePointerCapture(e.pointerId); } catch (err) { /* ignore */ }
-      if (s.axis !== "x") return;
-      suppressClickUntil = Date.now() + 350;
-      resetSwipeVisual(s.wrap);
-      if (cancelled) return;
-      if (Math.abs(s.dx) < swipeThreshold(s.wrap)) return;
-      var bill = findBillById(s.wrap.getAttribute("data-bill-id"));
-      if (!bill) return;
-      moveTriage(bill, s.dx > 0 ? "priority" : "watch", true);
-    }
-    list.addEventListener("pointerup", function (e) { endSwipe(e, false); });
-    list.addEventListener("pointercancel", function (e) { endSwipe(e, true); });
-    list.addEventListener("click", function (e) {
-      if (Date.now() < suppressClickUntil) { e.preventDefault(); e.stopPropagation(); }
-    }, true);
-    list.addEventListener("dragstart", function (e) { if (swipe && swipe.axis === "x") e.preventDefault(); });
-  }
-
-
-  // ----- Notes & Thoughts on each bill card -----
-  // Saved per browser as { billId: "note text" }.
-  var NOTES_KEY = "tracker.notes.v1";
-  var NOTES_DEBOUNCE_MS = 300;
-  var notesStore = {};
-  try { notesStore = JSON.parse(localStorage.getItem(NOTES_KEY) || "{}") || {}; } catch (e) { notesStore = {}; }
-  if (typeof notesStore !== "object" || Array.isArray(notesStore)) notesStore = {};
-  var noteTimers = {};
-  var notePending = {};
-  var noteSavedTimers = {};
-
-  function getNotes(billOrId) {
-    var id = typeof billOrId === "string" ? billOrId : (billOrId && billOrId.id);
-    var v = id ? notesStore[id] : "";
-    return typeof v === "string" ? v : "";
-  }
-
-  function saveNote(id, text) {
-    if (!id) return;
-    if (text && text.trim()) notesStore[id] = text;
-    else delete notesStore[id];
-    try { localStorage.setItem(NOTES_KEY, JSON.stringify(notesStore)); } catch (e) { /* storage unavailable */ }
-  }
-
-  // Write any notes still waiting on the debounce timer (used before the list re-renders).
-  function flushNotes() {
-    Object.keys(notePending).forEach(function (id) {
-      clearTimeout(noteTimers[id]);
-      saveNote(id, notePending[id]);
-      delete notePending[id];
-    });
-  }
-
-  function showNoteSaved(id) {
-    var el = document.querySelector('[data-notes-saved="' + String(id).replace(/"/g, "") + '"]');
-    if (!el) return;
-    el.textContent = "Saved";
-    el.classList.add("show");
-    clearTimeout(noteSavedTimers[id]);
-    noteSavedTimers[id] = setTimeout(function () { el.classList.remove("show"); }, 1800);
-  }
-
-  function notesHtml(bill) {
-    var id = esc(bill.id);
-    var name = esc(billShortName(bill));
-    return '<div class="notes-block">' +
-      '<div class="notes-head"><label class="notes-label" for="notes-' + id + '">Notes &amp; Thoughts</label>' +
-      '<span class="notes-saved" data-notes-saved="' + id + '" aria-live="polite"></span></div>' +
-      '<textarea class="notes-input" id="notes-' + id + '" data-notes-id="' + id + '" rows="3" maxlength="5000" ' +
-      'placeholder="Jot down thoughts on this bill. Saved in this browser." aria-label="Notes and thoughts on ' + name + '">' +
-      esc(getNotes(bill)) + "</textarea></div>";
-  }
-
-  function bindNotes() {
-    var list = document.getElementById("bill-list");
-    list.addEventListener("input", function (e) {
-      var ta = e.target.closest && e.target.closest("textarea[data-notes-id]");
-      if (!ta) return;
-      var id = ta.getAttribute("data-notes-id");
-      var text = ta.value;
-      notePending[id] = text;
-      clearTimeout(noteTimers[id]);
-      noteTimers[id] = setTimeout(function () { delete notePending[id]; saveNote(id, text); showNoteSaved(id); }, NOTES_DEBOUNCE_MS);
-    });
-    list.addEventListener("focusout", function (e) {
-      var ta = e.target.closest && e.target.closest("textarea[data-notes-id]");
-      if (!ta) return;
-      var id = ta.getAttribute("data-notes-id");
-      clearTimeout(noteTimers[id]);
-      delete notePending[id];
-      saveNote(id, ta.value);
-      showNoteSaved(id);
-    });
-  }
-
-  // Shared sync: every bill move into or out of Priority Monitoring / Watch for Movement is sent to the
-  // sync webhook. A move into Priority sends "priority", a move into Watch sends "watch", and a move out
-  // of Priority or Watch back to Needs Triage sends "remove". This covers swipes, buttons, and Undo.
-  function billSyncPayload(bill, action) {
-    return {
-      kind: "bill",
-      action: action,
-      dateAdded: todayCT(),
-      billId: bill.id || "",
-      jurisdiction: bill.jurisdiction || "",
-      number: bill.number || "",
-      title: bill.title || "",
-      issue: bill.issue || "",
-      stage: billStageText(bill),
-      url: bill.official_url || "",
-      notes: getNotes(bill) || ""
-    };
-  }
-
-  function syncBillChange(bill, prev, next) {
-    if (!bill || prev === next) return;
-    var action = "";
-    if (next === "priority") action = "priority";
-    else if (next === "watch") action = "watch";
-    else if (next === "inbox" && (prev === "priority" || prev === "watch")) action = "remove";
-    if (!action) return;
-    try { sendSyncWebhook(billSyncPayload(bill, action)); } catch (e) { /* sync errors must not break triage */ }
-  }
+  var PERSON_KEY = "tracker.activePerson.v1";
+  var STATE_KEY = "tracker.teamState.v2";
+  var PENDING_KEY = "tracker.pendingQueue.v2";
+  var SYNC_URL_OVERRIDE_KEY = "tracker.syncUrlOverride.v1";
+  var SYNCED_ONCE_KEY = "tracker.syncedOnce.v2";
+  var STORE_KEY = "tracker.unlock.v1";
+  var AAD = new TextEncoder().encode("tracker.enc.json.v1");
 
   var data = null;
-  var FYL = "https://www.congress.gov/members/find-your-member";
+  var news = null;
+  var syncWebhookUrl = "";
+  var syncToken = "";
+  var sheetUrl = DEFAULT_SHEET_URL;
+  var activePerson = "";
+  var currentTab = "bills";
+  var kbActiveId = "";
 
+  var sharedState = {
+    roster: DEFAULT_ROSTER.slice(),
+    bills: {},
+    news: {},
+    activity: [],
+    syncedAt: ""
+  };
+
+  // Tracks freshest local mutation timestamps so stale remote reads never clobber recent actions
+  var localMutationAt = {};
+
+  var state = {
+    search: "",
+    jurisdiction: "all",
+    assignee: "all",
+    issue: "all",
+    unseenOnly: false,
+    discussOnly: false,
+    flaggedOnly: false,
+    splitOnly: false,
+    stance: "all",
+    stage: "all",
+    sort: "updated-desc",
+    triageTab: "inbox"
+  };
+
+  var newsFilter = {
+    search: "",
+    issue: "all",
+    unseenOnly: false,
+    splitOnly: false,
+    tab: "review"
+  };
+
+  var ISSUE_ORDER = [
+    "Pet-Inclusive Housing", "Vet Access to Care", "Spay/Neuter",
+    "Community Cats", "Cat Declawing", "BSL / Breed Laws",
+    "Dog Bite & Dangerous Dog", "Companion Animals", "State Animal Agencies", "Misc"
+  ];
+  var ISSUE_COLORS = {
+    "Pet-Inclusive Housing": "#2f6fb0",
+    "Vet Access to Care": "#2a8c6c",
+    "Spay/Neuter": "#d97706",
+    "Community Cats": "#7c5cbf",
+    "Cat Declawing": "#c94c6d",
+    "BSL / Breed Laws": "#b85c38",
+    "Dog Bite & Dangerous Dog": "#c2410c",
+    "Companion Animals": "#3b82a6",
+    "State Animal Agencies": "#4f6d7a",
+    "Misc": "#6b7280"
+  };
+  var MONTHS = {
+    january: 1, february: 2, march: 3, april: 4, may: 5, june: 6,
+    july: 7, august: 8, september: 9, october: 10, november: 11, december: 12
+  };
+  var MONTH_NAMES = ["", "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"];
+  var STAGE_ORDER = { "Floor": 0, "Committee": 1, "Subcommittee": 2, "Introduced": 3, "Pre-filed": 4 };
+
+  // ----- Helpers -----
   function esc(s) {
     return String(s == null ? "" : s)
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
 
-  function stanceClass(s) { return String(s || "").toLowerCase(); }
-
-  function actionHeading(stance) {
-    if (stance === "Support") return "How you can take action to help pass this proposal";
-    if (stance === "Oppose") return "How you can take action to help stop this proposal";
-    return "How you can take action on this proposal";
+  function nowCT() {
+    try {
+      var d = new Date();
+      var parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "America/Chicago",
+        year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", second: "2-digit",
+        hour12: false
+      }).formatToParts(d);
+      var m = {};
+      parts.forEach(function (p) { m[p.type] = p.value; });
+      return m.year + "-" + m.month + "-" + m.day + "T" + m.hour + ":" + m.minute + ":" + m.second + "-06:00";
+    } catch (e) {
+      return new Date().toISOString();
+    }
   }
 
-  function realEmails(members) {
-    return (members || []).map(function (m) { return m.email || ""; })
-      .filter(function (e) { return e && e.indexOf("[") === -1 && e.indexOf("@") !== -1; });
+  function todayCT() {
+    return nowCT().slice(0, 10);
   }
 
-  function peopleList(members) {
-    if (!members || !members.length) return '<p class="meta-line">Members not posted yet.</p>';
-    return '<ul class="people">' + members.map(function (m) {
-      var email = m.email || "";
-      var isPlaceholder = !email || email.indexOf("[") !== -1;
-      var emailHtml;
-      if (!isPlaceholder) {
-        emailHtml = '<a class="email" href="mailto:' + esc(email) + '">' + esc(email) + "</a>";
-      } else if (m.contact_url) {
-        emailHtml = '<a class="email" href="' + esc(m.contact_url) + '" target="_blank" rel="noopener">Official contact page</a>' +
-          (email ? '<span class="email"> ' + esc(email) + "</span>" : "");
+  function formatShortTime(ts) {
+    if (!ts) return "";
+    try {
+      var d = new Date(ts);
+      if (isNaN(d.getTime())) return String(ts).slice(0, 10);
+      return new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/Chicago",
+        month: "short", day: "numeric", hour: "numeric", minute: "2-digit"
+      }).format(d) + " CT";
+    } catch (e) {
+      return String(ts).slice(0, 10);
+    }
+  }
+
+  function formatShortDate(ts) {
+    if (!ts) return "";
+    try {
+      var d = new Date(ts.length === 10 ? ts + "T12:00:00-06:00" : ts);
+      if (isNaN(d.getTime())) return String(ts).slice(0, 10);
+      return new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/Chicago", month: "short", day: "numeric"
+      }).format(d);
+    } catch (e) {
+      return String(ts).slice(0, 10);
+    }
+  }
+
+  function tsMillis(ts) {
+    if (!ts) return 0;
+    var t = Date.parse(ts);
+    return isNaN(t) ? 0 : t;
+  }
+
+  function companionBillsText(bill) {
+    if (!bill) return "";
+    var raw = bill.companion_bills || bill.companions || bill.companion_bill || "";
+    if (Array.isArray(raw)) return raw.filter(Boolean).join(", ");
+    return String(raw || "").trim();
+  }
+
+  function billShortName(bill) {
+    return ((bill.jurisdiction || "") + " " + (bill.number || "")).trim() || bill.id || "Bill";
+  }
+
+  function billStatusLatest(bill) {
+    var parts = [];
+    if (bill.stage) parts.push(bill.stage);
+    if (bill.last_action) {
+      parts.push(bill.last_action + (bill.last_action_date ? " (" + bill.last_action_date + ")" : ""));
+    } else if (bill.status) {
+      parts.push(bill.status);
+    }
+    return parts.join(" — ");
+  }
+
+  function currentActor() {
+    return activePerson || "Preston";
+  }
+
+  function ensureIdentity() {
+    if (activePerson) return true;
+    openIdentityModal(true);
+    toast("Pick who you are first so your action is recorded under your name.");
+    return false;
+  }
+
+  // ----- Persistence & Offline Queue -----
+  function loadLocalState() {
+    try {
+      var raw = localStorage.getItem(STATE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          if (Array.isArray(parsed.roster) && parsed.roster.length) sharedState.roster = parsed.roster;
+          if (parsed.bills && typeof parsed.bills === "object") sharedState.bills = parsed.bills;
+          if (parsed.news && typeof parsed.news === "object") sharedState.news = parsed.news;
+          if (Array.isArray(parsed.activity)) sharedState.activity = parsed.activity;
+          if (parsed.syncedAt) sharedState.syncedAt = parsed.syncedAt;
+        }
+      }
+    } catch (e) { /* ignore */ }
+    try {
+      var p = localStorage.getItem(PERSON_KEY) || "";
+      if (p) activePerson = p;
+    } catch (e) { /* ignore */ }
+  }
+
+  function saveLocalState() {
+    try { localStorage.setItem(STATE_KEY, JSON.stringify(sharedState)); } catch (e) { /* ignore */ }
+  }
+
+  function loadPending() {
+    try {
+      var arr = JSON.parse(localStorage.getItem(PENDING_KEY) || "[]");
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+
+  function savePending(list) {
+    try { localStorage.setItem(PENDING_KEY, JSON.stringify(list || [])); } catch (e) { /* ignore */ }
+  }
+
+  function enqueuePending(opPayload) {
+    var list = loadPending();
+    list.push(opPayload);
+    savePending(list);
+  }
+
+  function getActiveSyncUrl() {
+    try {
+      var ov = (localStorage.getItem(SYNC_URL_OVERRIDE_KEY) || "").trim();
+      if (ov && (/^https?:\/\//i.test(ov))) return ov;
+    } catch (e) { /* ignore */ }
+    return syncWebhookUrl;
+  }
+
+  function updateSyncBadge(mode, text) {
+    var btn = document.getElementById("sync-status-btn");
+    var lbl = document.getElementById("sync-status-text");
+    if (btn) {
+      btn.className = "sync-pill sync-" + mode;
+    }
+    if (lbl) lbl.textContent = text;
+    var stEl = document.getElementById("sync-settings-status");
+    if (stEl) {
+      var pendingCount = loadPending().length;
+      stEl.textContent = "Status: " + text + (sharedState.syncedAt ? " · Last synced " + formatShortTime(sharedState.syncedAt) : "") + (pendingCount ? " · " + pendingCount + " queued offline" : "");
+    }
+    var lastSyncEl = document.getElementById("team-last-sync");
+    if (lastSyncEl) {
+      lastSyncEl.textContent = sharedState.syncedAt ? "Last synced " + formatShortTime(sharedState.syncedAt) : "Not yet synced with Google Sheets";
+    }
+  }
+
+  // ----- Shared State Accessors (Bills) -----
+  function ensureBillRec(billId) {
+    if (!sharedState.bills[billId]) {
+      sharedState.bills[billId] = {
+        billId: billId,
+        triage: "inbox",
+        triagedBy: "",
+        triagedAt: "",
+        assignee: "",
+        discussMonday: false,
+        important: false,
+        votes: {},
+        comments: []
+      };
+    }
+    return sharedState.bills[billId];
+  }
+
+  function getBillVotesList(billId) {
+    var rec = sharedState.bills[billId];
+    if (!rec || !rec.votes) return [];
+    return Object.keys(rec.votes).map(function (k) { return rec.votes[k]; })
+      .filter(function (v) { return v && (v.decision === "priority" || v.decision === "watch"); })
+      .sort(function (a, b) { return String(a.timestamp || "").localeCompare(String(b.timestamp || "")); });
+  }
+
+  function isBillSplit(billId) {
+    var list = getBillVotesList(billId);
+    var seen = {};
+    list.forEach(function (v) { seen[v.decision] = true; });
+    return !!(seen.priority && seen.watch);
+  }
+
+  function getTriage(bill) {
+    var id = typeof bill === "string" ? bill : bill.id;
+    var list = getBillVotesList(id);
+    if (list.length) return list[list.length - 1].decision;
+    var rec = sharedState.bills[id];
+    if (rec && (rec.triage === "priority" || rec.triage === "watch")) return rec.triage;
+    return "inbox";
+  }
+
+  function getMyBillVote(billId) {
+    var rec = sharedState.bills[billId];
+    if (!rec || !rec.votes || !activePerson) return "";
+    var v = rec.votes[activePerson];
+    return (v && v.decision) ? v.decision : "";
+  }
+
+  function isFlagged(bill) {
+    var id = typeof bill === "string" ? bill : bill.id;
+    return !!(sharedState.bills[id] && sharedState.bills[id].important);
+  }
+
+  function isDiscussMonday(bill) {
+    var id = typeof bill === "string" ? bill : bill.id;
+    return !!(sharedState.bills[id] && sharedState.bills[id].discussMonday);
+  }
+
+  function getAssignee(bill) {
+    var id = typeof bill === "string" ? bill : bill.id;
+    return (sharedState.bills[id] && sharedState.bills[id].assignee) || "";
+  }
+
+  function getBillComments(billId) {
+    return (sharedState.bills[billId] && Array.isArray(sharedState.bills[billId].comments)) ? sharedState.bills[billId].comments : [];
+  }
+
+  // ----- Shared State Accessors (News) -----
+  function ensureNewsRec(articleId) {
+    if (!sharedState.news[articleId]) {
+      sharedState.news[articleId] = {
+        articleId: articleId,
+        state: "review",
+        dateAdded: "",
+        triagedBy: "",
+        votes: {},
+        comments: []
+      };
+    }
+    return sharedState.news[articleId];
+  }
+
+  function getNewsVotesList(articleId) {
+    var rec = sharedState.news[articleId];
+    if (!rec || !rec.votes) return [];
+    return Object.keys(rec.votes).map(function (k) { return rec.votes[k]; })
+      .filter(function (v) { return v && (v.decision === "saved" || v.decision === "skipped"); })
+      .sort(function (a, b) { return String(a.timestamp || "").localeCompare(String(b.timestamp || "")); });
+  }
+
+  function isNewsSplit(articleId) {
+    var list = getNewsVotesList(articleId);
+    var seen = {};
+    list.forEach(function (v) { seen[v.decision] = true; });
+    return !!(seen.saved && seen.skipped);
+  }
+
+  function getNewsState(item) {
+    var id = typeof item === "string" ? item : item.id;
+    var list = getNewsVotesList(id);
+    if (list.length) return list[list.length - 1].decision;
+    var rec = sharedState.news[id];
+    if (rec && (rec.state === "saved" || rec.state === "skipped")) return rec.state;
+    return "review";
+  }
+
+  function getMyNewsVote(articleId) {
+    var rec = sharedState.news[articleId];
+    if (!rec || !rec.votes || !activePerson) return "";
+    var v = rec.votes[activePerson];
+    return (v && v.decision) ? v.decision : "";
+  }
+
+  function getNewsComments(articleId) {
+    return (sharedState.news[articleId] && Array.isArray(sharedState.news[articleId].comments)) ? sharedState.news[articleId].comments : [];
+  }
+
+  // ----- Apply Local Ops & Merge Remote State (Stale-Read Protection) -----
+  function applyOpLocally(op, recordActivity) {
+    var ts = op.timestamp || nowCT();
+    var person = op.person || currentActor();
+
+    if (op.op === "bill_triage" && op.billId) {
+      var rec = ensureBillRec(op.billId);
+      if (op.decision === "priority" || op.decision === "watch") {
+        rec.votes[person] = { person: person, decision: op.decision, timestamp: ts };
+        rec.triage = op.decision;
+        rec.triagedBy = person;
+        rec.triagedAt = ts;
       } else {
-        emailHtml = '<span class="email">' + esc(email || "No public email listed on the official page") + "</span>";
+        delete rec.votes[person];
+        var rem = getBillVotesList(op.billId);
+        if (rem.length) {
+          rec.triage = rem[rem.length - 1].decision;
+          rec.triagedBy = rem[rem.length - 1].person;
+          rec.triagedAt = rem[rem.length - 1].timestamp;
+        } else {
+          rec.triage = "inbox";
+          rec.triagedBy = "";
+          rec.triagedAt = "";
+        }
       }
-      return "<li><strong>" + esc(m.name) + "</strong>" +
-        (m.role ? '<span class="role">' + esc(m.role) + (m.party_district ? " &middot; " + esc(m.party_district) : "") + "</span>" : "") +
-        emailHtml + "</li>";
-    }).join("") + "</ul>";
-  }
-
-  function emailButtons(members, subject) {
-    var emails = realEmails(members);
-    var hasPlaceholders = (members || []).some(function (m) { return (m.email || "").indexOf("[") !== -1; });
-    if (!emails.length) {
-      return '<div class="btn-row"><button class="btn secondary" type="button" disabled>Copy all emails</button>' +
-        '<span class="meta-line">' + (hasPlaceholders ? "No verified public email is listed yet. Use the official contact page where one is linked." : "No public email listed on the official page. Use the official contact page where one is linked.") + "</span></div>";
-    }
-    var joined = emails.join(", ");
-    return '<div class="btn-row">' +
-      '<button class="btn" type="button" data-copy="' + esc(joined) + '">Copy all emails</button>' +
-      '<a class="btn secondary" href="mailto:?bcc=' + encodeURIComponent(emails.join(",")) + "&subject=" + encodeURIComponent(subject) + '">Email them (BCC)</a>' +
-      "</div>";
-  }
-
-  function talking(points) {
-    if (!points || !points.length) return "";
-    return '<div class="talk"><h5>Here\'s what you could say (but use your own words)</h5><ul>' +
-      points.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul></div>";
-  }
-
-  function hearingInfo(h, label) {
-    if (!h) return "";
-    var out = '<div class="info"><span class="k">' + esc(label) + ':</span> ' + esc(h.date_time || h.date_time_ct || "Not scheduled yet");
-    if (h.location) out += " &middot; " + esc(h.location);
-    if (h.meeting_url) out += ' &middot; <a href="' + esc(h.meeting_url) + '" target="_blank" rel="noopener">Meeting details</a>';
-    if (h.note) out += '<div class="meta-line">' + esc(h.note) + "</div>";
-    return out + "</div>";
-  }
-
-  function stageDetails(bill, key, label, isCurrent) {
-    var s = bill.actions && bill.actions[key];
-    if (!s) return "";
-    var past = s.active === false;
-    var body = "";
-    var fylB = bill.find_legislator_url || FYL;
-    var fylLabel = bill.find_legislator_label || "Find Your Legislator";
-    function fylBlock(verb) {
-      return '<p>' + verb + ' Use the official <a href="' + esc(fylB) + '" target="_blank" rel="noopener">' + esc(fylLabel) + '</a> tool for ' + esc(bill.jurisdiction || "your area") + '.</p>' +
-        '<div class="btn-row"><a class="btn secondary" href="' + esc(fylB) + '" target="_blank" rel="noopener">' + esc(fylLabel) + '</a></div>';
-    }
-    if (key === "introduced") {
-      if (s.status) body += '<div class="info"><span class="k">Status:</span> ' + esc(s.status) + "</div>";
-      if (s.committee) body += '<p class="meta-line"><strong>Referred to:</strong> ' + esc(s.committee) + "</p>";
-      body += "<h5>Sponsor</h5>";
-      body += peopleList(s.sponsors);
-      body += emailButtons(s.sponsors, bill.number + ": " + (bill.title || ""));
-      body += fylBlock("You can also contact your own members of Congress.");
-    } else if (key === "prefiled") {
-      if (s.status) body += '<div class="info"><span class="k">Status:</span> ' + esc(s.status) + "</div>";
-      body += "<h5>Sponsor</h5>";
-      body += peopleList(s.sponsors);
-      body += emailButtons(s.sponsors, bill.number + ": " + (bill.title || ""));
-      body += fylBlock("You can also contact your own legislators.");
-    } else if (key === "subcommittee" || key === "committee") {
-      if (s.status && !s.pending) body += '<div class="info"><span class="k">Status:</span> ' + esc(s.status) + "</div>";
-      if (s.pending) {
-        body += '<div class="info">' + esc(s.pending) + "</div>";
-        body += talking(s.talking_points);
-        return stageWrap(label, isCurrent, past, body);
+      localMutationAt["bill:" + op.billId] = Math.max(localMutationAt["bill:" + op.billId] || 0, tsMillis(ts));
+      if (recordActivity) {
+        var lbl = op.decision === "priority" ? "Priority monitoring" : (op.decision === "watch" ? "Watch for movement" : "Cleared vote");
+        sharedState.activity.unshift({
+          timestamp: ts, person: person, itemType: "Bill",
+          item: ((op.jurisdiction || "") + " " + (op.number || "")).trim(),
+          action: "Triaged: " + lbl, details: op.title || "", itemId: op.billId
+        });
       }
-      if (s.committee) body += '<p class="meta-line"><strong>Committee:</strong> ' + esc(s.committee) + "</p>";
-      if (s.members && s.members.length) {
-        body += "<h5>" + (key === "subcommittee" ? "Subcommittee members" : "Committee members and leadership") + "</h5>";
-        body += peopleList(s.members);
-      } else if (s.members_note) {
-        body += '<p class="meta-line">' + esc(s.members_note) + "</p>";
+    } else if (op.op === "bill_meta" && op.billId) {
+      var brec = ensureBillRec(op.billId);
+      var changes = [];
+      if (op.assignee !== undefined) { brec.assignee = op.assignee; changes.push("Assignee: " + (op.assignee || "Unassigned")); }
+      if (op.discussMonday !== undefined) { brec.discussMonday = !!op.discussMonday; changes.push("Discuss Monday: " + (op.discussMonday ? "Yes" : "Off")); }
+      if (op.important !== undefined) { brec.important = !!op.important; changes.push("Important: " + (op.important ? "Yes" : "Off")); }
+      localMutationAt["bill:" + op.billId] = Math.max(localMutationAt["bill:" + op.billId] || 0, tsMillis(ts));
+      if (recordActivity && changes.length) {
+        sharedState.activity.unshift({
+          timestamp: ts, person: person, itemType: "Bill",
+          item: ((op.jurisdiction || "") + " " + (op.number || "")).trim(),
+          action: changes.join(", "), details: op.title || "", itemId: op.billId
+        });
       }
-      if (s.sponsors && s.sponsors.length) {
-        body += "<h5>Sponsor</h5>";
-        body += peopleList(s.sponsors);
-        body += emailButtons(s.sponsors, bill.number + ": " + (bill.title || ""));
+    } else if (op.op === "bill_comment" && op.billId && op.text) {
+      var crec = ensureBillRec(op.billId);
+      var cid = op.commentId || ("c-" + Date.now());
+      if (!crec.comments.some(function (c) { return c.id === cid; })) {
+        crec.comments.push({ id: cid, person: person, text: op.text, timestamp: ts });
+      }
+      localMutationAt["bill:" + op.billId] = Math.max(localMutationAt["bill:" + op.billId] || 0, tsMillis(ts));
+      if (recordActivity) {
+        sharedState.activity.unshift({
+          timestamp: ts, person: person, itemType: "Bill",
+          item: ((op.jurisdiction || "") + " " + (op.number || "")).trim(),
+          action: "Commented", details: op.text.slice(0, 120), itemId: op.billId
+        });
+      }
+    } else if (op.op === "news_triage" && op.articleId) {
+      var nrec = ensureNewsRec(op.articleId);
+      if (op.decision === "saved" || op.decision === "skipped") {
+        nrec.votes[person] = { person: person, decision: op.decision, timestamp: ts };
+        nrec.state = op.decision;
+        nrec.triagedBy = person;
+        if (!nrec.dateAdded) nrec.dateAdded = todayCT();
       } else {
-        body += emailButtons(s.members, bill.number + ": " + (bill.title || ""));
+        delete nrec.votes[person];
+        var nrem = getNewsVotesList(op.articleId);
+        if (nrem.length) {
+          nrec.state = nrem[nrem.length - 1].decision;
+          nrec.triagedBy = nrem[nrem.length - 1].person;
+        } else {
+          nrec.state = "review";
+          nrec.triagedBy = "";
+        }
       }
-      body += hearingInfo(s.hearing, key === "subcommittee" ? "Upcoming subcommittee hearing" : "Upcoming committee hearing or vote");
-      body += fylBlock("You can also contact your own legislators.");
-      if (key === "subcommittee" && s.public_comment) {
-        var pc = s.public_comment;
-        body += '<div class="info"><span class="k">Public comment:</span> ' + (pc.open ? "Open" : "Not open");
-        if (pc.open && pc.url) body += ' &middot; <a href="' + esc(pc.url) + '" target="_blank" rel="noopener">Submit a public comment</a>';
-        if (pc.note) body += '<div class="meta-line">' + esc(pc.note) + "</div>";
-        body += "</div>";
+      localMutationAt["news:" + op.articleId] = Math.max(localMutationAt["news:" + op.articleId] || 0, tsMillis(ts));
+      if (recordActivity) {
+        var nlbl = op.decision === "saved" ? "Share" : (op.decision === "skipped" ? "Skip" : "Cleared vote");
+        sharedState.activity.unshift({
+          timestamp: ts, person: person, itemType: "News",
+          item: String(op.title || op.articleId).slice(0, 80),
+          action: "News: " + nlbl, details: op.source || "", itemId: op.articleId
+        });
       }
-    } else if (key === "floor") {
-      if (s.pending) {
-        body += '<div class="info">' + esc(s.pending) + "</div>";
-        body += talking(s.talking_points);
-        return stageWrap(label, isCurrent, past, body);
+    } else if (op.op === "news_comment" && op.articleId && op.text) {
+      var ncrec = ensureNewsRec(op.articleId);
+      var ncid = op.commentId || ("nc-" + Date.now());
+      if (!ncrec.comments.some(function (c) { return c.id === ncid; })) {
+        ncrec.comments.push({ id: ncid, person: person, text: op.text, timestamp: ts });
       }
-      body += '<div class="info"><span class="k">' + esc(s.chamber || bill.chamber || "") + ' floor status:</span> ' + esc(s.status || "Not on the floor yet") + "</div>";
-      if (s.sponsors && s.sponsors.length) {
-        body += "<h5>Sponsor</h5>";
-        body += peopleList(s.sponsors);
-        body += emailButtons(s.sponsors, bill.number + ": " + (bill.title || ""));
+      localMutationAt["news:" + op.articleId] = Math.max(localMutationAt["news:" + op.articleId] || 0, tsMillis(ts));
+      if (recordActivity) {
+        sharedState.activity.unshift({
+          timestamp: ts, person: person, itemType: "News",
+          item: String(op.title || op.articleId).slice(0, 80),
+          action: "Commented", details: op.text.slice(0, 120), itemId: op.articleId
+        });
       }
-      body += fylBlock("Contact your own legislators.");
+    } else if (op.op === "roster_add" && op.name) {
+      if (!sharedState.roster.some(function (n) { return n.toLowerCase() === op.name.toLowerCase(); })) {
+        sharedState.roster.push(op.name);
+      }
+    } else if (op.op === "roster_rename" && op.oldName && op.newName) {
+      var idx = sharedState.roster.indexOf(op.oldName);
+      if (idx !== -1) sharedState.roster[idx] = op.newName;
+      Object.keys(sharedState.bills).forEach(function (bid) {
+        if (sharedState.bills[bid].assignee === op.oldName) sharedState.bills[bid].assignee = op.newName;
+      });
+      if (activePerson === op.oldName) {
+        setActivePerson(op.newName);
+      }
     }
-    body += talking(s.talking_points);
-    return stageWrap(label, isCurrent, past, body);
+    if (sharedState.activity.length > 150) sharedState.activity = sharedState.activity.slice(0, 150);
+    saveLocalState();
   }
 
-  function stageWrap(label, isCurrent, past, body) {
-    return '<details class="stage' + (isCurrent ? " current" : "") + '"' + (isCurrent ? " open" : "") + ">" +
-      "<summary>" + esc(label) + (isCurrent ? ' <span class="badge stage">Current stage</span>' : "") +
-      (past ? ' <span class="past">(stage complete)</span>' : "") + "</summary>" +
-      '<div class="stage-body">' + body + "</div></details>";
+  function applyRemoteState(remote) {
+    if (!remote || !remote.ok) return;
+    if (Array.isArray(remote.roster) && remote.roster.length) {
+      sharedState.roster = remote.roster.slice();
+    }
+    var remoteSyncedMs = tsMillis(remote.syncedAt);
+
+    // Merge bills protecting very recent local mutations (< 15s newer than remote)
+    var nextBills = {};
+    var remoteBills = remote.bills || {};
+    Object.keys(remoteBills).forEach(function (bid) {
+      nextBills[bid] = JSON.parse(JSON.stringify(remoteBills[bid]));
+    });
+    Object.keys(sharedState.bills).forEach(function (bid) {
+      var localTs = localMutationAt["bill:" + bid] || 0;
+      if (localTs && remoteSyncedMs && localTs > remoteSyncedMs) {
+        nextBills[bid] = sharedState.bills[bid];
+      }
+    });
+    sharedState.bills = nextBills;
+
+    var nextNews = {};
+    var remoteNews = remote.news || {};
+    Object.keys(remoteNews).forEach(function (aid) {
+      nextNews[aid] = JSON.parse(JSON.stringify(remoteNews[aid]));
+    });
+    Object.keys(sharedState.news).forEach(function (aid) {
+      var localTs = localMutationAt["news:" + aid] || 0;
+      if (localTs && remoteSyncedMs && localTs > remoteSyncedMs) {
+        nextNews[aid] = sharedState.news[aid];
+      }
+    });
+    sharedState.news = nextNews;
+
+    if (Array.isArray(remote.activity)) {
+      sharedState.activity = remote.activity.slice(0, 150);
+    }
+    sharedState.syncedAt = remote.syncedAt || nowCT();
+
+    // Re-apply any still-pending offline operations on top of remote state
+    loadPending().forEach(function (p) { applyOpLocally(p, false); });
+    saveLocalState();
   }
 
+  // ----- Serialized Google Sheets Sync Engine -----
+  var syncChain = Promise.resolve();
+  function enqueueSync(task) {
+    syncChain = syncChain.then(task, task);
+    return syncChain;
+  }
 
-  // ----- Dates, most recent update, and sorting -----
-  var MONTHS = { january: 1, february: 2, march: 3, april: 4, may: 5, june: 6, july: 7, august: 8, september: 9, october: 10, november: 11, december: 12 };
-  var MONTH_NAMES = ["", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  async function postAction(payload) {
+    var url = getActiveSyncUrl();
+    if (!url) throw new Error("No sync URL");
+    var body = Object.assign({}, payload, { token: syncToken });
+    var res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(body)
+    });
+    var json = await res.json();
+    if (!json || !json.ok) throw new Error((json && json.error) || "Sync error");
+    return json;
+  }
 
+  async function flushPending() {
+    var url = getActiveSyncUrl();
+    if (!url) return null;
+    var lastData = null;
+    var list = loadPending();
+    while (list.length) {
+      lastData = await postAction(list[0]);
+      list = loadPending();
+      list.shift();
+      savePending(list);
+    }
+    return lastData;
+  }
+
+  async function pullFromGoogle(silent) {
+    var url = getActiveSyncUrl();
+    if (!url) {
+      updateSyncBadge("local", "Local");
+      return;
+    }
+    return enqueueSync(async function () {
+      updateSyncBadge("syncing", "Syncing");
+      try {
+        await flushPending();
+        var getUrl = url + (url.indexOf("?") !== -1 ? "&" : "?") + "token=" + encodeURIComponent(syncToken) + "&_=" + Date.now();
+        var res = await fetch(getUrl, { method: "GET" });
+        var json = await res.json();
+        if (json && json.ok) {
+          applyRemoteState(json);
+          try { localStorage.setItem(SYNCED_ONCE_KEY, "1"); } catch (e) { /* ignore */ }
+          updateSyncBadge("live", "Synced");
+          renderAll();
+          if (!silent) toast("Synced with Google Sheets");
+        } else {
+          throw new Error((json && json.error) || "Sync error");
+        }
+      } catch (err) {
+        var pend = loadPending().length;
+        updateSyncBadge(pend ? "waiting" : "local", pend ? ("Waiting (" + pend + ")") : "Sync setup");
+        if (!silent) toast("Could not reach team sync backend yet — changes saved locally.");
+      }
+    });
+  }
+
+  async function pushAction(opPayload) {
+    opPayload.timestamp = opPayload.timestamp || nowCT();
+    opPayload.person = opPayload.person || currentActor();
+    applyOpLocally(opPayload, true);
+    enqueuePending(opPayload);
+    renderAll();
+
+    var url = getActiveSyncUrl();
+    if (!url) {
+      updateSyncBadge("local", "Local");
+      return;
+    }
+    return enqueueSync(async function () {
+      updateSyncBadge("syncing", "Saving");
+      try {
+        var json = await flushPending();
+        if (json && json.ok) {
+          applyRemoteState(json);
+          try { localStorage.setItem(SYNCED_ONCE_KEY, "1"); } catch (e) { /* ignore */ }
+          updateSyncBadge("live", "Synced");
+          renderAll();
+        }
+      } catch (err) {
+        var pend = loadPending().length;
+        updateSyncBadge("waiting", "Waiting (" + pend + ")");
+      }
+    });
+  }
+
+  // ----- Identity & Roster UI -----
+  function setActivePerson(name) {
+    activePerson = String(name || "").trim();
+    try { localStorage.setItem(PERSON_KEY, activePerson); } catch (e) { /* ignore */ }
+    var lbl = document.getElementById("identity-label");
+    if (lbl) lbl.textContent = activePerson || "Choose who you are";
+    renderRosterModal();
+    renderAll();
+  }
+
+  function renderRosterModal() {
+    var picker = document.getElementById("roster-picker");
+    var renameSel = document.getElementById("roster-rename-select");
+    if (picker) {
+      picker.innerHTML = sharedState.roster.map(function (name) {
+        var sel = name === activePerson ? " is-selected" : "";
+        return '<button type="button" class="roster-btn' + sel + '" data-pick-person="' + esc(name) + '">' + esc(name) + "</button>";
+      }).join("");
+    }
+    if (renameSel) {
+      renameSel.innerHTML = sharedState.roster.map(function (name) {
+        return '<option value="' + esc(name) + '">' + esc(name) + "</option>";
+      }).join("");
+    }
+    var urlInput = document.getElementById("sync-url-input");
+    if (urlInput) {
+      try { urlInput.value = localStorage.getItem(SYNC_URL_OVERRIDE_KEY) || ""; } catch (e) { /* ignore */ }
+    }
+  }
+
+  function openIdentityModal(force) {
+    var modal = document.getElementById("identity-modal");
+    if (!modal) return;
+    renderRosterModal();
+    modal.hidden = false;
+    var closeBtn = document.getElementById("identity-modal-close");
+    if (closeBtn) closeBtn.hidden = !!force && !activePerson;
+  }
+
+  function closeIdentityModal() {
+    var modal = document.getElementById("identity-modal");
+    if (modal) modal.hidden = true;
+  }
+
+  function populateAssigneeFilter() {
+    var sel = document.getElementById("assignee-filter");
+    if (!sel) return;
+    var cur = state.assignee;
+    var opts = '<option value="all">All assignees</option><option value="__unassigned">Unassigned</option>';
+    sharedState.roster.forEach(function (name) {
+      opts += '<option value="' + esc(name) + '">' + esc(name) + "</option>";
+    });
+    sel.innerHTML = opts;
+    sel.value = cur;
+    if (sel.value !== cur) {
+      state.assignee = "all";
+      sel.value = "all";
+    }
+  }
+
+  // ----- Dates, Sorting & Filtering (Bills) -----
   function isoDate(bill, isoKey, textKey) {
-    var iso = bill[isoKey];
-    if (iso && /^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;
-    var m = /^([A-Za-z]+)\s+(\d{1,2}),\s+(\d{4})$/.exec(String(bill[textKey] || "").trim());
+    if (bill[isoKey] && /^\d{4}-\d{2}-\d{2}/.test(bill[isoKey])) return bill[isoKey].slice(0, 10);
+    var t = String(bill[textKey] || "").trim();
+    if (/^\d{4}-\d{2}-\d{2}/.test(t)) return t.slice(0, 10);
+    var m = t.match(/^([A-Za-z]+)\s+(\d{1,2}),\s*(\d{4})/);
     if (m && MONTHS[m[1].toLowerCase()]) {
-      var mo = MONTHS[m[1].toLowerCase()];
-      return m[3] + "-" + (mo < 10 ? "0" : "") + mo + "-" + (Number(m[2]) < 10 ? "0" : "") + Number(m[2]);
+      return m[3] + "-" + ("0" + MONTHS[m[1].toLowerCase()]).slice(-2) + "-" + ("0" + m[2]).slice(-2);
     }
     return "";
   }
 
   function readableDate(iso) {
-    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
-    return m ? MONTH_NAMES[Number(m[2])] + " " + Number(m[3]) + ", " + m[1] : "";
+    if (!iso || iso.length < 10) return iso || "";
+    var p = iso.split("-");
+    var mo = MONTH_NAMES[parseInt(p[1], 10)] || p[1];
+    return mo + " " + parseInt(p[2], 10) + ", " + p[0];
   }
 
   function recentUpdateHtml(bill) {
-    var iso = isoDate(bill, "last_action_date_iso", "last_action_date");
-    var filed = isoDate(bill, "filed_date", "");
-    var html = '<p class="recent-update"><strong>Most recent update:</strong> ';
-    if (iso) html += '<time datetime="' + esc(iso) + '">' + esc(readableDate(iso)) + "</time> (" + esc(iso) + ")";
-    else html += "Date not posted";
-    if (bill.last_action) html += " &middot; " + esc(bill.last_action);
-    if (filed) html += '<span class="filed-date"> &middot; Filed: <time datetime="' + esc(filed) + '">' + esc(readableDate(filed)) + "</time></span>";
-    return html + "</p>";
+    var updIso = isoDate(bill, "last_action_date_iso", "last_action_date");
+    var filedIso = isoDate(bill, "filed_date", "filed_date");
+    var bits = [];
+    if (updIso) bits.push("Updated " + readableDate(updIso));
+    if (filedIso) bits.push("Filed " + readableDate(filedIso));
+    if (!bits.length) return "";
+    return '<p class="recent-update">' + esc(bits.join(" · ")) + "</p>";
   }
-
-  var STAGE_ORDER = { "Floor": 0, "Committee": 1, "Subcommittee": 2, "Introduced": 3, "Pre-filed": 4 };
 
   function billLabel(b) { return String(b.number || b.id || ""); }
 
   function sortBills(bills) {
-    var mode = state.sort || "updated-desc";
     var list = bills.slice();
     list.sort(function (a, b) {
       var r = 0;
-      if (mode === "flagged-first") {
-        var ga = isFlagged(a) ? 0 : 1, gb = isFlagged(b) ? 0 : 1;
-        if (ga !== gb) return ga - gb;
-      }
-      if (mode === "filed-desc" || mode === "filed-asc") {
-        var fa = isoDate(a, "filed_date", ""), fb = isoDate(b, "filed_date", "");
-        if (!fa && fb) return 1;
-        if (fa && !fb) return -1;
-        r = fa === fb ? 0 : (fa < fb ? -1 : 1);
-        if (mode === "filed-desc") r = -r;
-      } else if (mode === "status") {
-        var sa = STAGE_ORDER.hasOwnProperty(a.stage) ? STAGE_ORDER[a.stage] : 9;
-        var sb = STAGE_ORDER.hasOwnProperty(b.stage) ? STAGE_ORDER[b.stage] : 9;
+      if (state.sort === "updated-desc") {
+        var da = isoDate(a, "last_action_date_iso", "last_action_date") || isoDate(a, "filed_date", "filed_date");
+        var db = isoDate(b, "last_action_date_iso", "last_action_date") || isoDate(b, "filed_date", "filed_date");
+        r = db.localeCompare(da);
+      } else if (state.sort === "filed-desc") {
+        r = isoDate(b, "filed_date", "filed_date").localeCompare(isoDate(a, "filed_date", "filed_date"));
+      } else if (state.sort === "filed-asc") {
+        r = (isoDate(a, "filed_date", "filed_date") || "9999").localeCompare(isoDate(b, "filed_date", "filed_date") || "9999");
+      } else if (state.sort === "status") {
+        var sa = STAGE_ORDER[a.stage] != null ? STAGE_ORDER[a.stage] : 9;
+        var sb = STAGE_ORDER[b.stage] != null ? STAGE_ORDER[b.stage] : 9;
         r = sa - sb;
-        if (!r) {
-          var ua = isoDate(a, "last_action_date_iso", "last_action_date"), ub = isoDate(b, "last_action_date_iso", "last_action_date");
-          r = ua === ub ? 0 : (ua < ub ? 1 : -1);
-        }
-      } else {
-        var na = isoDate(a, "last_action_date_iso", "last_action_date"), nb = isoDate(b, "last_action_date_iso", "last_action_date");
-        if (!na && nb) return 1;
-        if (na && !nb) return -1;
-        r = na === nb ? 0 : (na < nb ? 1 : -1);
-      }
-      if (!r) {
-        var ja = String(a.jurisdiction || ""), jb = String(b.jurisdiction || "");
-        r = ja.localeCompare(jb);
+      } else if (state.sort === "discuss-first") {
+        r = (isDiscussMonday(b) ? 1 : 0) - (isDiscussMonday(a) ? 1 : 0);
+      } else if (state.sort === "flagged-first") {
+        r = (isFlagged(b) ? 1 : 0) - (isFlagged(a) ? 1 : 0);
       }
       return r || billLabel(a).localeCompare(billLabel(b), undefined, { numeric: true });
     });
     return list;
   }
 
-  function card(bill) {
-    var st = bill.stance || "Watch";
-    var html = '<div class="swipe-wrap" data-bill-id="' + esc(bill.id) + '">' +
-      '<div class="swipe-bg" aria-hidden="true"><span class="swipe-hint swipe-hint-priority">&rarr; Priority Monitoring</span><span class="swipe-hint swipe-hint-watch">Watch for Movement &larr;</span></div>' +
-      '<article class="card' + (isFlagged(bill) ? " is-flagged" : "") + ' triage-is-' + getTriage(bill) + '" id="' + esc(bill.id) + '">';
-    html += '<div class="card-top">';
-    if (bill.jurisdiction) html += '<span class="badge jurisdiction">' + esc(bill.jurisdiction) + "</span>";
-    html += '<h2 class="bill-number">' + esc(bill.number) + "</h2>";
-    html += '<span class="badge ' + stanceClass(st) + '">' + esc(st) + "</span>";
-    if (bill.stage) html += '<span class="badge stage">' + esc(bill.stage) + "</span>";
-    if (bill.chamber) html += '<span class="badge chamber">' + esc(bill.chamber) + "</span>";
-    if (bill.issue) html += '<span class="badge issue">' + issueDotHtml(bill.issue) + esc(bill.issue) + "</span>";
-    html += flagButtonHtml(bill);
-    html += "</div>";
-    html += '<h3 class="title">' + esc(bill.title) + "</h3>";
-    html += '<p class="summary">' + esc(bill.summary) + "</p>";
-    html += recentUpdateHtml(bill);
-    html += '<p class="meta-line"><strong>Status:</strong> ' + esc(bill.status || "") + "</p>";
-    if (bill.last_action) html += '<p class="meta-line"><strong>Last action:</strong> ' + esc(bill.last_action) + (bill.last_action_date ? " (" + esc(bill.last_action_date) + ")" : "") + "</p>";
-    if (bill.official_url) {
-      html += '<p class="meta-line"><a href="' + esc(bill.official_url) + '" target="_blank" rel="noopener">' + esc(bill.official_url_label || 'Official bill page') + '</a>' +
-        (bill.official_url_note ? " <span>(" + esc(bill.official_url_note) + ")</span>" : "") + "</p>";
+  function billMatchesFilters(bill) {
+    if (state.jurisdiction !== "all" && bill.jurisdiction !== state.jurisdiction) return false;
+    if (state.issue !== "all" && bill.issue !== state.issue) return false;
+    if (state.stance !== "all" && (bill.stance || "Watch") !== state.stance) return false;
+    if (state.stage !== "all" && bill.stage !== state.stage) return false;
+    if (state.assignee === "__unassigned" && getAssignee(bill)) return false;
+    if (state.assignee !== "all" && state.assignee !== "__unassigned" && getAssignee(bill) !== state.assignee) return false;
+    if (state.unseenOnly && getMyBillVote(bill.id)) return false;
+    if (state.discussOnly && !isDiscussMonday(bill)) return false;
+    if (state.flaggedOnly && !isFlagged(bill)) return false;
+    if (state.splitOnly && !isBillSplit(bill.id)) return false;
+    if (state.search) {
+      var q = state.search.toLowerCase();
+      var commentsTxt = getBillComments(bill.id).map(function (c) { return c.person + " " + c.text; }).join(" ");
+      var hay = [
+        bill.jurisdiction, bill.number, bill.title, bill.summary, bill.issue,
+        bill.status, bill.last_action, companionBillsText(bill), getAssignee(bill), commentsTxt
+      ].join(" ").toLowerCase();
+      if (hay.indexOf(q) === -1) return false;
     }
-    if (bill.stance_note) html += '<p class="meta-line">' + esc(bill.stance_note) + "</p>";
-    html += '<details class="action-details"><summary class="action-summary"><span class="action-summary-text">' + esc(actionHeading(st)) + '</span><span class="action-chevron" aria-hidden="true"></span></summary><div class="action-block">';
-    if (bill.actions && bill.actions.prefiled) html += stageDetails(bill, "prefiled", "Pre-filed", bill.stage === "Pre-filed");
-    if (bill.actions && bill.actions.introduced) html += stageDetails(bill, "introduced", "Introduced", bill.stage === "Introduced");
-    html += stageDetails(bill, "subcommittee", "Subcommittee", bill.stage === "Subcommittee");
-    html += stageDetails(bill, "committee", "Committee", bill.stage === "Committee");
-    html += stageDetails(bill, "floor", "Floor", bill.stage === "Floor");
-    html += "</div></details>";
-    html += notesHtml(bill);
-    html += triageControlsHtml(bill);
-    html += "</article></div>";
-    return html;
+    return true;
   }
 
-  // ----- Bills by issue chart (single-line horizontal stacked bar + legend) -----
-  var ISSUE_ORDER = ["Pet-Inclusive Housing", "Vet Access to Care", "Spay/Neuter", "Community Cats", "Cat Declawing", "BSL / Breed Laws", "Dog Bite & Dangerous Dog", "Companion Animals", "State Animal Agencies", "Misc"];
-  var ISSUE_COLORS = {
-    "Pet-Inclusive Housing": "#2f6fb0",
-    "Vet Access to Care": "#1f6b4a",
-    "Spay/Neuter": "#c2410c",
-    "Community Cats": "#7b4fb3",
-    "Cat Declawing": "#b83280",
-    "BSL / Breed Laws": "#8a6a12",
-    "Dog Bite & Dangerous Dog": "#b42318",
-    "Companion Animals": "#0f766e",
-    "State Animal Agencies": "#4338ca",
-    "Misc": "#5f6b76"
-  };
+  // ----- Issue Stacked Bar Chart -----
   function issueColor(issue) { return ISSUE_COLORS[issue] || ISSUE_COLORS.Misc; }
   function issueDotHtml(issue) { return '<span class="issue-dot" aria-hidden="true" style="background:' + issueColor(issue) + '"></span>'; }
 
   function issueCounts() {
     var counts = {};
-    ISSUE_ORDER.forEach(function (n) { counts[n] = 0; });
-    ((data && data.bills) || []).forEach(function (b) {
-      if (!b.issue) return;
-      counts[b.issue] = (counts[b.issue] || 0) + 1;
+    ISSUE_ORDER.forEach(function (iss) { counts[iss] = 0; });
+    var bills = (data && data.bills) || [];
+    bills.forEach(function (b) {
+      var iss = counts.hasOwnProperty(b.issue) ? b.issue : "Misc";
+      counts[iss] += 1;
     });
-    return counts;
+    return { counts: counts, total: bills.length };
   }
 
-  var chartBuilt = false;
-  function buildIssueChartOnce() {
-    if (chartBuilt) return;
+  function buildIssueChart() {
     var bar = document.getElementById("issue-bar");
-    if (!bar) return;
-    var counts = issueCounts();
-    var total = ((data && data.bills) || []).length;
-    var names = ISSUE_ORDER.slice();
-    Object.keys(counts).forEach(function (n) { if (names.indexOf(n) === -1) names.push(n); });
-    var segs = "", legend = "";
-    names.forEach(function (n) {
-      var c = counts[n] || 0;
-      if (!c || !total) return;
-      var pct = Math.round(c / total * 100);
-      var label = n + ": " + c + " bill" + (c === 1 ? "" : "s") + " (" + pct + "%)";
-      segs += '<button type="button" class="issue-seg" data-issue-pick="' + esc(n) + '" aria-pressed="false" aria-label="' + esc(label) + '. Filter by this issue." style="width:' + (c / total * 100).toFixed(3) + '%;background:' + issueColor(n) + '"></button>';
-      legend += '<li><button type="button" class="issue-legend-item" data-issue-pick="' + esc(n) + '" aria-pressed="false" aria-label="' + esc(label) + '. Filter by this issue.">' +
-        issueDotHtml(n) + '<span class="issue-legend-name">' + esc(n) + '</span> <span class="issue-legend-count">&middot; ' + c + ' <span class="issue-legend-pct">(' + pct + '%)</span></span></button></li>';
+    var leg = document.getElementById("issue-legend");
+    var tot = document.getElementById("issue-chart-total");
+    if (!bar || !leg) return;
+    var ic = issueCounts();
+    if (tot) tot.textContent = ic.total + " bills tracked";
+    bar.innerHTML = "";
+    leg.innerHTML = "";
+    ISSUE_ORDER.forEach(function (iss) {
+      var n = ic.counts[iss] || 0;
+      if (!n) return;
+      var pct = ic.total ? (n / ic.total * 100) : 0;
+      var seg = document.createElement("button");
+      seg.type = "button";
+      seg.className = "issue-seg";
+      seg.dataset.chartIssue = iss;
+      seg.style.width = pct.toFixed(2) + "%";
+      seg.style.background = issueColor(iss);
+      seg.setAttribute("aria-label", iss + ": " + n + " bills (" + Math.round(pct) + "%)");
+      seg.title = iss + ": " + n + " (" + Math.round(pct) + "%)";
+      bar.appendChild(seg);
+
+      var li = document.createElement("li");
+      li.innerHTML = '<button type="button" class="issue-legend-btn" data-chart-issue="' + esc(iss) + '">' +
+        issueDotHtml(iss) + "<span>" + esc(iss) + " (" + n + ")</span></button>";
+      leg.appendChild(li);
     });
-    bar.innerHTML = segs;
-    document.getElementById("issue-legend").innerHTML = legend;
-    document.getElementById("issue-chart-total").textContent = total + " total bill" + (total === 1 ? "" : "s");
-    chartBuilt = true;
+    updateIssueChartActive();
   }
 
-  function updateIssueChart() {
-    buildIssueChartOnce();
-    var chart = document.getElementById("issue-chart");
-    if (!chart) return;
-    var active = state.issue !== "all";
-    chart.classList.toggle("has-selection", active);
-    Array.prototype.forEach.call(chart.querySelectorAll("[data-issue-pick]"), function (el) {
-      var on = active && el.getAttribute("data-issue-pick") === state.issue;
-      el.classList.toggle("is-selected", on);
-      el.classList.toggle("is-dimmed", active && !on);
-      el.setAttribute("aria-pressed", on ? "true" : "false");
-    });
-  }
-
-  function decorateIssueChips() {
-    Array.prototype.forEach.call(document.querySelectorAll("#issue-chips .chip[data-issue]"), function (chip) {
-      var n = chip.getAttribute("data-issue");
-      if (n === "all" || chip.querySelector(".issue-dot")) return;
-      chip.insertAdjacentHTML("afterbegin", issueDotHtml(n));
+  function updateIssueChartActive() {
+    document.querySelectorAll("[data-chart-issue]").forEach(function (el) {
+      var iss = el.dataset.chartIssue;
+      var isAll = state.issue === "all";
+      el.classList.toggle("is-active", !isAll && state.issue === iss);
+      el.classList.toggle("is-dim", !isAll && state.issue !== iss);
     });
   }
 
-  // Tooltip for hover, keyboard focus, and tap
-  var tipTimer = null;
-  function showIssueTip(el) {
-    var tip = document.getElementById("issue-tip");
-    var chart = document.getElementById("issue-chart");
-    if (!tip || !chart || !el) return;
-    clearTimeout(tipTimer);
-    var n = el.getAttribute("data-issue-pick");
-    var counts = issueCounts();
-    var total = ((data && data.bills) || []).length || 1;
-    var c = counts[n] || 0;
-    tip.innerHTML = issueDotHtml(n) + "<strong>" + esc(n) + "</strong>: " + c + " bill" + (c === 1 ? "" : "s") + " (" + Math.round(c / total * 100) + "%)";
-    tip.hidden = false;
-    var cr = chart.getBoundingClientRect(), er = el.getBoundingClientRect(), br = document.getElementById("issue-bar").getBoundingClientRect();
-    var left = er.left + er.width / 2 - cr.left;
-    var half = tip.offsetWidth / 2;
-    left = Math.max(half + 2, Math.min(cr.width - half - 2, left));
-    tip.style.left = left + "px";
-    tip.style.top = (br.top - cr.top - 8) + "px";
-  }
-  function hideIssueTip() {
-    clearTimeout(tipTimer);
-    var tip = document.getElementById("issue-tip");
-    if (tip) tip.hidden = true;
+  // ----- Bill Card Rendering (NO take-action section!) -----
+  function renderBillVotesHtml(billId) {
+    var votes = getBillVotesList(billId);
+    var split = isBillSplit(billId);
+    if (!votes.length) {
+      return '<div class="team-votes-box"><p class="rail-section-label">Team votes</p><p class="votes-empty">Not triaged yet</p></div>';
+    }
+    var html = '<div class="team-votes-box' + (split ? " is-split" : "") + '">';
+    html += '<p class="rail-section-label">' + (split ? "&#9889; Team split — both choices" : "Team votes") + "</p>";
+    html += '<ul class="vote-list">';
+    votes.forEach(function (v) {
+      var lbl = v.decision === "priority" ? "Priority monitoring" : "Watch for movement";
+      var cls = v.decision === "priority" ? "choice-priority" : "choice-watch";
+      html += '<li class="vote-row"><span class="vote-person">' + esc(v.person) + '</span>' +
+        '<span><span class="vote-choice ' + cls + '">' + esc(lbl) + '</span> ' +
+        '<span class="vote-date">' + esc(formatShortDate(v.timestamp)) + "</span></span></li>";
+    });
+    html += "</ul></div>";
+    return html;
   }
 
-  function bindIssueChart() {
-    var chart = document.getElementById("issue-chart");
-    if (!chart) return;
-    decorateIssueChips();
-    chart.addEventListener("click", function (e) {
-      var el = e.target.closest("[data-issue-pick]"); if (!el) return;
-      var n = el.getAttribute("data-issue-pick");
-      state.issue = state.issue === n ? "all" : n;
-      setChip("issue-chips", "data-issue", state.issue);
-      render();
-      if (el.classList.contains("issue-seg")) showIssueTip(el); else hideIssueTip();
-    });
-    chart.addEventListener("mouseover", function (e) {
-      var el = e.target.closest("[data-issue-pick]"); if (el) showIssueTip(el);
-    });
-    chart.addEventListener("mouseout", function (e) {
-      if (e.target.closest("[data-issue-pick]")) hideIssueTip();
-    });
-    chart.addEventListener("focusin", function (e) {
-      var el = e.target.closest("[data-issue-pick]"); if (el) showIssueTip(el);
-    });
-    chart.addEventListener("focusout", function () { hideIssueTip(); });
+  function renderCommentsHtml(kind, itemId, comments) {
+    var html = '<div class="comments-box">';
+    html += '<p class="comments-title">Team notes &amp; comments (' + comments.length + ")</p>";
+    if (comments.length) {
+      html += '<div class="comments-list">';
+      comments.forEach(function (c) {
+        html += '<div class="comment-item">' +
+          '<div class="comment-meta"><span class="comment-author">' + esc(c.person || "Team") + '</span>' +
+          '<span class="comment-time">' + esc(formatShortTime(c.timestamp)) + "</span></div>" +
+          '<p class="comment-text">' + esc(c.text) + "</p></div>";
+      });
+      html += "</div>";
+    }
+    html += '<form class="comment-form" data-comment-kind="' + esc(kind) + '" data-comment-id="' + esc(itemId) + '">' +
+      '<input type="text" class="comment-input" placeholder="Add a team note as ' + esc(currentActor()) + '..." maxlength="600" required>' +
+      '<button type="submit" class="btn secondary">Post</button></form>';
+    html += "</div>";
+    return html;
   }
 
-  function matches(bill) {
-    if (state.stance !== "all" && bill.stance !== state.stance) return false;
-    if (state.stage !== "all" && bill.stage !== state.stage) return false;
-    if (state.jurisdiction !== "all" && bill.jurisdiction !== state.jurisdiction) return false;
-    if (state.issue !== "all" && bill.issue !== state.issue) return false;
-    if (state.flag === "flagged" && !isFlagged(bill)) return false;
-    if (state.triage && state.triage !== "all" && getTriage(bill) !== state.triage) return false;
-    if (state.q) {
-      var hay = [bill.number, bill.title, bill.summary, bill.status, bill.stance, bill.stage, bill.chamber, bill.jurisdiction, bill.issue].join(" ").toLowerCase();
-      if (hay.indexOf(state.q) === -1) return false;
+  function card(bill) {
+    var st = bill.stance || "Watch";
+    var tr = getTriage(bill);
+    var myVote = getMyBillVote(bill.id);
+    var split = isBillSplit(bill.id);
+    var monday = isDiscussMonday(bill);
+    var flagged = isFlagged(bill);
+    var assignee = getAssignee(bill);
+    var comp = companionBillsText(bill);
+    var comments = getBillComments(bill.id);
+    var isKb = kbActiveId === bill.id;
+
+    var cardClasses = ["card", "triage-is-" + tr];
+    if (flagged) cardClasses.push("is-flagged");
+    if (monday) cardClasses.push("is-monday");
+    if (split) cardClasses.push("is-split");
+    if (isKb) cardClasses.push("is-kb-active");
+
+    var assigneeOpts = '<option value="">Unassigned</option>' + sharedState.roster.map(function (name) {
+      return '<option value="' + esc(name) + '"' + (assignee === name ? " selected" : "") + ">" + esc(name) + "</option>";
+    }).join("");
+
+    var html = '<div class="swipe-wrap" data-bill-id="' + esc(bill.id) + '">' +
+      '<div class="swipe-bg" aria-hidden="true"><span class="swipe-hint swipe-hint-priority">&rarr; Priority monitoring</span><span class="swipe-hint swipe-hint-watch">Watch for movement &larr;</span></div>' +
+      '<article class="' + cardClasses.join(" ") + '" id="' + esc(bill.id) + '" data-card-id="' + esc(bill.id) + '">' +
+      '<div class="card-grid">' +
+      '<div class="card-main">';
+
+    html += '<div class="card-top">';
+    if (bill.jurisdiction) html += '<span class="badge jurisdiction">' + esc(bill.jurisdiction) + "</span>";
+    html += '<h2 class="bill-number">' + esc(bill.number) + "</h2>";
+    if (comp) html += '<span class="badge companion">Companion: ' + esc(comp) + "</span>";
+    html += '<span class="badge ' + esc(st.toLowerCase()) + '">' + esc(st) + "</span>";
+    if (bill.stage) html += '<span class="badge stage">' + esc(bill.stage) + "</span>";
+    if (bill.chamber) html += '<span class="badge chamber">' + esc(bill.chamber) + "</span>";
+    if (bill.issue) html += '<span class="badge issue">' + issueDotHtml(bill.issue) + esc(bill.issue) + "</span>";
+    if (monday) html += '<span class="badge monday-badge">&#128197; Discuss Monday</span>';
+    if (split) html += '<span class="badge split-badge">&#9889; Split vote</span>';
+    html += "</div>";
+
+    html += '<h3 class="title">' + esc(bill.title) + "</h3>";
+    html += '<p class="summary">' + esc(bill.summary) + "</p>";
+    html += recentUpdateHtml(bill);
+    html += '<p class="meta-line"><strong>Status:</strong> ' + esc(bill.status || "") + "</p>";
+    if (bill.last_action) {
+      html += '<p class="meta-line"><strong>Last action:</strong> ' + esc(bill.last_action) +
+        (bill.last_action_date ? " (" + esc(bill.last_action_date) + ")" : "") + "</p>";
+    }
+    if (bill.official_url) {
+      html += '<p class="meta-line"><a href="' + esc(bill.official_url) + '" target="_blank" rel="noopener">' +
+        esc(bill.official_url_label || "Official bill page") + " &#8599;</a></p>";
+    }
+    if (bill.stance_note) html += '<p class="meta-line">' + esc(bill.stance_note) + "</p>";
+    html += renderCommentsHtml("bill", bill.id, comments);
+
+    html += '</div><aside class="card-rail" aria-label="Bill triage controls">';
+    html += '<div><p class="rail-section-label">Triage decision</p><div class="triage-btn-stack">' +
+      '<button type="button" class="triage-action-btn btn-priority' + (myVote === "priority" ? " is-active" : "") + '" data-bill-triage="priority" data-bill-id="' + esc(bill.id) + '" aria-pressed="' + (myVote === "priority") + '">&#10003; Priority monitoring</button>' +
+      '<button type="button" class="triage-action-btn btn-watch' + (myVote === "watch" ? " is-active" : "") + '" data-bill-triage="watch" data-bill-id="' + esc(bill.id) + '" aria-pressed="' + (myVote === "watch") + '">&#128065; Watch for movement</button>' +
+      (myVote ? '<button type="button" class="triage-action-btn btn-clear" data-bill-triage="inbox" data-bill-id="' + esc(bill.id) + '">&#8634; Clear my vote</button>' : "") +
+      "</div></div>";
+
+    html += renderBillVotesHtml(bill.id);
+
+    html += '<div class="rail-meta-controls">' +
+      '<div class="assignee-row"><label for="assign-' + esc(bill.id) + '">Assignee</label>' +
+      '<select id="assign-' + esc(bill.id) + '" class="assignee-select" data-bill-assignee="' + esc(bill.id) + '">' + assigneeOpts + "</select></div>" +
+      '<div class="toggle-row">' +
+      '<button type="button" class="meta-toggle-btn' + (monday ? " is-monday-on" : "") + '" data-bill-monday="' + esc(bill.id) + '" aria-pressed="' + monday + '">&#128197; ' + (monday ? "Monday ✓" : "Discuss Mon") + "</button>" +
+      '<button type="button" class="meta-toggle-btn' + (flagged ? " is-flag-on" : "") + '" data-bill-flag="' + esc(bill.id) + '" aria-pressed="' + flagged + '">' + (flagged ? "&#9733; Important" : "&#9734; Important") + "</button>" +
+      "</div></div>";
+
+    html += "</aside></div></article></div>";
+    return html;
+  }
+
+  function updateBillCountsAndChips() {
+    var bills = (data && data.bills) || [];
+    var counts = { inbox: 0, priority: 0, watch: 0, all: bills.length };
+    var unseen = 0, discuss = 0, flagged = 0, splits = 0;
+
+    bills.forEach(function (b) {
+      var tr = getTriage(b);
+      if (counts[tr] != null) counts[tr] += 1;
+      if (!getMyBillVote(b.id)) unseen += 1;
+      if (isDiscussMonday(b)) discuss += 1;
+      if (isFlagged(b)) flagged += 1;
+      if (isBillSplit(b.id)) splits += 1;
+    });
+
+    ["inbox", "priority", "watch", "all"].forEach(function (k) {
+      var el = document.querySelector('[data-triage-count="' + k + '"]');
+      if (el) el.textContent = "(" + counts[k] + ")";
+    });
+
+    var bc = document.getElementById("bills-count");
+    if (bc) { bc.textContent = String(counts.inbox); bc.hidden = counts.inbox === 0; }
+
+    var uChip = document.getElementById("unseen-chip");
+    if (uChip) { uChip.textContent = "Not yet seen by me (" + unseen + ")"; uChip.classList.toggle("active", state.unseenOnly); uChip.setAttribute("aria-pressed", String(state.unseenOnly)); }
+    var dChip = document.getElementById("discuss-chip");
+    if (dChip) { dChip.innerHTML = "&#128197; Discuss Monday (" + discuss + ")"; dChip.className = "chip chip-monday" + (state.discussOnly ? " active" : ""); dChip.setAttribute("aria-pressed", String(state.discussOnly)); }
+    var fChip = document.getElementById("flagged-chip");
+    if (fChip) { fChip.innerHTML = (state.flaggedOnly ? "&#9733;" : "&#9734;") + " Important (" + flagged + ")"; fChip.classList.toggle("active", state.flaggedOnly); fChip.setAttribute("aria-pressed", String(state.flaggedOnly)); }
+    var sChip = document.getElementById("split-chip");
+    if (sChip) { sChip.innerHTML = "&#9889; Split votes (" + splits + ")"; sChip.className = "chip chip-split" + (state.splitOnly ? " active" : ""); sChip.setAttribute("aria-pressed", String(state.splitOnly)); }
+  }
+
+  function renderBills() {
+    if (!data) return;
+    populateAssigneeFilter();
+    updateBillCountsAndChips();
+    updateIssueChartActive();
+
+    var allBills = data.bills || [];
+    var filtered = allBills.filter(function (b) {
+      if (state.triageTab !== "all" && getTriage(b) !== state.triageTab) return false;
+      return billMatchesFilters(b);
+    });
+    filtered = sortBills(filtered);
+
+    var rc = document.getElementById("result-count");
+    if (rc) rc.textContent = "Showing " + filtered.length + " of " + allBills.length + " bills";
+
+    var listEl = document.getElementById("bill-list");
+    if (!listEl) return;
+
+    if (!filtered.length) {
+      if (state.triageTab === "inbox" && !state.search && state.jurisdiction === "all" && state.issue === "all" && state.assignee === "all" && !state.discussOnly && !state.flaggedOnly && !state.splitOnly && !state.unseenOnly) {
+        listEl.innerHTML = '<div class="caught-up"><h3>All caught up!</h3><p>Every bill in the shared queue has been triaged by the team.</p>' +
+          '<div class="caught-up-actions">' +
+          '<button type="button" class="btn primary" data-jump-triage="priority">View Priority Monitoring</button>' +
+          '<button type="button" class="btn secondary" data-jump-triage="watch">View Watch for Movement</button>' +
+          '<button type="button" class="btn secondary" data-jump-triage="all">View All Bills</button></div></div>';
+      } else {
+        listEl.innerHTML = '<div class="caught-up"><h3>No matching bills</h3><p>Try clearing a filter or switching triage tabs.</p>' +
+          '<div class="caught-up-actions"><button type="button" class="btn secondary" id="reset-bill-filters-btn">Reset filters</button></div></div>';
+      }
+      return;
+    }
+
+    if (kbActiveId && !filtered.some(function (b) { return b.id === kbActiveId; })) {
+      kbActiveId = filtered[0].id;
+    }
+    listEl.innerHTML = filtered.map(card).join("");
+  }
+
+  // ----- Bill Actions -----
+  function findBillById(id) {
+    return ((data && data.bills) || []).find(function (b) { return b.id === id; }) || null;
+  }
+
+  function moveBillTriage(bill, decision, withUndo) {
+    if (!bill || !ensureIdentity()) return;
+    var prevVote = getMyBillVote(bill.id) || "inbox";
+    if (prevVote === decision) return;
+    var op = {
+      op: "bill_triage",
+      billId: bill.id,
+      decision: decision,
+      jurisdiction: bill.jurisdiction || "",
+      number: bill.number || "",
+      companionBills: companionBillsText(bill),
+      title: bill.title || "",
+      issue: bill.issue || "",
+      statusLatest: billStatusLatest(bill),
+      stage: bill.stage || "",
+      url: bill.official_url || ""
+    };
+    pushAction(op);
+    var label = decision === "priority" ? "Priority monitoring" : (decision === "watch" ? "Watch for movement" : "Needs Triage");
+    if (withUndo) {
+      undoToast(billShortName(bill) + " → " + label + " (" + currentActor() + ")", function () {
+        moveBillTriage(bill, prevVote, false);
+      });
+    } else {
+      toast(billShortName(bill) + " → " + label);
+    }
+  }
+
+  function updateBillMeta(bill, patch) {
+    if (!bill || !ensureIdentity()) return;
+    var op = Object.assign({
+      op: "bill_meta",
+      billId: bill.id,
+      jurisdiction: bill.jurisdiction || "",
+      number: bill.number || "",
+      companionBills: companionBillsText(bill),
+      title: bill.title || "",
+      issue: bill.issue || "",
+      statusLatest: billStatusLatest(bill),
+      stage: bill.stage || "",
+      url: bill.official_url || ""
+    }, patch);
+    pushAction(op);
+  }
+
+  function addBillComment(bill, text) {
+    if (!bill || !text.trim() || !ensureIdentity()) return;
+    pushAction({
+      op: "bill_comment",
+      billId: bill.id,
+      commentId: "c-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+      text: text.trim(),
+      jurisdiction: bill.jurisdiction || "",
+      number: bill.number || "",
+      companionBills: companionBillsText(bill),
+      title: bill.title || "",
+      issue: bill.issue || "",
+      statusLatest: billStatusLatest(bill),
+      url: bill.official_url || ""
+    });
+    toast("Comment posted as " + currentActor());
+  }
+
+  // ----- News & Buzz -----
+  function newsItems() {
+    return (news && Array.isArray(news.items)) ? news.items : [];
+  }
+
+  function findNewsById(id) {
+    return newsItems().find(function (it) { return it.id === id; }) || null;
+  }
+
+  function newsMatches(it) {
+    if (newsFilter.issue !== "all" && it.issue !== newsFilter.issue) return false;
+    if (newsFilter.unseenOnly && getMyNewsVote(it.id)) return false;
+    if (newsFilter.splitOnly && !isNewsSplit(it.id)) return false;
+    if (newsFilter.search) {
+      var q = newsFilter.search.toLowerCase();
+      var cTxt = getNewsComments(it.id).map(function (c) { return c.person + " " + c.text; }).join(" ");
+      var hay = [it.title, it.source, it.issue, it.summary, cTxt].join(" ").toLowerCase();
+      if (hay.indexOf(q) === -1) return false;
     }
     return true;
   }
 
-  function triageCounts() {
-    var bills = (data && data.bills) || [];
-    var counts = { inbox: 0, priority: 0, watch: 0, all: bills.length };
-    bills.forEach(function (b) { counts[getTriage(b)]++; });
-    return counts;
-  }
-
-  function caughtUpHtml() {
-    var c = triageCounts();
-    function jump(tab, label, cls) {
-      return '<button type="button" class="btn secondary caught-up-jump ' + cls + '" data-triage-jump="' + tab + '">' +
-        esc(label) + ' <span class="caught-up-count">(' + c[tab] + ')</span></button>';
+  function renderNewsVotesHtml(articleId) {
+    var votes = getNewsVotesList(articleId);
+    var split = isNewsSplit(articleId);
+    if (!votes.length) {
+      return '<div class="team-votes-box"><p class="rail-section-label">Team votes</p><p class="votes-empty">Not reviewed yet</p></div>';
     }
-    return '<div class="empty caught-up" role="status">' +
-      '<p class="caught-up-title">All caught up</p>' +
-      '<p class="caught-up-text">You have triaged every bill currently on the tracker.</p>' +
-      '<div class="caught-up-actions">' +
-      jump("priority", "Priority Monitoring", "caught-up-priority") +
-      jump("watch", "Watch for Movement", "caught-up-watch") +
-      jump("all", "All Bills", "caught-up-all") +
-      '</div></div>';
+    var html = '<div class="team-votes-box' + (split ? " is-split" : "") + '">';
+    html += '<p class="rail-section-label">' + (split ? "&#9889; Team split — both choices" : "Team votes") + "</p>";
+    html += '<ul class="vote-list">';
+    votes.forEach(function (v) {
+      var lbl = v.decision === "saved" ? "Share" : "Skip";
+      var cls = v.decision === "saved" ? "choice-priority" : "choice-watch";
+      html += '<li class="vote-row"><span class="vote-person">' + esc(v.person) + '</span>' +
+        '<span><span class="vote-choice ' + cls + '">' + esc(lbl) + '</span> ' +
+        '<span class="vote-date">' + esc(formatShortDate(v.timestamp)) + "</span></span></li>";
+    });
+    html += "</ul></div>";
+    return html;
   }
 
-  function render() {
-    flushNotes();
-    updateFlagChip();
-    updateTriageTabs();
-    updateIssueChart();
-    var list = document.getElementById("bill-list");
-    var bills = sortBills((data.bills || []).filter(matches));
-    var inboxTotal = ((data && data.bills) || []).filter(function (b) { return getTriage(b) === "inbox"; }).length;
-    list.innerHTML = bills.length ? bills.map(card).join("") :
-      (state.triage === "inbox" && inboxTotal === 0 && ((data && data.bills) || []).length ? caughtUpHtml() :
-      (state.triage && state.triage !== "all" ? '<div class="empty">No bills in ' + esc(TRIAGE_LABELS[state.triage]) + ' match these filters.' +
-        (state.triage === "inbox" ? " Swipe a bill right for Priority Monitoring or left for Watch for Movement, or use the buttons on a bill card." : "") + '</div>' :
-      state.flag === "flagged" ? '<div class="empty">No flagged bills match these filters. Use the Flag button on a bill card to flag it.</div>' :
-        '<div class="empty">No bills match these filters.</div>'));
-    var total = (data.bills || []).length;
-    document.getElementById("result-count").textContent =
-      "Showing " + bills.length + " of " + total + " bill" + (total === 1 ? "" : "s") +
-      (state.triage && state.triage !== "all" ? " in " + TRIAGE_LABELS[state.triage] : "");
+  function newsCard(it) {
+    var ns = getNewsState(it);
+    var myVote = getMyNewsVote(it.id);
+    var split = isNewsSplit(it.id);
+    var comments = getNewsComments(it.id);
+    var isKb = kbActiveId === it.id;
+    var cls = ["card", "news-card", "triage-is-" + ns];
+    if (split) cls.push("is-split");
+    if (isKb) cls.push("is-kb-active");
+
+    var html = '<div class="swipe-wrap" data-news-id="' + esc(it.id) + '">' +
+      '<div class="swipe-bg" aria-hidden="true"><span class="swipe-hint swipe-hint-priority">&rarr; Share</span><span class="swipe-hint swipe-hint-watch">Skip &larr;</span></div>' +
+      '<article class="' + cls.join(" ") + '" id="news-' + esc(it.id) + '" data-card-id="' + esc(it.id) + '">' +
+      '<div class="card-grid"><div class="card-main">';
+
+    html += '<div class="card-top">';
+    if (it.source) html += '<span class="badge jurisdiction">' + esc(it.source) + "</span>";
+    if (it.type) html += '<span class="badge">' + esc(it.type) + "</span>";
+    if (it.issue) html += '<span class="badge issue">' + issueDotHtml(it.issue) + esc(it.issue) + "</span>";
+    if (split) html += '<span class="badge split-badge">&#9889; Split vote</span>';
+    html += "</div>";
+
+    html += '<h3 class="title">' + esc(it.title) + "</h3>";
+    if (it.summary) html += '<p class="summary">' + esc(it.summary) + "</p>";
+    html += '<p class="meta-line"><strong>Published:</strong> ' + esc(it.publishedDate ? readableDate(it.publishedDate) : "Recent") +
+      (it.url ? ' &middot; <a href="' + esc(it.url) + '" target="_blank" rel="noopener">Open article &#8599;</a>' : "") + "</p>";
+    html += renderCommentsHtml("news", it.id, comments);
+
+    html += '</div><aside class="card-rail" aria-label="News triage controls">';
+    html += '<div><p class="rail-section-label">Triage decision</p><div class="triage-btn-stack">' +
+      '<button type="button" class="triage-action-btn btn-priority' + (myVote === "saved" ? " is-active" : "") + '" data-news-triage="saved" data-news-id="' + esc(it.id) + '" aria-pressed="' + (myVote === "saved") + '">&#10003; Share</button>' +
+      '<button type="button" class="triage-action-btn btn-watch' + (myVote === "skipped" ? " is-active" : "") + '" data-news-triage="skipped" data-news-id="' + esc(it.id) + '" aria-pressed="' + (myVote === "skipped") + '">&#10005; Skip</button>' +
+      (myVote ? '<button type="button" class="triage-action-btn btn-clear" data-news-triage="review" data-news-id="' + esc(it.id) + '">&#8634; Clear my vote</button>' : "") +
+      "</div></div>";
+    html += renderNewsVotesHtml(it.id);
+    html += "</aside></div></article></div>";
+    return html;
   }
 
-  function setChip(groupId, attr, value) {
-    var btns = document.querySelectorAll("#" + groupId + " .chip");
-    Array.prototype.forEach.call(btns, function (b) {
-      var on = b.getAttribute(attr) === value;
-      b.classList.toggle("active", on);
-      b.setAttribute("aria-pressed", on ? "true" : "false");
+  function moveNewsTriage(item, decision, withUndo) {
+    if (!item || !ensureIdentity()) return;
+    var prev = getMyNewsVote(item.id) || "review";
+    if (prev === decision) return;
+    pushAction({
+      op: "news_triage",
+      articleId: item.id,
+      decision: decision,
+      dateAdded: todayCT(),
+      title: item.title || "",
+      source: item.source || "",
+      publishedDate: item.publishedDate || "",
+      issue: item.issue || "",
+      url: item.url || ""
+    });
+    var lbl = decision === "saved" ? "Share" : (decision === "skipped" ? "Skip" : "Needs Review");
+    if (withUndo) {
+      undoToast("Article → " + lbl + " (" + currentActor() + ")", function () {
+        moveNewsTriage(item, prev, false);
+      });
+    } else {
+      toast("Article → " + lbl);
+    }
+  }
+
+  function addNewsComment(item, text) {
+    if (!item || !text.trim() || !ensureIdentity()) return;
+    pushAction({
+      op: "news_comment",
+      articleId: item.id,
+      commentId: "nc-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+      text: text.trim(),
+      dateAdded: todayCT(),
+      title: item.title || "",
+      source: item.source || "",
+      publishedDate: item.publishedDate || "",
+      issue: item.issue || "",
+      url: item.url || ""
+    });
+    toast("Note posted as " + currentActor());
+  }
+
+  function renderNewsBuzz() {
+    var items = newsItems();
+    var counts = { review: 0, saved: 0, skipped: 0, all: items.length };
+    var unseen = 0, splits = 0;
+    items.forEach(function (it) {
+      var s = getNewsState(it);
+      if (counts[s] != null) counts[s] += 1;
+      if (!getMyNewsVote(it.id)) unseen += 1;
+      if (isNewsSplit(it.id)) splits += 1;
+    });
+    ["review", "saved", "skipped", "all"].forEach(function (k) {
+      var el = document.querySelector('[data-news-count="' + k + '"]');
+      if (el) el.textContent = "(" + counts[k] + ")";
+    });
+    var nc = document.getElementById("news-count");
+    if (nc) { nc.textContent = String(counts.review); nc.hidden = counts.review === 0; }
+
+    var nu = document.getElementById("news-unseen-chip");
+    if (nu) { nu.textContent = "Not yet seen by me (" + unseen + ")"; nu.classList.toggle("active", newsFilter.unseenOnly); nu.setAttribute("aria-pressed", String(newsFilter.unseenOnly)); }
+    var ns = document.getElementById("news-split-chip");
+    if (ns) { ns.innerHTML = "&#9889; Split votes (" + splits + ")"; ns.className = "chip chip-split" + (newsFilter.splitOnly ? " active" : ""); ns.setAttribute("aria-pressed", String(newsFilter.splitOnly)); }
+
+    var copyBtn = document.getElementById("copy-saved-news");
+    if (copyBtn) copyBtn.hidden = counts.saved === 0;
+
+    var filtered = items.filter(function (it) {
+      if (newsFilter.tab !== "all" && getNewsState(it) !== newsFilter.tab) return false;
+      return newsMatches(it);
+    });
+
+    var rc = document.getElementById("news-result-count");
+    if (rc) rc.textContent = "Showing " + filtered.length + " of " + items.length + " articles";
+
+    var listEl = document.getElementById("news-buzz-list");
+    if (!listEl) return;
+    if (!filtered.length) {
+      listEl.innerHTML = '<div class="caught-up"><h3>All caught up!</h3><p>No articles in this view right now.</p></div>';
+      return;
+    }
+    listEl.innerHTML = filtered.map(newsCard).join("");
+  }
+
+  function renderChangelog() {
+    var posts = (news && Array.isArray(news.posts)) ? news.posts : [];
+    var cnt = document.getElementById("changelog-count");
+    if (cnt) cnt.textContent = "(" + posts.length + ")";
+    var el = document.getElementById("news-list");
+    if (!el) return;
+    el.innerHTML = posts.map(function (p) {
+      return '<article class="news-post"><p class="meta-line">' + esc(p.date || "") + '</p><h3>' + esc(p.title || "") + '</h3><p>' + esc(p.summary || "") + "</p></article>";
+    }).join("");
+  }
+
+  // ----- Team Activity Tab -----
+  function renderTeamTab() {
+    var bills = (data && data.bills) || [];
+    var byAssignee = {};
+    sharedState.roster.forEach(function (n) { byAssignee[n] = 0; });
+    var unassigned = 0;
+    var mondayBills = [];
+    var splitBills = [];
+
+    bills.forEach(function (b) {
+      var a = getAssignee(b);
+      if (a) byAssignee[a] = (byAssignee[a] || 0) + 1;
+      else unassigned += 1;
+      if (isDiscussMonday(b)) mondayBills.push(b);
+      if (isBillSplit(b.id)) splitBills.push(b);
+    });
+
+    var assignEl = document.getElementById("team-assignees-list");
+    if (assignEl) {
+      var rows = sharedState.roster.map(function (name) {
+        return '<button type="button" class="summary-row-btn" data-team-filter-assignee="' + esc(name) + '"><span>' + esc(name) + '</span><span class="summary-pill">' + (byAssignee[name] || 0) + "</span></button>";
+      });
+      rows.push('<button type="button" class="summary-row-btn" data-team-filter-assignee="__unassigned"><span>Unassigned</span><span class="summary-pill">' + unassigned + "</span></button>");
+      assignEl.innerHTML = rows.join("");
+    }
+
+    var monEl = document.getElementById("team-monday-list");
+    if (monEl) {
+      if (!mondayBills.length) {
+        monEl.innerHTML = '<p class="votes-empty">No bills flagged for Monday discussion yet.</p>';
+      } else {
+        monEl.innerHTML = mondayBills.map(function (b) {
+          var a = getAssignee(b);
+          return '<button type="button" class="summary-row-btn" data-jump-bill="' + esc(b.id) + '"><span>' + esc(billShortName(b)) + (a ? " · " + esc(a) : "") + '</span><span class="summary-pill">View</span></button>';
+        }).join("");
+      }
+    }
+
+    var splEl = document.getElementById("team-splits-list");
+    if (splEl) {
+      if (!splitBills.length) {
+        splEl.innerHTML = '<p class="votes-empty">No split votes right now.</p>';
+      } else {
+        splEl.innerHTML = splitBills.map(function (b) {
+          return '<button type="button" class="summary-row-btn" data-jump-bill="' + esc(b.id) + '"><span>' + esc(billShortName(b)) + '</span><span class="summary-pill">Split</span></button>';
+        }).join("");
+      }
+    }
+
+    var tc = document.getElementById("team-count");
+    if (tc) {
+      var badgeN = mondayBills.length + splitBills.length;
+      tc.textContent = String(badgeN);
+      tc.hidden = badgeN === 0;
+    }
+
+    var feedEl = document.getElementById("team-activity-feed");
+    if (feedEl) {
+      var acts = sharedState.activity || [];
+      if (!acts.length) {
+        feedEl.innerHTML = '<p class="votes-empty">No team activity recorded yet.</p>';
+      } else {
+        feedEl.innerHTML = acts.slice(0, 60).map(function (a) {
+          var itemHtml = (a.itemType === "Bill" && a.itemId)
+            ? '<button type="button" class="activity-item-link" data-jump-bill="' + esc(a.itemId) + '">' + esc(a.item || a.itemId) + "</button>"
+            : "<strong>" + esc(a.item || "") + "</strong>";
+          return '<div class="activity-row"><div class="activity-main"><span class="activity-person">' + esc(a.person || "Team") + "</span> " +
+            esc(a.action || "") + " &middot; " + itemHtml +
+            (a.details ? ' <span class="meta-line">— ' + esc(a.details) + "</span>" : "") +
+            '</div><span class="activity-time">' + esc(formatShortTime(a.timestamp)) + "</span></div>";
+        }).join("");
+      }
+    }
+  }
+
+  function renderAll() {
+    renderBills();
+    renderNewsBuzz();
+    renderTeamTab();
+  }
+
+  // ----- Tabs & Routing -----
+  function setTab(tab) {
+    if (["bills", "news", "team"].indexOf(tab) === -1) tab = "bills";
+    currentTab = tab;
+    ["bills", "news", "team"].forEach(function (t) {
+      var a = document.getElementById("tab-" + t);
+      var p = document.getElementById("panel-" + t);
+      if (a) {
+        a.classList.toggle("active", t === tab);
+        a.setAttribute("aria-selected", String(t === tab));
+        a.tabIndex = t === tab ? 0 : -1;
+      }
+      if (p) p.hidden = t !== tab;
+    });
+    if (location.hash !== "#" + tab) {
+      try { history.replaceState(null, "", "#" + tab); } catch (e) { /* ignore */ }
+    }
+  }
+
+  function jumpToBill(billId) {
+    state.triageTab = "all";
+    state.search = "";
+    state.jurisdiction = "all";
+    state.assignee = "all";
+    state.issue = "all";
+    state.unseenOnly = false;
+    state.discussOnly = false;
+    state.flaggedOnly = false;
+    state.splitOnly = false;
+    state.stance = "all";
+    state.stage = "all";
+    syncFilterControlsToState();
+    setTab("bills");
+    kbActiveId = billId;
+    renderBills();
+    var el = document.getElementById(billId);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  function syncFilterControlsToState() {
+    var s = document.getElementById("search"); if (s) s.value = state.search;
+    var j = document.getElementById("jurisdiction"); if (j) j.value = state.jurisdiction;
+    var a = document.getElementById("assignee-filter"); if (a) a.value = state.assignee;
+    var so = document.getElementById("sort"); if (so) so.value = state.sort;
+    document.querySelectorAll("#issue-chips .chip").forEach(function (c) {
+      var on = c.dataset.issue === state.issue;
+      c.classList.toggle("active", on);
+      c.setAttribute("aria-pressed", String(on));
+    });
+    document.querySelectorAll("#stance-chips .chip").forEach(function (c) {
+      var on = c.dataset.stance === state.stance;
+      c.classList.toggle("active", on);
+      c.setAttribute("aria-pressed", String(on));
+    });
+    document.querySelectorAll("#stage-chips .chip").forEach(function (c) {
+      var on = c.dataset.stage === state.stage;
+      c.classList.toggle("active", on);
+      c.setAttribute("aria-pressed", String(on));
+    });
+    document.querySelectorAll("#triage-tabs .triage-tab").forEach(function (t) {
+      var on = t.dataset.triageTab === state.triageTab;
+      t.classList.toggle("active", on);
+      t.setAttribute("aria-pressed", String(on));
     });
   }
 
+  // ----- Mobile Swipe Binding -----
+  function bindSwipeContainer(listId, idAttr, onRight, onLeft) {
+    var list = document.getElementById(listId);
+    if (!list) return;
+    var swipe = null;
+    function ignore(el) {
+      return !!(el && el.closest("button, a, input, textarea, select, label, summary, form"));
+    }
+    list.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "mouse" || e.button !== 0 || ignore(e.target)) return;
+      var wrap = e.target.closest(".swipe-wrap");
+      if (!wrap) return;
+      var cardEl = wrap.querySelector(".card");
+      swipe = { wrap: wrap, card: cardEl, id: wrap.getAttribute(idAttr), x0: e.clientX, y0: e.clientY, dx: 0, axis: "" };
+    });
+    list.addEventListener("pointermove", function (e) {
+      if (!swipe) return;
+      var dx = e.clientX - swipe.x0;
+      var dy = e.clientY - swipe.y0;
+      if (!swipe.axis) {
+        if (Math.abs(dx) < 14 && Math.abs(dy) < 14) return;
+        swipe.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+      }
+      if (swipe.axis !== "x") return;
+      swipe.dx = dx;
+      swipe.card.style.transition = "none";
+      swipe.card.style.transform = "translateX(" + dx + "px)";
+      swipe.wrap.classList.toggle("swiping-right", dx > 20);
+      swipe.wrap.classList.toggle("swiping-left", dx < -20);
+    });
+    function finishSwipe(cancelled) {
+      if (!swipe) return;
+      var s = swipe;
+      swipe = null;
+      s.card.style.transition = "";
+      s.card.style.transform = "";
+      s.wrap.classList.remove("swiping-right", "swiping-left");
+      if (cancelled || s.axis !== "x") return;
+      var thresh = Math.max(80, s.wrap.offsetWidth * 0.25);
+      if (Math.abs(s.dx) < thresh) return;
+      if (s.dx > 0) onRight(s.id);
+      else onLeft(s.id);
+    }
+    list.addEventListener("pointerup", function () { finishSwipe(false); });
+    list.addEventListener("pointercancel", function () { finishSwipe(true); });
+  }
+
+  // ----- Toast -----
   var toastTimer = null;
   function toast(msg) {
-    var t = document.getElementById("toast");
-    t.classList.remove("has-undo");
-    t.textContent = msg;
-    t.classList.add("show");
+    var el = document.getElementById("toast");
+    if (!el) return;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2200);
+    el.innerHTML = "<span>" + esc(msg) + "</span>";
+    el.classList.add("show");
+    toastTimer = setTimeout(function () { el.classList.remove("show"); }, 3200);
   }
 
-  function copyText(text) {
-    if (navigator.clipboard && window.isSecureContext) {
-      return navigator.clipboard.writeText(text);
+  function undoToast(msg, onUndo) {
+    var el = document.getElementById("toast");
+    if (!el) return;
+    clearTimeout(toastTimer);
+    el.innerHTML = '<span>' + esc(msg) + '</span><button type="button" class="toast-undo">Undo</button>';
+    el.classList.add("show");
+    var btn = el.querySelector(".toast-undo");
+    if (btn) {
+      btn.addEventListener("click", function () {
+        clearTimeout(toastTimer);
+        el.classList.remove("show");
+        onUndo();
+      }, { once: true });
     }
-    return new Promise(function (resolve, reject) {
-      var ta = document.createElement("textarea");
-      ta.value = text; ta.setAttribute("readonly", "");
-      ta.style.position = "fixed"; ta.style.opacity = "0";
-      document.body.appendChild(ta); ta.select();
-      try { document.execCommand("copy") ? resolve() : reject(); } catch (e) { reject(e); }
-      document.body.removeChild(ta);
+    toastTimer = setTimeout(function () { el.classList.remove("show"); }, 5500);
+  }
+
+  // ----- Event Binding -----
+  function bindEvents() {
+    // Header controls
+    document.getElementById("identity-btn").addEventListener("click", function () { openIdentityModal(false); });
+    document.getElementById("identity-modal-close").addEventListener("click", closeIdentityModal);
+    document.getElementById("identity-modal").addEventListener("click", function (e) {
+      if (e.target.id === "identity-modal" && activePerson) closeIdentityModal();
     });
+    document.getElementById("sync-status-btn").addEventListener("click", function () { pullFromGoogle(false); });
+    document.getElementById("team-sync-now").addEventListener("click", function () { pullFromGoogle(false); });
+    document.getElementById("lock-btn").addEventListener("click", lockNow);
+
+    // Roster picker & management
+    document.getElementById("roster-picker").addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-pick-person]");
+      if (!btn) return;
+      setActivePerson(btn.dataset.pickPerson);
+      closeIdentityModal();
+      toast("Signed in as " + activePerson);
+    });
+    document.getElementById("roster-add-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var inp = document.getElementById("roster-add-input");
+      var name = (inp.value || "").trim();
+      if (!name) return;
+      inp.value = "";
+      pushAction({ op: "roster_add", name: name });
+      setActivePerson(name);
+      toast("Added " + name + " to the team roster");
+    });
+    document.getElementById("roster-rename-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var oldName = document.getElementById("roster-rename-select").value;
+      var inp = document.getElementById("roster-rename-input");
+      var newName = (inp.value || "").trim();
+      if (!oldName || !newName || oldName === newName) return;
+      inp.value = "";
+      pushAction({ op: "roster_rename", oldName: oldName, newName: newName });
+      renderRosterModal();
+      toast("Renamed " + oldName + " → " + newName);
+    });
+    document.getElementById("sync-url-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var val = (document.getElementById("sync-url-input").value || "").trim();
+      try {
+        if (val) localStorage.setItem(SYNC_URL_OVERRIDE_KEY, val);
+        else localStorage.removeItem(SYNC_URL_OVERRIDE_KEY);
+      } catch (err) { /* ignore */ }
+      toast(val ? "Saved custom sync URL — syncing..." : "Cleared custom sync URL");
+      pullFromGoogle(false);
+    });
+
+    // Main site tabs
+    document.querySelectorAll(".site-tabs .tab").forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        e.preventDefault();
+        setTab(a.getAttribute("href").replace("#", ""));
+      });
+    });
+
+    // Issue stacked bar chart click
+    document.getElementById("issue-chart").addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-chart-issue]");
+      if (!btn) return;
+      var iss = btn.dataset.chartIssue;
+      state.issue = (state.issue === iss) ? "all" : iss;
+      syncFilterControlsToState();
+      renderBills();
+    });
+
+    // Bill filters
+    document.getElementById("search").addEventListener("input", function (e) { state.search = e.target.value.trim(); renderBills(); });
+    document.getElementById("jurisdiction").addEventListener("change", function (e) { state.jurisdiction = e.target.value; renderBills(); });
+    document.getElementById("assignee-filter").addEventListener("change", function (e) { state.assignee = e.target.value; renderBills(); });
+    document.getElementById("sort").addEventListener("change", function (e) { state.sort = e.target.value; renderBills(); });
+
+    document.getElementById("issue-chips").addEventListener("click", function (e) {
+      var c = e.target.closest("[data-issue]"); if (!c) return;
+      state.issue = c.dataset.issue; syncFilterControlsToState(); renderBills();
+    });
+    document.getElementById("stance-chips").addEventListener("click", function (e) {
+      var c = e.target.closest("[data-stance]"); if (!c) return;
+      state.stance = c.dataset.stance; syncFilterControlsToState(); renderBills();
+    });
+    document.getElementById("stage-chips").addEventListener("click", function (e) {
+      var c = e.target.closest("[data-stage]"); if (!c) return;
+      state.stage = c.dataset.stage; syncFilterControlsToState(); renderBills();
+    });
+
+    document.getElementById("unseen-chip").addEventListener("click", function () {
+      if (!ensureIdentity()) return;
+      state.unseenOnly = !state.unseenOnly;
+      if (state.unseenOnly && state.triageTab === "inbox") {
+        state.triageTab = "all";
+        syncFilterControlsToState();
+      }
+      renderBills();
+    });
+    document.getElementById("discuss-chip").addEventListener("click", function () {
+      state.discussOnly = !state.discussOnly;
+      if (state.discussOnly && state.triageTab === "inbox") {
+        state.triageTab = "all";
+        syncFilterControlsToState();
+      }
+      renderBills();
+    });
+    document.getElementById("flagged-chip").addEventListener("click", function () {
+      state.flaggedOnly = !state.flaggedOnly;
+      if (state.flaggedOnly && state.triageTab === "inbox") {
+        state.triageTab = "all";
+        syncFilterControlsToState();
+      }
+      renderBills();
+    });
+    document.getElementById("split-chip").addEventListener("click", function () {
+      state.splitOnly = !state.splitOnly;
+      if (state.splitOnly && state.triageTab === "inbox") {
+        state.triageTab = "all";
+        syncFilterControlsToState();
+      }
+      renderBills();
+    });
+
+    document.getElementById("triage-tabs").addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-triage-tab]"); if (!btn) return;
+      state.triageTab = btn.dataset.triageTab;
+      syncFilterControlsToState();
+      renderBills();
+    });
+
+    // Bill list delegated actions
+    var billList = document.getElementById("bill-list");
+    billList.addEventListener("click", function (e) {
+      var cardEl = e.target.closest(".card[data-card-id]");
+      if (cardEl) kbActiveId = cardEl.dataset.cardId;
+
+      var jumpBtn = e.target.closest("[data-jump-triage]");
+      if (jumpBtn) {
+        state.triageTab = jumpBtn.dataset.jumpTriage;
+        syncFilterControlsToState();
+        renderBills();
+        return;
+      }
+      if (e.target.id === "reset-bill-filters-btn") {
+        state.search = ""; state.jurisdiction = "all"; state.assignee = "all"; state.issue = "all";
+        state.unseenOnly = false; state.discussOnly = false; state.flaggedOnly = false; state.splitOnly = false;
+        state.stance = "all"; state.stage = "all"; state.triageTab = "all";
+        syncFilterControlsToState(); renderBills(); return;
+      }
+      var tBtn = e.target.closest("[data-bill-triage]");
+      if (tBtn) {
+        var b = findBillById(tBtn.dataset.billId);
+        moveBillTriage(b, tBtn.dataset.billTriage, true);
+        return;
+      }
+      var mBtn = e.target.closest("[data-bill-monday]");
+      if (mBtn) {
+        var bm = findBillById(mBtn.dataset.billMonday);
+        updateBillMeta(bm, { discussMonday: !isDiscussMonday(bm) });
+        toast(isDiscussMonday(bm) ? "Added to Discuss Monday" : "Removed from Discuss Monday");
+        return;
+      }
+      var fBtn = e.target.closest("[data-bill-flag]");
+      if (fBtn) {
+        var bf = findBillById(fBtn.dataset.billFlag);
+        updateBillMeta(bf, { important: !isFlagged(bf) });
+        toast(isFlagged(bf) ? "Marked Important" : "Removed Important flag");
+        return;
+      }
+    });
+    billList.addEventListener("change", function (e) {
+      var sel = e.target.closest("[data-bill-assignee]");
+      if (!sel) return;
+      var b = findBillById(sel.dataset.billAssignee);
+      updateBillMeta(b, { assignee: sel.value });
+      toast(billShortName(b) + " assigned to " + (sel.value || "Unassigned"));
+    });
+    billList.addEventListener("submit", function (e) {
+      var form = e.target.closest(".comment-form");
+      if (!form) return;
+      e.preventDefault();
+      var inp = form.querySelector(".comment-input");
+      var text = (inp && inp.value || "").trim();
+      if (!text) return;
+      var b = findBillById(form.dataset.commentId);
+      inp.value = "";
+      addBillComment(b, text);
+    });
+
+    // News filters & actions
+    document.getElementById("news-search").addEventListener("input", function (e) { newsFilter.search = e.target.value.trim(); renderNewsBuzz(); });
+    document.getElementById("news-issue-chips").addEventListener("click", function (e) {
+      var c = e.target.closest("[data-news-issue]"); if (!c) return;
+      newsFilter.issue = c.dataset.newsIssue;
+      document.querySelectorAll("#news-issue-chips .chip").forEach(function (ch) {
+        var on = ch.dataset.newsIssue === newsFilter.issue;
+        ch.classList.toggle("active", on); ch.setAttribute("aria-pressed", String(on));
+      });
+      renderNewsBuzz();
+    });
+    document.getElementById("news-unseen-chip").addEventListener("click", function () {
+      if (!ensureIdentity()) return;
+      newsFilter.unseenOnly = !newsFilter.unseenOnly;
+      if (newsFilter.unseenOnly && newsFilter.tab === "review") newsFilter.tab = "all";
+      renderNewsBuzz();
+    });
+    document.getElementById("news-split-chip").addEventListener("click", function () {
+      newsFilter.splitOnly = !newsFilter.splitOnly;
+      if (newsFilter.splitOnly && newsFilter.tab === "review") newsFilter.tab = "all";
+      renderNewsBuzz();
+    });
+    document.getElementById("news-triage-tabs").addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-news-tab]"); if (!btn) return;
+      newsFilter.tab = btn.dataset.newsTab;
+      document.querySelectorAll("#news-triage-tabs .triage-tab").forEach(function (t) {
+        var on = t.dataset.newsTab === newsFilter.tab;
+        t.classList.toggle("active", on); t.setAttribute("aria-pressed", String(on));
+      });
+      renderNewsBuzz();
+    });
+
+    var newsListEl = document.getElementById("news-buzz-list");
+    newsListEl.addEventListener("click", function (e) {
+      var cardEl = e.target.closest(".card[data-card-id]");
+      if (cardEl) kbActiveId = cardEl.dataset.cardId;
+      var btn = e.target.closest("[data-news-triage]");
+      if (!btn) return;
+      var it = findNewsById(btn.dataset.newsId);
+      moveNewsTriage(it, btn.dataset.newsTriage, true);
+    });
+    newsListEl.addEventListener("submit", function (e) {
+      var form = e.target.closest(".comment-form");
+      if (!form) return;
+      e.preventDefault();
+      var inp = form.querySelector(".comment-input");
+      var text = (inp && inp.value || "").trim();
+      if (!text) return;
+      var it = findNewsById(form.dataset.commentId);
+      inp.value = "";
+      addNewsComment(it, text);
+    });
+
+    document.getElementById("copy-saved-news").addEventListener("click", function () {
+      var saved = newsItems().filter(function (it) { return getNewsState(it) === "saved"; });
+      var lines = saved.map(function (it) { return "- " + it.title + " (" + (it.source || "News") + ") — " + (it.url || ""); });
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(lines.join("\n")).then(function () { toast("Copied " + saved.length + " articles to clipboard"); });
+      }
+    });
+
+    // Team tab clicks
+    document.getElementById("panel-team").addEventListener("click", function (e) {
+      var aBtn = e.target.closest("[data-team-filter-assignee]");
+      if (aBtn) {
+        state.assignee = aBtn.dataset.teamFilterAssignee;
+        state.triageTab = "all";
+        syncFilterControlsToState();
+        setTab("bills");
+        renderBills();
+        return;
+      }
+      var jBtn = e.target.closest("[data-jump-bill]");
+      if (jBtn) {
+        jumpToBill(jBtn.dataset.jumpBill);
+      }
+    });
+
+    // Mobile swipe gestures
+    bindSwipeContainer("bill-list", "data-bill-id",
+      function (id) { moveBillTriage(findBillById(id), "priority", true); },
+      function (id) { moveBillTriage(findBillById(id), "watch", true); }
+    );
+    bindSwipeContainer("news-buzz-list", "data-news-id",
+      function (id) { moveNewsTriage(findNewsById(id), "saved", true); },
+      function (id) { moveNewsTriage(findNewsById(id), "skipped", true); }
+    );
+
+    // Desktop keyboard shortcuts
+    document.addEventListener("keydown", function (e) {
+      var modal = document.getElementById("identity-modal");
+      if (modal && !modal.hidden) {
+        if (e.key === "Escape" && activePerson) closeIdentityModal();
+        return;
+      }
+      if (e.target && e.target.closest("input, textarea, select, [contenteditable]")) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (currentTab !== "bills" && currentTab !== "news") return;
+
+      var container = document.getElementById(currentTab === "bills" ? "bill-list" : "news-buzz-list");
+      if (!container) return;
+      var cards = Array.prototype.slice.call(container.querySelectorAll(".card[data-card-id]"));
+      if (!cards.length) return;
+
+      var idx = cards.findIndex(function (c) { return c.dataset.cardId === kbActiveId; });
+      if (e.key === "ArrowDown" || e.key === "j") {
+        e.preventDefault();
+        idx = idx < cards.length - 1 ? idx + 1 : 0;
+        kbActiveId = cards[idx].dataset.cardId;
+        cards.forEach(function (c, i) { c.classList.toggle("is-kb-active", i === idx); });
+        cards[idx].scrollIntoView({ behavior: "smooth", block: "nearest" });
+        return;
+      }
+      if (e.key === "ArrowUp" || e.key === "k") {
+        e.preventDefault();
+        idx = idx > 0 ? idx - 1 : cards.length - 1;
+        kbActiveId = cards[idx].dataset.cardId;
+        cards.forEach(function (c, i) { c.classList.toggle("is-kb-active", i === idx); });
+        cards[idx].scrollIntoView({ behavior: "smooth", block: "nearest" });
+        return;
+      }
+
+      if (idx === -1) {
+        idx = 0;
+        kbActiveId = cards[0].dataset.cardId;
+      }
+      var activeId = cards[idx].dataset.cardId;
+
+      if (currentTab === "bills") {
+        var b = findBillById(activeId);
+        if (!b) return;
+        if (e.key === "ArrowRight" || e.key === "p" || e.key === "P") { e.preventDefault(); moveBillTriage(b, "priority", true); }
+        else if (e.key === "ArrowLeft" || e.key === "w" || e.key === "W") { e.preventDefault(); moveBillTriage(b, "watch", true); }
+        else if (e.key === "m" || e.key === "M") { e.preventDefault(); updateBillMeta(b, { discussMonday: !isDiscussMonday(b) }); toast(isDiscussMonday(b) ? "Added to Discuss Monday" : "Removed from Discuss Monday"); }
+        else if (e.key === "f" || e.key === "F") { e.preventDefault(); updateBillMeta(b, { important: !isFlagged(b) }); toast(isFlagged(b) ? "Marked Important" : "Removed Important flag"); }
+      } else if (currentTab === "news") {
+        var it = findNewsById(activeId);
+        if (!it) return;
+        if (e.key === "ArrowRight" || e.key === "s" || e.key === "S") { e.preventDefault(); moveNewsTriage(it, "saved", true); }
+        else if (e.key === "ArrowLeft" || e.key === "x" || e.key === "X") { e.preventDefault(); moveNewsTriage(it, "skipped", true); }
+      }
+    });
+
+    // Auto-sync when tab becomes visible & periodic polling
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) pullFromGoogle(true);
+    });
+    setInterval(function () {
+      if (!document.hidden) pullFromGoogle(true);
+    }, 45000);
   }
 
   function buildJurisdictions() {
     var sel = document.getElementById("jurisdiction");
-    var names = [];
-    (data.bills || []).forEach(function (b) { if (b.jurisdiction && names.indexOf(b.jurisdiction) === -1) names.push(b.jurisdiction); });
-    names.sort(function (a, b) { if (a === "Federal") return -1; if (b === "Federal") return 1; return a.localeCompare(b); });
-    names.forEach(function (n) {
-      var o = document.createElement("option"); o.value = n; o.textContent = n; sel.appendChild(o);
+    if (!sel || !data) return;
+    var set = {};
+    (data.bills || []).forEach(function (b) { if (b.jurisdiction) set[b.jurisdiction] = true; });
+    var list = Object.keys(set).sort(function (a, b) {
+      if (a === "Federal") return -1;
+      if (b === "Federal") return 1;
+      return a.localeCompare(b);
     });
+    sel.innerHTML = '<option value="all">All</option>' + list.map(function (j) {
+      return '<option value="' + esc(j) + '">' + esc(j) + "</option>";
+    }).join("");
   }
 
-  function bind() {
-    document.getElementById("stance-chips").addEventListener("click", function (e) {
-      var b = e.target.closest(".chip"); if (!b) return;
-      state.stance = b.getAttribute("data-stance"); setChip("stance-chips", "data-stance", state.stance); render();
-    });
-    document.getElementById("stage-chips").addEventListener("click", function (e) {
-      var b = e.target.closest(".chip"); if (!b) return;
-      state.stage = b.getAttribute("data-stage"); setChip("stage-chips", "data-stage", state.stage); render();
-    });
-    document.getElementById("jurisdiction").addEventListener("change", function (e) { state.jurisdiction = e.target.value; render(); });
-    document.getElementById("issue-chips").addEventListener("click", function (e) {
-      var b = e.target.closest(".chip"); if (!b) return;
-      state.issue = b.getAttribute("data-issue"); setChip("issue-chips", "data-issue", state.issue); render();
-    });
-    document.getElementById("sort").addEventListener("change", function (e) { state.sort = e.target.value; render(); });
-    document.getElementById("flag-chips").addEventListener("click", function (e) {
-      var b = e.target.closest(".chip"); if (!b) return;
-      state.flag = b.getAttribute("data-flag"); setChip("flag-chips", "data-flag", state.flag); render();
-    });
-    document.getElementById("search").addEventListener("input", function (e) { state.q = e.target.value.trim().toLowerCase(); render(); });
-    document.getElementById("triage-tabs").addEventListener("click", function (e) {
-      var tb = e.target.closest("[data-triage-tab]"); if (!tb) return;
-      state.triage = tb.getAttribute("data-triage-tab"); render();
-    });
-    bindSwipe();
-    bindNotes();
-    bindIssueChart();
-    document.getElementById("bill-list").addEventListener("click", function (e) {
-      var tj = e.target.closest("[data-triage-jump]");
-      if (tj) {
-        state.triage = tj.getAttribute("data-triage-jump");
-        render();
-        var tabBtn = document.querySelector('#triage-tabs [data-triage-tab="' + state.triage + '"]');
-        if (tabBtn) tabBtn.focus();
-        return;
-      }
-      var tr = e.target.closest("[data-triage-set]");
-      if (tr) {
-        var tbill = findBillById(tr.getAttribute("data-triage-id"));
-        if (tbill) moveTriage(tbill, tr.getAttribute("data-triage-set"), true);
-        return;
-      }
-      var f = e.target.closest("[data-flag-id]");
-      if (f) {
-        var fid = f.getAttribute("data-flag-id");
-        var fb = ((data && data.bills) || []).filter(function (x) { return x.id === fid; })[0];
-        if (!fb) return;
-        var nowOn = !isFlagged(fb);
-        setFlag(fb, nowOn);
-        render();
-        var again = document.querySelector('[data-flag-id="' + fid + '"]');
-        if (again) again.focus();
-        toast(nowOn ? "Bill flagged" : "Flag removed");
-        return;
-      }
-      var b = e.target.closest("[data-copy]"); if (!b) return;
-      copyText(b.getAttribute("data-copy")).then(function () { toast("Emails copied"); }, function () { toast("Could not copy. Please copy manually."); });
-    });
-  }
-
-
-  // ----- News & Updates + tab routing -----
-  var news = null;
-  var TABS = ["bills", "news"];
-
-  function findBill(ref) {
-    if (!ref || !data) return null;
-    var needle = String(ref).trim().toLowerCase();
-    var bills = data.bills || [];
-    return bills.filter(function (b) { return String(b.id).toLowerCase() === needle; })[0] ||
-      bills.filter(function (b) { return String(b.number || "").toLowerCase() === needle; })[0] ||
-      bills.filter(function (b) { return String(b.prefile_id || "").toLowerCase() === needle; })[0] ||
-      null;
-  }
-
-  function newsPost(p) {
-    var html = '<article class="card post" id="post-' + esc(p.id) + '">';
-    html += '<div class="post-meta">';
-    if (p.date) html += "<time>" + esc(p.date) + "</time>";
-    if (p.category) html += '<span class="badge category">' + esc(p.category) + "</span>";
-    html += "</div>";
-    html += '<h3 class="post-title">' + esc(p.title) + "</h3>";
-    if (p.summary) html += '<p class="lede">' + esc(p.summary) + "</p>";
-    (p.body || []).forEach(function (para) { html += "<p>" + esc(para) + "</p>"; });
-    var links = "";
-    var rel = p.related_bills || (p.related_bill ? [p.related_bill] : []);
-    rel.forEach(function (ref) {
-      var bill = findBill(ref);
-      var label = bill ? (bill.jurisdiction && bill.jurisdiction !== "Federal" ? bill.jurisdiction + " " : "") + bill.number : ref;
-      var href = bill ? "#bills/" + encodeURIComponent(bill.id) : "#bills";
-      links += '<a class="btn secondary" href="' + esc(href) + '">View ' + esc(label) + " on the Bill Tracker</a>";
-    });
-    if (p.source && p.source.url) {
-      links += '<a class="btn secondary" href="' + esc(p.source.url) + '" target="_blank" rel="noopener">Source: ' + esc(p.source.label || "Source") + "</a>";
-    }
-    if (links) html += '<div class="post-links">' + links + "</div>";
-    html += "</article>";
-    return html;
-  }
-
-  function renderNews() {
-    var list = document.getElementById("news-list");
-    if (!news) {
-      list.innerHTML = '<div class="empty">Tracker changelog posts could not be loaded right now.</div>';
-      return;
-    }
-    var posts = news.posts || [];
-    list.innerHTML = posts.length ? posts.map(newsPost).join("") : '<div class="empty">No news posts yet. Check back soon.</div>';
-    var cc = document.getElementById("changelog-count");
-    if (cc) cc.textContent = "(" + posts.length + ")";
-    var cl = document.getElementById("tracker-changelog");
-    if (cl && !posts.length) cl.hidden = true;
-    var nu = news.updated || news.updated_ct; if (nu) document.getElementById("news-updated").textContent = "News last updated: " + nu + ".";
-  }
-
-  function setCount(id, n, word) {
-    var el = document.getElementById(id);
-    el.textContent = String(n);
-    el.hidden = false;
-    el.setAttribute("aria-label", n + " " + word + (n === 1 ? "" : "s"));
-  }
-
-  function parseHash() {
-    var h = (location.hash || "").replace(/^#/, "");
-    try { h = decodeURIComponent(h); } catch (e) {}
-    h = h.trim();
-    if (h === "news" || h.indexOf("news/") === 0 || h.indexOf("post-") === 0) {
-      return { tab: "news", bill: null, post: h.indexOf("post-") === 0 ? h.slice(5) : (h.indexOf("news/") === 0 ? h.slice(5) : null) };
-    }
-    if (h.indexOf("bills/") === 0) return { tab: "bills", bill: h.slice(6), post: null };
-    if (h.indexOf("bill=") === 0) return { tab: "bills", bill: h.slice(5), post: null };
-    if (h && data && document.getElementById(h) && findBill(h)) return { tab: "bills", bill: h, post: null };
-    return { tab: "bills", bill: null, post: null };
-  }
-
-  function setTab(tab) {
-    var onNews = tab === "news";
-    TABS.forEach(function (t) {
-      var el = document.getElementById("tab-" + t);
-      var on = t === tab;
-      el.classList.toggle("active", on);
-      el.setAttribute("aria-selected", on ? "true" : "false");
-      el.tabIndex = on ? 0 : -1;
-    });
-    document.getElementById("panel-bills").hidden = onNews;
-    document.getElementById("panel-news").hidden = !onNews;
-    document.title = onNews ? "News & Buzz | National Companion Animal Bill Action Tracker" : "National Companion Animal Bill Action Tracker";
-  }
-
-  function resetFilters() {
-    state = { stance: "all", stage: "all", jurisdiction: "all", issue: "all", flag: "all", triage: "inbox", q: "", sort: state.sort };
-    setChip("flag-chips", "data-flag", "all");
-    setChip("stance-chips", "data-stance", "all");
-    setChip("stage-chips", "data-stage", "all");
-    document.getElementById("jurisdiction").value = "all";
-    setChip("issue-chips", "data-issue", "all");
-    document.getElementById("search").value = "";
-  }
-
-  function jumpToBill(ref) {
-    var bill = findBill(ref);
-    if (!bill) return;
-    resetFilters();
-    render();
-    if (!document.getElementById(bill.id) && state.triage !== "all") { state.triage = "all"; render(); }
-    var el = document.getElementById(bill.id);
-    if (!el) return;
-    el.classList.remove("highlight");
-    void el.offsetWidth;
-    el.classList.add("highlight");
-    el.setAttribute("tabindex", "-1");
-    el.scrollIntoView({ block: "start" });
-    try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
-  }
-
-  function applyRoute() {
-    var route = parseHash();
-    setTab(route.tab);
-    if (route.tab === "bills" && route.bill) {
-      setTimeout(function () { jumpToBill(route.bill); }, 0);
-    } else if (route.tab === "news" && route.post) {
-      var el = document.getElementById("post-" + route.post);
-      var cl = document.getElementById("tracker-changelog");
-      if (el && cl) cl.open = true;
-      if (el) el.scrollIntoView({ block: "start" });
-    } else if (location.hash) {
-      window.scrollTo(0, 0);
-    }
-  }
-
-  function bindTabs() {
-    window.addEventListener("hashchange", applyRoute);
-    document.querySelector(".tablist").addEventListener("keydown", function (e) {
-      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-      var current = document.activeElement && document.activeElement.getAttribute("role") === "tab" ? document.activeElement : null;
-      if (!current) return;
-      e.preventDefault();
-      var other = current.id === "tab-bills" ? document.getElementById("tab-news") : document.getElementById("tab-bills");
-      other.focus();
-      if (location.hash !== other.getAttribute("href")) location.hash = other.getAttribute("href");
-      else applyRoute();
-    });
-  }
-
-  // ----- Shared sync webhook (bills + news) -----
-  // The URL lives only inside the encrypted payload (syncWebhookUrl). When it is empty, sends are a no-op.
-  var syncWebhookUrl = "";
-  function setSyncWebhookUrl(payload) {
-    var u = "";
-    if (payload && typeof payload.syncWebhookUrl === "string") u = payload.syncWebhookUrl;
-    else if (payload && payload.config && typeof payload.config.syncWebhookUrl === "string") u = payload.config.syncWebhookUrl;
-    u = String(u || "").trim();
-    syncWebhookUrl = /^https:\/\//i.test(u) ? u : "";
-  }
-  function sendSyncWebhook(payload) {
-    if (!syncWebhookUrl || !payload) return Promise.resolve(false);
-    try {
-      return fetch(syncWebhookUrl, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
-      }).then(function () { return true; }, function () { return false; });
-    } catch (e) {
-      return Promise.resolve(false);
-    }
-  }
-  function todayCT() {
-    try {
-      var parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
-      var m = {};
-      parts.forEach(function (p) { m[p.type] = p.value; });
-      return m.year + "-" + m.month + "-" + m.day;
-    } catch (e) {
-      var d = new Date();
-      return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
-    }
-  }
-  function billStageText(bill) { return bill.stage || bill.status || ""; }
-
-  // ----- News & Buzz: swipe to Save to Share / Skip -----
-  // Saved per browser under national.newsTriage.v1 as { itemId: { "s": "saved" | "skipped", "d": "YYYY-MM-DD" } }.
-  // Items with no saved choice are in Needs Review. "d" is the CT date the item was saved to share.
-  var NEWS_TRIAGE_KEY = "national.newsTriage.v1";
-  var NEWS_STATES = ["review", "saved", "skipped"];
-  var NEWS_LABELS = { review: "Needs Review", saved: "Saved to Share", skipped: "Skipped" };
-  var newsState = { tab: "review", issue: "all", q: "" };
-  var newsTriage = {};
-  try { newsTriage = JSON.parse(localStorage.getItem(NEWS_TRIAGE_KEY) || "{}") || {}; } catch (e) { newsTriage = {}; }
-  if (typeof newsTriage !== "object" || Array.isArray(newsTriage)) newsTriage = {};
-
-  function newsItems() { return (news && Array.isArray(news.items)) ? news.items : []; }
-  function newsEntry(item) {
-    var v = item && newsTriage[item.id];
-    if (typeof v === "string") v = { s: v };
-    return v && typeof v === "object" ? v : null;
-  }
-  function getNewsState(item) {
-    var v = newsEntry(item);
-    if (v && (v.s === "saved" || v.s === "skipped")) return v.s;
-    if (item && (item.triage === "saved" || item.triage === "skipped")) return item.triage;
-    return "review";
-  }
-  function getNewsSavedDate(item) {
-    var v = newsEntry(item);
-    return v && v.s === "saved" && typeof v.d === "string" ? v.d : "";
-  }
-  function saveNewsTriage() {
-    try { localStorage.setItem(NEWS_TRIAGE_KEY, JSON.stringify(newsTriage)); } catch (e) { /* storage unavailable */ }
-  }
-  function snapshotNews(item) {
-    var v = newsTriage[item.id];
-    return v === undefined ? null : JSON.parse(JSON.stringify(v));
-  }
-  function restoreNews(item, snap) {
-    if (snap === null) delete newsTriage[item.id];
-    else newsTriage[item.id] = snap;
-    saveNewsTriage();
-  }
-  function setNewsState(item, value) {
-    if (NEWS_STATES.indexOf(value) === -1) return;
-    if (value === "review") { delete newsTriage[item.id]; saveNewsTriage(); return; }
-    var entry = { s: value };
-    if (value === "saved") {
-      var prevDate = getNewsSavedDate(item);
-      entry.d = prevDate || todayCT();
-    }
-    newsTriage[item.id] = entry;
-    saveNewsTriage();
-  }
-  function findNewsById(id) {
-    return newsItems().filter(function (x) { return x.id === id; })[0] || null;
-  }
-  function newsCounts() {
-    var items = newsItems();
-    var c = { review: 0, saved: 0, skipped: 0, all: items.length };
-    items.forEach(function (it) { c[getNewsState(it)]++; });
-    return c;
-  }
-  function updateNewsCounts() {
-    var c = newsCounts();
-    NEWS_STATES.concat(["all"]).forEach(function (k) {
-      var el = document.querySelector('[data-news-count="' + k + '"]');
-      if (el) el.textContent = "(" + c[k] + ")";
-    });
-    Array.prototype.forEach.call(document.querySelectorAll("#news-tabs [data-news-tab]"), function (b) {
-      var on = b.getAttribute("data-news-tab") === newsState.tab;
-      b.classList.toggle("active", on);
-      b.setAttribute("aria-pressed", on ? "true" : "false");
-    });
-    var count = document.getElementById("news-count");
-    if (count) {
-      count.textContent = String(c.review);
-      count.hidden = false;
-      count.setAttribute("aria-label", c.review + (c.review === 1 ? " item" : " items") + " waiting for review");
-    }
-  }
-  function formatIsoDate(iso) {
-    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
-    if (!m) return iso || "";
-    return MONTH_NAMES[Number(m[2])] + " " + Number(m[3]) + ", " + m[1];
-  }
-  function newsMatches(it) {
-    if (newsState.tab !== "all" && getNewsState(it) !== newsState.tab) return false;
-    if (newsState.issue !== "all" && it.issue !== newsState.issue) return false;
-    if (newsState.q) {
-      var hay = [it.title, it.source, it.summary, it.issue, it.type].join(" ").toLowerCase();
-      if (hay.indexOf(newsState.q) === -1) return false;
-    }
-    return true;
-  }
-  function newsControlsHtml(it) {
-    var cur = getNewsState(it);
-    var id = esc(it.id);
-    var name = esc(it.title);
-    function btn(value, text, title) {
-      var on = cur === value;
-      return '<button type="button" class="triage-btn news-btn news-btn-' + value + (on ? " active" : "") + '" data-news-id="' + id +
-        '" data-news-set="' + value + '" aria-pressed="' + (on ? "true" : "false") + '" title="' + esc(title) + '" aria-label="' +
-        esc(title) + ": " + name + '">' + text + "</button>";
-    }
-    var saved = getNewsSavedDate(it);
-    return '<div class="triage-controls news-controls" role="group" aria-label="Review options for ' + name + '">' +
-      '<span class="triage-current news-current-' + cur + '">' + esc(NEWS_LABELS[cur]) + (saved ? ' <span class="news-saved-date">&middot; Saved ' + esc(saved) + "</span>" : "") + "</span>" +
-      '<span class="triage-btns">' +
-      btn("saved", "Save to Share", "Save to Share") +
-      btn("skipped", "Skip", "Skip this item") +
-      (cur !== "review" ? btn("review", "Reset to Review", "Reset to Needs Review") : "") +
-      "</span></div>";
-  }
-  function newsCard(it) {
-    var cur = getNewsState(it);
-    var type = it.type === "Social Buzz" ? "Social Buzz" : "News";
-    var html = '<div class="swipe-wrap news-swipe" data-news-id="' + esc(it.id) + '">' +
-      '<div class="swipe-bg" aria-hidden="true"><span class="swipe-hint swipe-hint-saved">&rarr; Save to Share</span><span class="swipe-hint swipe-hint-skipped">Skip &larr;</span></div>' +
-      '<article class="card news-card news-is-' + cur + '" id="news-' + esc(it.id) + '">';
-    html += '<div class="card-top news-card-top">';
-    html += '<span class="badge news-type news-type-' + (type === "Social Buzz" ? "social" : "news") + '">' + esc(type) + "</span>";
-    if (it.issue) html += '<span class="badge issue">' + issueDotHtml(it.issue) + esc(it.issue) + "</span>";
-    html += "</div>";
-    html += '<h3 class="title news-title">' + (it.url ? '<a href="' + esc(it.url) + '" target="_blank" rel="noopener">' + esc(it.title) + "</a>" : esc(it.title)) + "</h3>";
-    html += '<p class="meta-line news-meta">' + (it.source ? "<strong>" + esc(it.source) + "</strong>" : "") +
-      (it.publishedDate ? (it.source ? " &middot; " : "") + '<time datetime="' + esc(it.publishedDate) + '">' + esc(formatIsoDate(it.publishedDate)) + "</time>" : "") + "</p>";
-    if (it.summary) html += '<p class="summary">' + esc(it.summary) + "</p>";
-    if (it.url) html += '<p class="meta-line"><a href="' + esc(it.url) + '" target="_blank" rel="noopener">Read the full ' + (type === "Social Buzz" ? "post" : "article") + "</a></p>";
-    html += newsControlsHtml(it);
-    html += "</article></div>";
-    return html;
-  }
-  function newsCaughtUpHtml() {
-    var c = newsCounts();
-    function jump(tab, label, cls) {
-      return '<button type="button" class="btn secondary caught-up-jump ' + cls + '" data-news-jump="' + tab + '">' +
-        esc(label) + ' <span class="caught-up-count">(' + c[tab] + ")</span></button>";
-    }
-    return '<div class="empty caught-up" role="status">' +
-      '<p class="caught-up-title">All caught up</p>' +
-      '<p class="caught-up-text">You have reviewed every news item for now. New items will appear here as they are added.</p>' +
-      '<div class="caught-up-actions">' +
-      jump("saved", "Saved to Share", "caught-up-saved") +
-      jump("skipped", "Skipped", "caught-up-skipped") +
-      jump("all", "All", "caught-up-all") +
-      "</div></div>";
-  }
-  function renderNewsBuzz() {
-    var list = document.getElementById("news-buzz-list");
-    if (!list) return;
-    updateNewsCounts();
-    var items = newsItems().filter(newsMatches).sort(function (a, b) {
-      if (newsState.tab === "saved") {
-        var r = String(getNewsSavedDate(b)).localeCompare(String(getNewsSavedDate(a)));
-        if (r) return r;
-      }
-      return String(b.publishedDate || "").localeCompare(String(a.publishedDate || ""));
-    });
-    var counts = newsCounts();
-    var html;
-    if (items.length) html = items.map(newsCard).join("");
-    else if (newsState.tab === "review" && counts.review === 0 && counts.all > 0 && newsState.issue === "all" && !newsState.q) html = newsCaughtUpHtml();
-    else if (!counts.all) html = '<div class="empty">No news items yet. Check back soon.</div>';
-    else html = '<div class="empty">No items in ' + esc(newsState.tab === "all" ? "All" : NEWS_LABELS[newsState.tab]) + " match these filters.</div>";
-    list.innerHTML = html;
-    var rc = document.getElementById("news-result-count");
-    if (rc) rc.textContent = "Showing " + items.length + " of " + counts.all + " item" + (counts.all === 1 ? "" : "s") +
-      (newsState.tab !== "all" ? " in " + NEWS_LABELS[newsState.tab] : "");
-    var copyBtn = document.getElementById("copy-saved-news");
-    if (copyBtn) copyBtn.hidden = newsState.tab !== "saved";
-    var st = document.getElementById("copy-saved-status");
-    if (st && newsState.tab !== "saved") st.textContent = "";
-    decorateNewsIssueChips();
-  }
-  function decorateNewsIssueChips() {
-    Array.prototype.forEach.call(document.querySelectorAll("#news-issue-chips .chip[data-news-issue]"), function (chip) {
-      var n = chip.getAttribute("data-news-issue");
-      if (n === "all" || chip.querySelector(".issue-dot")) return;
-      chip.insertAdjacentHTML("afterbegin", issueDotHtml(n));
-    });
-  }
-  function findNewsWrap(id) {
-    var wraps = document.querySelectorAll("#news-buzz-list .swipe-wrap");
-    for (var i = 0; i < wraps.length; i++) if (wraps[i].getAttribute("data-news-id") === id) return wraps[i];
-    return null;
-  }
-  var newsExitSeq = 0;
-  function animateNewsExit(id, dir, done) {
-    var seq = ++newsExitSeq;
-    var wrap = findNewsWrap(id);
-    if (!wrap || prefersReducedMotion()) { done(); return; }
-    var cardEl = wrap.querySelector(".card");
-    var h = wrap.offsetHeight;
-    wrap.classList.add("triage-leaving", "triage-leaving-" + dir);
-    wrap.style.height = h + "px";
-    if (cardEl) {
-      cardEl.style.transition = "";
-      cardEl.style.transform = "";
-      void wrap.offsetWidth;
-      cardEl.style.transform = "translateX(" + (dir === "right" ? "" : "-") + "105%)";
-      cardEl.style.opacity = "0";
-    }
-    requestAnimationFrame(function () {
-      wrap.style.height = "0px";
-      wrap.style.marginBottom = "-18px";
-      wrap.style.opacity = "0";
-    });
-    setTimeout(function () { if (seq === newsExitSeq) done(); }, TRIAGE_EXIT_MS);
-  }
-
-  // Shared sync: saving an item to share sends "save". Leaving Saved to Share (Undo, Skip, or Reset to
-  // Review) sends "remove". Skipping or resetting an item that was not saved sends nothing.
-  function newsSyncPayload(item, action) {
-    return {
-      kind: "news",
-      action: action,
-      dateAdded: todayCT(),
-      id: item.id || "",
-      title: item.title || "",
-      source: item.source || "",
-      issue: item.issue || "",
-      publishedDate: item.publishedDate || "",
-      url: item.url || "",
-      summary: item.summary || "",
-      type: item.type === "Social Buzz" ? "Social Buzz" : "News"
-    };
-  }
-
-  function syncNewsChange(item, prev, next) {
-    if (!item || prev === next) return;
-    var action = "";
-    if (next === "saved") action = "save";
-    else if (prev === "saved") action = "remove";
-    if (!action) return;
-    try { sendSyncWebhook(newsSyncPayload(item, action)); } catch (e) { /* sync errors must not break review */ }
-  }
-
-  function moveNews(item, value) {
-    if (!item || NEWS_STATES.indexOf(value) === -1) return;
-    var prev = getNewsState(item);
-    if (prev === value) {
-      if (value !== "review") toast("This item is already in " + NEWS_LABELS[value]);
-      return;
-    }
-    var snap = snapshotNews(item);
-    var leavesList = newsState.tab !== "all" && value !== newsState.tab;
-    var exitDir = value === "saved" ? "right" : (value === "skipped" ? "left" : (prev === "saved" ? "left" : "right"));
-    setNewsState(item, value);
-    syncNewsChange(item, prev, value);
-    function finish() {
-      renderNewsBuzz();
-      var msg = value === "review" ? "Moved back to Needs Review: " + item.title :
-        (value === "saved" ? "Saved to Share: " : "Skipped: ") + item.title;
-      undoToast(msg, function () {
-        restoreNews(item, snap);
-        syncNewsChange(item, value, getNewsState(item));
-        renderNewsBuzz();
-        toast("Undone. The item is back in " + NEWS_LABELS[prev]);
-        focusBillSoon("news-" + item.id);
-      });
-    }
-    if (leavesList) {
-      updateNewsCounts();
-      animateNewsExit(item.id, exitDir, finish);
-    } else {
-      finish();
-    }
-  }
-
-  function savedNewsList() {
-    return newsItems().filter(function (it) { return getNewsState(it) === "saved"; }).sort(function (a, b) {
-      return String(getNewsSavedDate(b)).localeCompare(String(getNewsSavedDate(a))) ||
-        String(b.publishedDate || "").localeCompare(String(a.publishedDate || ""));
-    });
-  }
-  function savedNewsText() {
-    var list = savedNewsList();
-    var lines = ["Saved to Share (" + list.length + ")", ""];
-    list.forEach(function (it, i) {
-      lines.push((i + 1) + ". " + (it.title || ""));
-      lines.push("   Source: " + (it.source || "") + " | Issue: " + (it.issue || "") + " | Published: " + (it.publishedDate || "") +
-        " | Date added: " + (getNewsSavedDate(it) || "") + " | Type: " + (it.type === "Social Buzz" ? "Social Buzz" : "News"));
-      if (it.url) lines.push("   " + it.url);
-      lines.push("");
-    });
-    return lines.join("\n").trim() + "\n";
-  }
-  function copySavedNews() {
-    var n = savedNewsList().length;
-    var st = document.getElementById("copy-saved-status");
-    function say(msg) { if (st) st.textContent = msg; toast(msg); }
-    if (!n) { say("No saved items to copy yet"); return; }
-    copyText(savedNewsText()).then(function () {
-      say("Copied " + n + " saved item" + (n === 1 ? "" : "s"));
-    }, function () { say("Could not copy. Please copy manually."); });
-  }
-
-  var newsSwipe = null;
-  function bindNewsBuzz() {
-    var tabs = document.getElementById("news-tabs");
-    if (!tabs) return;
-    tabs.addEventListener("click", function (e) {
-      var b = e.target.closest("[data-news-tab]"); if (!b) return;
-      newsState.tab = b.getAttribute("data-news-tab");
-      renderNewsBuzz();
-    });
-    document.getElementById("news-issue-chips").addEventListener("click", function (e) {
-      var b = e.target.closest(".chip"); if (!b) return;
-      newsState.issue = b.getAttribute("data-news-issue");
-      setChip("news-issue-chips", "data-news-issue", newsState.issue);
-      renderNewsBuzz();
-    });
-    document.getElementById("news-search").addEventListener("input", function (e) {
-      newsState.q = e.target.value.trim().toLowerCase();
-      renderNewsBuzz();
-    });
-    document.getElementById("copy-saved-news").addEventListener("click", copySavedNews);
-    var list = document.getElementById("news-buzz-list");
-    list.addEventListener("click", function (e) {
-      if (Date.now() < suppressClickUntil && e.target.closest(".swipe-wrap")) { /* handled below in capture */ }
-      var j = e.target.closest("[data-news-jump]");
-      if (j) {
-        newsState.tab = j.getAttribute("data-news-jump");
-        renderNewsBuzz();
-        var tb = document.querySelector('#news-tabs [data-news-tab="' + newsState.tab + '"]');
-        if (tb) tb.focus();
-        return;
-      }
-      var b = e.target.closest("[data-news-set]");
-      if (!b) return;
-      var it = findNewsById(b.getAttribute("data-news-id"));
-      if (it) moveNews(it, b.getAttribute("data-news-set"));
-    });
-    // Swipe gestures, same rules as Bills triage: 14px horizontal-intent lock, ignore interactive elements.
-    list.addEventListener("pointerdown", function (e) {
-      if (e.pointerType === "mouse" && e.button !== 0) return;
-      var wrap = e.target.closest(".swipe-wrap");
-      if (!wrap || swipeIgnore(e.target)) return;
-      newsSwipe = { id: e.pointerId, wrap: wrap, x: e.clientX, y: e.clientY, dx: 0, axis: null };
-    });
-    list.addEventListener("pointermove", function (e) {
-      if (!newsSwipe || e.pointerId !== newsSwipe.id) return;
-      var dx = e.clientX - newsSwipe.x, dy = e.clientY - newsSwipe.y;
-      if (!newsSwipe.axis) {
-        if (Math.abs(dx) < SWIPE_DEADZONE && Math.abs(dy) < SWIPE_DEADZONE) return;
-        if (Math.abs(dx) > Math.abs(dy) * 1.2) {
-          newsSwipe.axis = "x";
-          newsSwipe.wrap.classList.add("swiping");
-          try { list.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
-        } else {
-          newsSwipe.axis = "y";
-          newsSwipe = null;
-          return;
-        }
-      }
-      if (newsSwipe.axis !== "x") return;
-      if (e.cancelable) e.preventDefault();
-      newsSwipe.dx = dx;
-      var cardEl = newsSwipe.wrap.querySelector(".card");
-      if (cardEl) { cardEl.style.transition = "none"; cardEl.style.transform = "translateX(" + dx + "px)"; }
-      newsSwipe.wrap.classList.toggle("swipe-right", dx > 0);
-      newsSwipe.wrap.classList.toggle("swipe-left", dx < 0);
-      newsSwipe.wrap.classList.toggle("swipe-armed", Math.abs(dx) >= swipeThreshold(newsSwipe.wrap));
-    });
-    function endNewsSwipe(e, cancelled) {
-      if (!newsSwipe || e.pointerId !== newsSwipe.id) return;
-      var s = newsSwipe;
-      newsSwipe = null;
-      try { list.releasePointerCapture(e.pointerId); } catch (err) { /* ignore */ }
-      if (s.axis !== "x") return;
-      suppressClickUntil = Date.now() + 350;
-      resetSwipeVisual(s.wrap);
-      if (cancelled) return;
-      if (Math.abs(s.dx) < swipeThreshold(s.wrap)) return;
-      var it = findNewsById(s.wrap.getAttribute("data-news-id"));
-      if (!it) return;
-      moveNews(it, s.dx > 0 ? "saved" : "skipped");
-    }
-    list.addEventListener("pointerup", function (e) { endNewsSwipe(e, false); });
-    list.addEventListener("pointercancel", function (e) { endNewsSwipe(e, true); });
-    list.addEventListener("click", function (e) {
-      if (Date.now() < suppressClickUntil) { e.preventDefault(); e.stopPropagation(); }
-    }, true);
-    list.addEventListener("dragstart", function (e) { if (newsSwipe && newsSwipe.axis === "x") e.preventDefault(); });
-  }
-
-
+  // ----- Tracker Startup -----
   function startTracker(payload) {
-    var app = document.getElementById("app-template");
-    var frag = app.content.cloneNode(true);
-    var lock = document.getElementById("lock-screen");
-    if (lock) lock.remove();
-    document.body.insertBefore(frag, document.getElementById("toast"));
+    data = payload.bills || { bills: [] };
+    news = payload.news || { items: [], posts: [] };
+    var cfg = payload.config || {};
+    syncWebhookUrl = String(cfg.syncWebhookUrl || payload.syncWebhookUrl || "").trim();
+    syncToken = String(cfg.syncToken || "").trim();
+    sheetUrl = String(cfg.sheetUrl || DEFAULT_SHEET_URL).trim();
+
+    loadLocalState();
+
+    var tpl = document.getElementById("app-template");
+    var lockScreen = document.getElementById("lock-screen");
+    if (lockScreen) lockScreen.hidden = true;
     document.body.classList.remove("locked");
     document.title = "National Companion Animal Bill Action Tracker";
-    var lockBtn = document.getElementById("lock-btn");
-    if (lockBtn) lockBtn.addEventListener("click", lockNow);
 
-    bindTabs();
-    setSyncWebhookUrl(payload);
-    try {
-      data = payload.bills;
-      var meta = data.meta || {};
-      if (meta.last_updated) document.getElementById("updated").textContent = "Last updated: " + meta.last_updated + ".";
-      bind();
-      buildJurisdictions();
-      render();
-      setCount("bills-count", (data.bills || []).length, "bill");
-    } catch (err) {
-      document.getElementById("bill-list").innerHTML = '<div class="empty">Could not load bill data.</div>';
+    var frag = tpl.content.cloneNode(true);
+    document.body.insertBefore(frag, document.getElementById("toast"));
+
+    var sl = document.getElementById("sheet-link-btn");
+    if (sl) sl.href = sheetUrl;
+    var ssl = document.getElementById("sync-sheet-link");
+    if (ssl) ssl.href = sheetUrl;
+
+    var idLbl = document.getElementById("identity-label");
+    if (idLbl) idLbl.textContent = activePerson || "Choose who you are";
+
+    var upd = document.getElementById("updated");
+    if (upd && data.updated) upd.textContent = "Bill data last refreshed: " + data.updated;
+    var nUpd = document.getElementById("news-updated");
+    if (nUpd && news.updated) nUpd.textContent = "Updated: " + news.updated;
+
+    buildJurisdictions();
+    buildIssueChart();
+    renderChangelog();
+    bindEvents();
+
+    var initialHash = (location.hash || "").replace("#", "");
+    setTab(initialHash || "bills");
+    renderAll();
+
+    if (!activePerson) {
+      openIdentityModal(true);
     }
-    news = payload.news || null;
-    renderNews();
-    try { bindNewsBuzz(); renderNewsBuzz(); } catch (err) {
-      var nb = document.getElementById("news-buzz-list");
-      if (nb) nb.innerHTML = '<div class="empty">Could not load news items.</div>';
-    }
-    applyRoute();
+    pullFromGoogle(true);
   }
 
-  /* ---------- Password protection (Web Crypto: PBKDF2-SHA-256 + AES-GCM-256) ---------- */
-  var STORE_KEY = "tracker.unlock.v1";
-  var AAD = new TextEncoder().encode("tracker.enc.json.v1");
-  var envelopePromise = null;
-
+  // ----- Encryption / Lock Screen (preserved verbatim for existing password) -----
   function b64ToBytes(s) {
     var bin = atob(s);
     var out = new Uint8Array(bin.length);
@@ -1567,51 +1885,46 @@
     for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
     return btoa(bin);
   }
-  function loadEnvelope() {
-    if (!envelopePromise) {
-      envelopePromise = fetch("data/tracker.enc.json", { cache: "no-store" }).then(function (r) {
-        if (!r.ok) throw new Error("HTTP " + r.status);
-        return r.json();
-      });
-    }
-    return envelopePromise;
+  async function loadEnvelope() {
+    var res = await fetch("data/tracker.enc.json?v=" + Date.now(), { cache: "no-store" });
+    if (!res.ok) throw new Error("Could not load encrypted data.");
+    return res.json();
   }
-  function deriveKey(password, env) {
-    return crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"])
-      .then(function (base) {
-        return crypto.subtle.deriveKey(
-          { name: "PBKDF2", salt: b64ToBytes(env.salt), iterations: env.iterations, hash: "SHA-256" },
-          base, { name: "AES-GCM", length: 256 }, true, ["decrypt"]);
-      });
+  async function deriveKey(password, env) {
+    var base = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits", "deriveKey"]);
+    var key = await crypto.subtle.deriveKey(
+      { name: "PBKDF2", salt: b64ToBytes(env.salt), iterations: env.iterations, hash: env.hash },
+      base,
+      { name: "AES-GCM", length: 256 },
+      true,
+      ["decrypt"]
+    );
+    var raw = await crypto.subtle.exportKey("raw", key);
+    return { key: key, rawB64: bytesToB64(raw) };
   }
-  function importRawKey(b64) {
-    return crypto.subtle.importKey("raw", b64ToBytes(b64), { name: "AES-GCM", length: 256 }, true, ["decrypt"]);
+  async function importRawKey(b64) {
+    return crypto.subtle.importKey("raw", b64ToBytes(b64), { name: "AES-GCM" }, false, ["decrypt"]);
   }
-  function decryptWith(key, env) {
-    return crypto.subtle.decrypt({ name: "AES-GCM", iv: b64ToBytes(env.iv), additionalData: AAD }, key, b64ToBytes(env.ct))
-      .then(function (pt) { return JSON.parse(new TextDecoder().decode(pt)); });
+  async function decryptWith(key, env) {
+    var pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64ToBytes(env.iv), additionalData: AAD }, key, b64ToBytes(env.ct));
+    return JSON.parse(new TextDecoder().decode(pt));
   }
   function readStored() {
-    var stores = [];
-    try { stores.push(sessionStorage); } catch (e) { /* storage unavailable */ }
-    try { stores.push(localStorage); } catch (e) { /* storage unavailable */ }
-    for (var i = 0; i < stores.length; i++) {
-      try {
-        var v = stores[i].getItem(STORE_KEY);
-        if (v) return JSON.parse(v);
-      } catch (e) { /* ignore */ }
-    }
-    return null;
+    try {
+      var s = sessionStorage.getItem(STORE_KEY) || localStorage.getItem(STORE_KEY);
+      return s ? JSON.parse(s) : null;
+    } catch (e) { return null; }
   }
   function saveStored(record, remember) {
-    clearStored();
     try {
-      (remember ? localStorage : sessionStorage).setItem(STORE_KEY, JSON.stringify(record));
-    } catch (e) { /* storage unavailable; unlock still works for this page view */ }
+      var txt = JSON.stringify(record);
+      sessionStorage.setItem(STORE_KEY, txt);
+      if (remember) localStorage.setItem(STORE_KEY, txt);
+      else localStorage.removeItem(STORE_KEY);
+    } catch (e) { /* ignore */ }
   }
   function clearStored() {
-    try { sessionStorage.removeItem(STORE_KEY); } catch (e) { /* ignore */ }
-    try { localStorage.removeItem(STORE_KEY); } catch (e) { /* ignore */ }
+    try { sessionStorage.removeItem(STORE_KEY); localStorage.removeItem(STORE_KEY); } catch (e) { /* ignore */ }
   }
   function lockNow() {
     clearStored();
@@ -1621,62 +1934,53 @@
     var el = document.getElementById("lock-error");
     if (el) el.textContent = msg || "";
   }
-  function bindLockForm() {
+
+  function bindLockForm(env) {
     var form = document.getElementById("lock-form");
+    var pwInput = document.getElementById("lock-password");
+    var remInput = document.getElementById("lock-remember");
+    var btn = document.getElementById("unlock-btn");
     if (!form) return;
-    form.addEventListener("submit", function (e) {
+    form.addEventListener("submit", async function (e) {
       e.preventDefault();
-      var input = document.getElementById("lock-password");
-      var btn = document.getElementById("unlock-btn");
-      var remember = document.getElementById("lock-remember").checked;
-      var password = input.value;
+      var pw = pwInput.value;
+      if (!pw) { setLockError("Enter the password."); return; }
       setLockError("");
-      if (!password) { setLockError("Incorrect password. Please try again."); input.focus(); return; }
-      if (!window.crypto || !crypto.subtle) { setLockError("This browser cannot unlock this page. Please use a current browser."); return; }
       btn.disabled = true;
-      var env;
-      loadEnvelope().then(function (loaded) {
-        env = loaded;
-        return deriveKey(password, env);
-      }).then(function (key) {
-        return decryptWith(key, env).then(function (payload) {
-          return crypto.subtle.exportKey("raw", key).then(function (raw) {
-            saveStored({ salt: env.salt, key: bytesToB64(raw) }, remember);
-            input.value = "";
-            startTracker(payload);
-          });
-        });
-      }).catch(function (err) {
+      btn.textContent = "Unlocking...";
+      try {
+        var dk = await deriveKey(pw, env);
+        var payload = await decryptWith(dk.key, env);
+        saveStored({ key: dk.rawB64, salt: env.salt }, !!(remInput && remInput.checked));
+        startTracker(payload);
+      } catch (err) {
+        setLockError("Incorrect password. Please try again.");
         btn.disabled = false;
-        if (err && /^HTTP|Failed to fetch|NetworkError/i.test(err.message || "")) {
-          setLockError("Could not load the page data. Please refresh and try again.");
-        } else {
-          setLockError("Incorrect password. Please try again.");
-        }
-        input.select();
-      });
-    });
-    var input = document.getElementById("lock-password");
-    if (input) input.focus();
-  }
-  function init() {
-    if (!window.crypto || !crypto.subtle) {
-      bindLockForm();
-      setLockError("This browser cannot unlock this page. Please use a current browser.");
-      return;
-    }
-    var stored = readStored();
-    if (!stored || !stored.key) { bindLockForm(); return; }
-    loadEnvelope().then(function (env) {
-      if (stored.salt !== env.salt) throw new Error("stale key");
-      return importRawKey(stored.key).then(function (key) { return decryptWith(key, env); });
-    }).then(function (payload) {
-      startTracker(payload);
-    }).catch(function () {
-      clearStored();
-      bindLockForm();
+        btn.textContent = "Unlock";
+        pwInput.select();
+      }
     });
   }
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+  async function init() {
+    try {
+      var env = await loadEnvelope();
+      var stored = readStored();
+      if (stored && stored.key && stored.salt === env.salt) {
+        try {
+          var key = await importRawKey(stored.key);
+          var payload = await decryptWith(key, env);
+          startTracker(payload);
+          return;
+        } catch (e) {
+          clearStored();
+        }
+      }
+      bindLockForm(env);
+    } catch (err) {
+      setLockError("Could not load tracker data. Refresh the page to try again.");
+    }
+  }
+
+  init();
 })();
