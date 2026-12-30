@@ -617,11 +617,14 @@ def main():
     seen = existing_keys_from_bills(existing)
     ids = {b.get("id") for b in existing}
 
+    removed_urls = {(x.get("jurisdiction"), x.get("official_url"))
+                    for x in (data.get("meta") or {}).get("removed_by_session_cleanup", [])
+                    if x.get("official_url")}
     new_raw, skipped = [], {"session_or_completed": 0, "existing": 0, "excluded_or_unmatched": 0, "needs_review": 0, "duplicate_candidate": 0}
     review = []
     for ckey in sorted(found):
         c = dict(found[ckey])
-        if not session_filter.candidate_kind(c):
+        if not session_filter.candidate_kind(c) or (c["jurisdiction"], c.get("url")) in removed_urls:
             skipped["session_or_completed"] += 1
             continue
         text = (c.get("title", "") + " " + c.get("match_text", "")).strip()
