@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Protected Access</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="styles.css?v=20261230-unlock">
+  <link rel="stylesheet" href="styles.css?v=20261230-campaign">
 </head>
 <body class="locked">
   <div id="lock-screen" class="lock-screen">
@@ -53,6 +53,8 @@
     <div class="wrap">
       <div class="tablist" role="tablist" aria-label="Site sections">
         <a class="tab active" id="tab-bills" href="#bills" role="tab" aria-controls="panel-bills" aria-selected="true"><span class="tab-label">Bill Tracker</span> <span class="tab-count" id="bills-count" hidden></span></a>
+        <a class="tab" id="tab-hearings" href="#hearings" role="tab" aria-controls="panel-hearings" aria-selected="false" tabindex="-1"><span class="tab-label">Upcoming Hearings</span> <span class="tab-count" id="hearings-count" hidden></span></a>
+        <a class="tab" id="tab-legislators" href="#legislators" role="tab" aria-controls="panel-legislators" aria-selected="false" tabindex="-1"><span class="tab-label">Legislators</span> <span class="tab-count" id="legislators-count" hidden></span></a>
         <a class="tab" id="tab-news" href="#news" role="tab" aria-controls="panel-news" aria-selected="false" tabindex="-1"><span class="tab-label">News &amp; Buzz</span> <span class="tab-count" id="news-count" hidden></span></a>
       </div>
     </div>
@@ -203,6 +205,54 @@
       </details>
     </div>
 
+    <div id="panel-hearings" class="panel" role="tabpanel" aria-labelledby="tab-hearings" hidden>
+      <section class="controls campaign-controls" aria-label="Filter upcoming hearings">
+        <div class="control-row">
+          <div class="control grow">
+            <label for="hearings-state">State</label>
+            <select id="hearings-state"><option value="all">All states</option></select>
+          </div>
+          <label class="toggle-label">
+            <input type="checkbox" id="hearings-pw-only" checked>
+            Priority &amp; Watch bills only
+          </label>
+          <div class="alert-status-pill" id="alert-status-pill" title="Status-change email alert digest status"></div>
+        </div>
+      </section>
+      <p id="hearings-result-count" class="result-count" aria-live="polite"></p>
+      <section id="hearings-list" class="campaign-list" aria-label="Upcoming hearings sorted by date"></section>
+    </div>
+
+    <div id="panel-legislators" class="panel" role="tabpanel" aria-labelledby="tab-legislators" hidden>
+      <section class="controls campaign-controls" aria-label="Filter legislator scorecard">
+        <div class="control-row">
+          <div class="control grow">
+            <label for="leg-search">Search legislator or district</label>
+            <input id="leg-search" type="search" placeholder="Name, district, or bill number…">
+          </div>
+          <div class="control">
+            <label for="leg-state">State</label>
+            <select id="leg-state"><option value="all">All states</option></select>
+          </div>
+          <div class="control">
+            <label for="leg-party">Party</label>
+            <select id="leg-party">
+              <option value="all">All</option>
+              <option value="D">Democrat</option>
+              <option value="R">Republican</option>
+              <option value="I">Independent / Other</option>
+            </select>
+          </div>
+          <label class="toggle-label">
+            <input type="checkbox" id="leg-votes-only">
+            With roll-call votes only
+          </label>
+        </div>
+      </section>
+      <p id="legislators-result-count" class="result-count" aria-live="polite"></p>
+      <section id="legislators-list" class="campaign-list" aria-label="Legislator scorecard"></section>
+    </div>
+
     <noscript><p>Please turn on JavaScript to view the bill list and news.</p></noscript>
   </main>
 
@@ -217,6 +267,6 @@
   </template>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=20261230-50state"></script>
+  <script src="app.js?v=20261230-campaign"></script>
 </body>
 </html>

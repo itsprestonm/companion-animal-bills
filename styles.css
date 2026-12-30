@@ -1045,3 +1045,262 @@ main.wrap { padding-top: 20px; padding-bottom: 48px; }
   content-visibility: auto;
   contain-intrinsic-size: auto 340px;
 }
+
+
+/* Campaign features */
+.deadline-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  color: #475569;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  padding: 0.16rem 0.6rem;
+  margin: 0.25rem 0.35rem 0.25rem 0;
+}
+.deadline-note.is-soon {
+  color: #9a3412;
+  background: #fff7ed;
+  border-color: #fdba74;
+}
+.hearing-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #1e40af;
+  background: #eff6ff;
+  border: 1px solid #93c5fd;
+  border-radius: 999px;
+  padding: 0.16rem 0.65rem;
+  margin: 0.25rem 0.35rem 0.25rem 0;
+}
+.bill-campaign-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0.3rem 0 0.2rem;
+}
+.bill-details {
+  margin-top: 0.65rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+  padding: 0.45rem 0.75rem;
+}
+.bill-details > summary {
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #1e293b;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  user-select: none;
+}
+.bill-details > summary::-webkit-details-marker { display: none; }
+.bill-details > summary::after {
+  content: "▸";
+  font-size: 0.85rem;
+  color: #64748b;
+  transition: transform 0.15s ease;
+}
+.bill-details[open] > summary::after { transform: rotate(90deg); }
+.bill-details-summary-meta {
+  font-weight: 400;
+  font-size: 0.8rem;
+  color: #64748b;
+  margin-left: auto;
+  margin-right: 0.35rem;
+}
+.bill-details-body {
+  margin-top: 0.65rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid #e2e8f0;
+  display: grid;
+  gap: 0.75rem;
+}
+.detail-section h4 {
+  margin: 0 0 0.35rem;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #475569;
+}
+.detail-list {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.86rem;
+  color: #1e293b;
+}
+.detail-muted {
+  font-size: 0.82rem;
+  color: #64748b;
+  margin: 0;
+}
+.sponsor-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 0.5rem;
+}
+.sponsor-role {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  padding: 0.06rem 0.4rem;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #334155;
+}
+.sponsor-role.is-primary {
+  background: #dbeafe;
+  color: #1e40af;
+}
+.sponsor-other-bills {
+  font-size: 0.8rem;
+  color: #475569;
+  margin-left: 0.15rem;
+}
+.jump-bill-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #1d4ed8;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.jump-bill-btn:hover { color: #1e3a8a; }
+.roster-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.25rem;
+}
+.roster-chip {
+  font-size: 0.78rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+}
+.roster-chip.is-chair {
+  background: #fef3c7;
+  border-color: #f59e0b;
+  color: #78350f;
+  font-weight: 600;
+}
+.deadline-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 0.4rem;
+  font-size: 0.82rem;
+}
+.deadline-cell {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 0.35rem 0.55rem;
+}
+.deadline-cell strong { display: block; font-size: 0.73rem; color: #64748b; text-transform: uppercase; }
+.vote-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 0.45rem 0.65rem;
+  font-size: 0.84rem;
+}
+.vote-badge {
+  display: inline-block;
+  font-size: 0.73rem;
+  font-weight: 700;
+  padding: 0.08rem 0.45rem;
+  border-radius: 999px;
+  margin-right: 0.35rem;
+}
+.vote-badge.is-pass, .vote-badge.is-yea { background: #dcfce7; color: #166534; }
+.vote-badge.is-fail, .vote-badge.is-nay { background: #fee2e2; color: #991b1b; }
+.vote-badge.is-other { background: #f1f5f9; color: #475569; }
+.campaign-controls .control-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+.toggle-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: #1e293b;
+  padding-bottom: 0.35rem;
+  cursor: pointer;
+}
+.alert-status-pill {
+  margin-left: auto;
+  font-size: 0.78rem;
+  color: #475569;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  padding: 0.25rem 0.7rem;
+}
+.campaign-list {
+  display: grid;
+  gap: 0.85rem;
+}
+.hearing-card, .legislator-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 0.9rem 1.05rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+.hearing-card.is-priority { border-left: 4px solid #16a34a; }
+.hearing-card.is-watch { border-left: 4px solid #d97706; }
+.hearing-head, .leg-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem 0.75rem;
+  margin-bottom: 0.35rem;
+}
+.hearing-date {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #1e40af;
+}
+.leg-name {
+  margin: 0;
+  font-size: 1.02rem;
+  color: #0f172a;
+}
+.leg-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+}
+.leg-stat-pill {
+  background: #f1f5f9;
+  color: #334155;
+  border-radius: 999px;
+  padding: 0.14rem 0.55rem;
+  font-weight: 600;
+}
+.card.is-jump-flash {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}

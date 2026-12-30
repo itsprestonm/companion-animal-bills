@@ -40,6 +40,7 @@ sys.path.insert(0, HERE)
 import monitor  # noqa: E402
 import api_sweep  # noqa: E402
 import session_filter  # noqa: E402
+import campaign_enrich  # noqa: E402
 
 CT = ZoneInfo("America/Chicago")
 OFFICIAL_SOURCES = ["govinfo", "texas", "florida", "missouri", "arkansas", "arizona"]
@@ -687,15 +688,22 @@ def main():
 
     meta_updated = False
     if not args.dry_run:
-        if args.mode in ("sweep", "all"):
-            data.setdefault("meta", {})
-            data["meta"]["coverage"] = "Monitoring 50 states + Congress"
-            data["meta"]["last_sweep"] = stamp_ct
-            meta_updated = True
         if new:
             data["bills"] = existing + new
             data["updated"] = stamp_ct
             data.setdefault("meta", {})["last_updated"] = stamp_ct
+        if args.mode in ("sweep", "all"):
+            data.setdefault("meta", {})
+            data["meta"]["coverage"] = "Monitoring 50 states + Congress"
+            data["meta"]["last_sweep"] = stamp_ct
+            enrich_log = []
+            try:
+                campaign_enrich.enrich_tracker(data, pdir, enrich_log, backfill=args.backfill)
+            except Exception as e:  # noqa: BLE001
+                enrich_log.append("campaign enrich error: %s" % e)
+            for el in enrich_log:
+                print("- " + el)
+            meta_updated = True
         if new or meta_updated:
             tmp = bills_path + ".tmp"
             with open(tmp, "w", encoding="utf-8") as f:

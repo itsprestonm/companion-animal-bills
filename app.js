@@ -41,6 +41,8 @@
     stance: "all", stage: "all", sort: "updated-desc", triageTab: "inbox"
   };
   var newsFilter = { search: "", issue: "all", tab: "review" };
+  var hearingsFilter = { state: "all", pwOnly: true };
+  var legFilter = { search: "", state: "all", party: "all", votesOnly: false };
 
   var ISSUE_ORDER = [
     "Pet-Inclusive Housing", "Vet Access to Care", "Spay/Neuter",
@@ -576,6 +578,437 @@
       '<span class="notes-status" aria-live="polite"></span></div>';
   }
 
+  // ----- Campaign features (hearings, sponsors, committees, deadlines, similar, news, votes, legislators) -----
+  function getCampaign() {
+    return (data && data.meta && data.meta.campaign) || {};
+  }
+
+  function getBillCampaign(billId) {
+    var c = getCampaign();
+    return (c.bills && c.bills[billId]) || {};
+  }
+
+  function getStateDeadlineInfo(jurisdiction) {
+    var c = getCampaign();
+    var sd = c.session_deadlines || {};
+    var st = (sd.states && sd.states[jurisdiction]) || null;
+    if (!st) return null;
+    return { state: st, lastVerified: sd.last_verified || "", source: sd.source || "" };
+  }
+
+  function daysBetweenIso(fromIso, toIso) {
+    if (!fromIso || !toIso) return null;
+    var a = new Date(fromIso + "T12:00:00");
+    var b = new Date(toIso + "T12:00:00");
+    if (isNaN(a.getTime()) || isNaN(b.getTime())) return null;
+    return Math.round((b.getTime() - a.getTime()) / 86400000);
+  }
+
+  function nextDeadlineForBill(bill) {
+    var info = getStateDeadlineInfo(bill.jurisdiction);
+    if (!info) return null;
+    var st = info.state;
+    var today = todayCT();
+    var candidates = [
+      { label: "2027 session convenes", date: st.session_start },
+      { label: "House intro deadline", date: st.intro_house },
+      { label: "Senate intro deadline", date: st.intro_senate },
+      { label: "crossover deadline", date: st.crossover },
+      { label: "session adjournment", date: st.session_end }
+    ];
+    var best = null;
+    for (var i = 0; i < candidates.length; i++) {
+      var d = candidates[i];
+      if (!d.date) continue;
+      var diff = daysBetweenIso(today, d.date);
+      if (diff !== null && diff >= 0) {
+        if (!best || diff < best.days) {
+          best = { label: d.label, date: d.date, days: diff, verified: info.lastVerified };
+        }
+      }
+    }
+    return best;
+  }
+
+  function sponsorOtherBillsMap() {
+    var c = getCampaign();
+    var map = {};
+    (c.legislators || []).forEach(function (l) {
+      map[l.id] = l.sponsored || [];
+    });
+    return map;
+  }
+
+  function campaignStripHtml(bill) {
+    var bc = getBillCampaign(bill.id);
+    var parts = [];
+    var today = todayCT();
+    var upcoming = (bc.hearings || []).filter(function (h) { return !h.date || h.date >= today; });
+    if (upcoming.length) {
+      var h = upcoming[0];
+      parts.push('<span class="hearing-pill">&#128197; Hearing ' + esc(readableDate(h.date) || h.date) +
+        (h.time ? " " + esc(h.time) : "") + (h.committee ? " &middot; " + esc(h.committee) : "") + "</span>");
+    }
+    var nd = nextDeadlineForBill(bill);
+    if (nd) {
+      var soon = nd.days <= 14 ? " is-soon" : "";
+      var dayTxt = nd.days === 0 ? "Today" : (nd.days === 1 ? "1 day" : nd.days + " days");
+      parts.push('<span class="deadline-note' + soon + '" title="Verified ' + esc(nd.verified || "2026-12-30") + '">' +
+        esc(dayTxt) + " until " + esc(nd.label) + " (" + esc(readableDate(nd.date) || nd.date) + ")</span>");
+    }
+    return parts.length ? '<div class="bill-campaign-strip">' + parts.join("") + "</div>" : "";
+  }
+
+  function billDetailsHtml(bill) {
+    var c = getCampaign();
+    var bc = getBillCampaign(bill.id);
+    var sponsors = bc.sponsors || [];
+    var hearings = bc.hearings || [];
+    var committee = bc.committee || null;
+    var roster = (bc.committee_key && c.committees && c.committees[bc.committee_key]) || null;
+    var votes = bc.votes || [];
+    var similar = bc.similar_bills || [];
+    var relNews = bc.related_news || [];
+    var dlInfo = getStateDeadlineInfo(bill.jurisdiction);
+
+    var counts = [];
+    if (sponsors.length) counts.push(sponsors.length + " sponsor" + (sponsors.length === 1 ? "" : "s"));
+    if (committee) counts.push(roster ? "committee + roster" : "committee");
+    if (hearings.length) counts.push(hearings.length + " hearing" + (hearings.length === 1 ? "" : "s"));
+    if (votes.length) counts.push(votes.length + " vote" + (votes.length === 1 ? "" : "s"));
+    if (similar.length) counts.push(similar.length + " similar");
+    if (relNews.length) counts.push(relNews.length + " news");
+    if (dlInfo) counts.push("2027 deadlines");
+    if (!counts.length) return "";
+
+    var otherMap = sponsorOtherBillsMap();
+    var body = "";
+
+    // 1. Hearings
+    if (hearings.length) {
+      body += '<div class="detail-section"><h4>Upcoming hearings &amp; calendar</h4><ul class="detail-list">';
+      hearings.forEach(function (h) {
+        body += "<li><strong>" + esc(readableDate(h.date) || h.date) + (h.time ? " at " + esc(h.time) : "") + "</strong>" +
+          (h.committee ? " &mdash; " + esc(h.committee) : "") +
+          (h.location ? " (" + esc(h.location) + ")" : "") +
+          (h.description && h.description !== h.committee ? " &middot; " + esc(h.description) : "") +
+          "</li>";
+      });
+      body += "</ul></div>";
+    }
+
+    // 2. Sponsors
+    if (sponsors.length) {
+      body += '<div class="detail-section"><h4>Sponsors (' + sponsors.length + ')</h4><ul class="detail-list">';
+      sponsors.forEach(function (sp) {
+        var meta = [sp.party, sp.chamber_role, sp.district ? "Dist. " + sp.district : ""].filter(Boolean).join(" &middot; ");
+        var nameHtml = sp.url
+          ? '<a href="' + esc(sp.url) + '" target="_blank" rel="noopener">' + esc(sp.name) + " &#8599;</a>"
+          : "<strong>" + esc(sp.name) + "</strong>";
+        var others = (otherMap[sp.id] || []).filter(function (ob) { return ob.bill_id !== bill.id; });
+        var othersHtml = "";
+        if (others.length) {
+          othersHtml = '<span class="sponsor-other-bills">Other tracked animal bills: ' +
+            others.slice(0, 5).map(function (ob) {
+              return '<button type="button" class="jump-bill-btn" data-jump-bill="' + esc(ob.bill_id) + '">' + esc(ob.number) + "</button>";
+            }).join(", ") +
+            (others.length > 5 ? " +" + (others.length - 5) + " more" : "") + "</span>";
+        }
+        var roleCls = sp.role === "Primary" ? " is-primary" : "";
+        body += '<li class="sponsor-item"><span class="sponsor-role' + roleCls + '">' + esc(sp.role || "Sponsor") + "</span> " +
+          nameHtml + (meta ? " <span>(" + meta + ")</span>" : "") + " " + othersHtml + "</li>";
+      });
+      body += "</ul></div>";
+    }
+
+    // 3. Committee & Roster
+    if (committee && committee.name) {
+      body += '<div class="detail-section"><h4>Referred committee</h4>';
+      body += '<p class="detail-muted"><strong>' + esc(committee.name) + "</strong>" +
+        (committee.chamber ? " (" + esc(committee.chamber) + ")" : "") + "</p>";
+      if (roster && roster.members && roster.members.length) {
+        body += '<div class="roster-grid">';
+        roster.members.forEach(function (m) {
+          var cls = m.is_chair ? "roster-chip is-chair" : "roster-chip";
+          var lbl = m.name + (m.party ? " (" + m.party + ")" : "") + (m.is_chair ? " — " + (m.role || "Chair") : "");
+          body += '<span class="' + cls + '">' + esc(lbl) + "</span>";
+        });
+        body += "</div>";
+      } else {
+        body += '<p class="detail-muted">Committee member roster not yet published by Open States.</p>';
+      }
+      body += "</div>";
+    }
+
+    // 4. Session Calendar & Deadlines
+    if (dlInfo) {
+      var st = dlInfo.state;
+      body += '<div class="detail-section"><h4>2027 Session calendar &amp; deadlines</h4><div class="deadline-grid">';
+      if (st.session_start) body += '<div class="deadline-cell"><strong>Convenes</strong>' + esc(readableDate(st.session_start) || st.session_start) + "</div>";
+      if (st.intro_house) body += '<div class="deadline-cell"><strong>House Intro</strong>' + esc(readableDate(st.intro_house) || st.intro_house) + "</div>";
+      if (st.intro_senate) body += '<div class="deadline-cell"><strong>Senate Intro</strong>' + esc(readableDate(st.intro_senate) || st.intro_senate) + "</div>";
+      if (st.crossover) body += '<div class="deadline-cell"><strong>Crossover</strong>' + esc(readableDate(st.crossover) || st.crossover) + "</div>";
+      if (st.session_end) body += '<div class="deadline-cell"><strong>Adjournment</strong>' + esc(readableDate(st.session_end) || st.session_end) + "</div>";
+      body += "</div>";
+      var foot = [];
+      if (st.notes) foot.push(st.notes);
+      if (dlInfo.lastVerified) foot.push("Last verified: " + dlInfo.lastVerified);
+      if (foot.length) body += '<p class="detail-muted" style="margin-top:0.35rem">' + esc(foot.join(" · ")) + "</p>";
+      body += "</div>";
+    }
+
+    // 5. Roll-call votes
+    if (votes.length) {
+      body += '<div class="detail-section"><h4>Roll-call votes (' + votes.length + ')</h4>';
+      votes.forEach(function (v) {
+        var bCls = v.passed ? "is-pass" : "is-fail";
+        body += '<div class="vote-card">' +
+          '<span class="vote-badge ' + bCls + '">' + (v.passed ? "Passed" : "Failed") + "</span>" +
+          "<strong>" + esc(readableDate(v.date) || v.date) + "</strong> &mdash; " + esc(v.desc || "Roll-call vote") +
+          " (Yea " + Number(v.yea || 0) + ", Nay " + Number(v.nay || 0) +
+          (v.nv ? ", NV " + Number(v.nv) : "") + (v.absent ? ", Absent " + Number(v.absent) : "") + ")";
+        if (v.records && v.records.length) {
+          body += '<details style="margin-top:0.3rem"><summary class="detail-muted" style="cursor:pointer">Member votes (' + v.records.length + ')</summary><div class="roster-grid">';
+          v.records.forEach(function (r) {
+            var vtxt = (r.vote || "").toLowerCase();
+            var vc = vtxt.indexOf("yea") === 0 ? "is-yea" : (vtxt.indexOf("nay") === 0 ? "is-nay" : "is-other");
+            body += '<span class="roster-chip"><span class="vote-badge ' + vc + '" style="margin-right:0.25rem">' + esc(r.vote) + "</span>" +
+              esc(r.name) + (r.party ? " (" + esc(r.party) + ")" : "") + "</span>";
+          });
+          body += "</div></details>";
+        }
+        body += "</div>";
+      });
+      body += "</div>";
+    }
+
+    // 6. Similar bills in other states
+    if (similar.length) {
+      body += '<div class="detail-section"><h4>Similar bills in other states</h4><ul class="detail-list">';
+      similar.forEach(function (sb) {
+        body += '<li><button type="button" class="jump-bill-btn" data-jump-bill="' + esc(sb.id) + '">' +
+          esc(sb.jurisdiction) + " " + esc(sb.number) + "</button> &mdash; " + esc(sb.title) +
+          ' <span class="detail-muted">(' + Math.round((sb.score || 0) * 100) + "% match)</span></li>";
+      });
+      body += "</ul></div>";
+    }
+
+    // 7. Related news
+    if (relNews.length) {
+      body += '<div class="detail-section"><h4>Related news</h4><ul class="detail-list">';
+      relNews.forEach(function (rn) {
+        body += '<li><a href="' + esc(rn.url) + '" target="_blank" rel="noopener">' + esc(rn.title) + " &#8599;</a>" +
+          ' <span class="detail-muted">&middot; ' + esc(rn.source || "") +
+          (rn.publishedDate ? " &middot; " + esc(rn.publishedDate) : "") +
+          (rn.reason ? " (" + esc(rn.reason) + ")" : "") + "</span></li>";
+      });
+      body += "</ul></div>";
+    }
+
+    return '<details class="bill-details"><summary><span>Campaign details</span>' +
+      '<span class="bill-details-summary-meta">' + esc(counts.join(" · ")) + '</span></summary>' +
+      '<div class="bill-details-body">' + body + "</div></details>";
+  }
+
+  function jumpToBill(billId) {
+    var bill = findBillById(billId);
+    if (!bill) return;
+    var tr = getTriage(bill);
+    state.triageTab = tr;
+    if (!billMatchesFilters(bill)) {
+      state.search = "";
+      state.jurisdiction = "all";
+      state.issue = "all";
+      state.stance = "all";
+      state.stage = "all";
+      state.discussOnly = false;
+      state.flaggedOnly = false;
+      syncFilterControlsToState();
+    }
+    setTab("bills");
+    renderBills();
+    setTimeout(function () {
+      var el = document.getElementById(billId);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        el.classList.add("is-jump-flash");
+        setTimeout(function () { el.classList.remove("is-jump-flash"); }, 1800);
+      }
+    }, 60);
+  }
+
+  function renderHearings() {
+    var listEl = document.getElementById("hearings-list");
+    var countEl = document.getElementById("hearings-result-count");
+    var tabCount = document.getElementById("hearings-count");
+    var alertPill = document.getElementById("alert-status-pill");
+    if (!listEl || !data) return;
+
+    var c = getCampaign();
+    if (alertPill) {
+      var al = c.alerts || {};
+      alertPill.textContent = "Email alerts (" + (al.recipient || "plrmoore@gmail.com") + "): " + (al.status || "ready");
+    }
+
+    var today = todayCT();
+    var rows = [];
+    var statesSet = {};
+    (data.bills || []).forEach(function (bill) {
+      var tr = getTriage(bill);
+      var bc = getBillCampaign(bill.id);
+      (bc.hearings || []).forEach(function (h) {
+        if (h.date && h.date < today) return;
+        statesSet[bill.jurisdiction] = true;
+        rows.push({ bill: bill, triage: tr, hearing: h });
+      });
+    });
+
+    if (tabCount) {
+      tabCount.textContent = String(rows.length);
+      tabCount.hidden = rows.length === 0;
+    }
+
+    var sel = document.getElementById("hearings-state");
+    if (sel && sel.options.length <= 1) {
+      Object.keys(statesSet).sort().forEach(function (st) {
+        var opt = document.createElement("option");
+        opt.value = st;
+        opt.textContent = st;
+        sel.appendChild(opt);
+      });
+    }
+
+    var filtered = rows.filter(function (r) {
+      if (hearingsFilter.pwOnly && r.triage !== "priority" && r.triage !== "watch") return false;
+      if (hearingsFilter.state !== "all" && r.bill.jurisdiction !== hearingsFilter.state) return false;
+      return true;
+    });
+
+    var tierRank = { priority: 0, watch: 1, inbox: 2, donttrack: 3 };
+    filtered.sort(function (a, b) {
+      var da = (a.hearing.date || "9999") + " " + (a.hearing.time || "99:99");
+      var db = (b.hearing.date || "9999") + " " + (b.hearing.time || "99:99");
+      if (da !== db) return da.localeCompare(db);
+      return (tierRank[a.triage] || 9) - (tierRank[b.triage] || 9);
+    });
+
+    if (countEl) {
+      countEl.textContent = filtered.length
+        ? "Showing " + filtered.length + " upcoming hearing" + (filtered.length === 1 ? "" : "s") + "."
+        : "No upcoming hearings scheduled yet.";
+    }
+
+    if (!filtered.length) {
+      listEl.innerHTML = '<div class="hearing-card"><p class="detail-muted">No upcoming committee hearings are currently scheduled for ' +
+        (hearingsFilter.pwOnly ? "Priority or Watch bills" : "tracked bills") +
+        '. Most 2027 prefiled bills receive hearing dates once state sessions convene in January 2027; the daily sweep checks LegiScan calendars and Open States events automatically.</p></div>';
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(function (r) {
+      var b = r.bill, h = r.hearing, tr = r.triage;
+      var cls = "hearing-card" + (tr === "priority" ? " is-priority" : (tr === "watch" ? " is-watch" : ""));
+      return '<article class="' + cls + '">' +
+        '<div class="hearing-head">' +
+          '<span class="hearing-date">' + esc(readableDate(h.date) || h.date) + (h.time ? " &middot; " + esc(h.time) : "") + "</span>" +
+          '<div><span class="badge jurisdiction">' + esc(b.jurisdiction) + "</span> " +
+          '<span class="badge triage-badge triage-badge-' + esc(tr) + '">' + esc(BILL_LABELS[tr] || tr) + "</span></div>" +
+        "</div>" +
+        '<p style="margin:0 0 0.25rem"><strong><button type="button" class="jump-bill-btn" data-jump-bill="' + esc(b.id) + '">' +
+          esc(b.number) + "</button></strong> &mdash; " + esc(b.title) + "</p>" +
+        '<p class="detail-muted">' +
+          (h.committee ? "<strong>Committee:</strong> " + esc(h.committee) : "") +
+          (h.location ? " &middot; <strong>Location:</strong> " + esc(h.location) : "") +
+          (h.source ? " &middot; Source: " + esc(h.source) : "") +
+        "</p></article>";
+    }).join("");
+  }
+
+  function renderLegislators() {
+    var listEl = document.getElementById("legislators-list");
+    var countEl = document.getElementById("legislators-result-count");
+    var tabCount = document.getElementById("legislators-count");
+    if (!listEl || !data) return;
+
+    var c = getCampaign();
+    var all = c.legislators || [];
+    if (tabCount) {
+      tabCount.textContent = String(all.length);
+      tabCount.hidden = all.length === 0;
+    }
+
+    var sel = document.getElementById("leg-state");
+    if (sel && sel.options.length <= 1) {
+      var stSet = {};
+      all.forEach(function (l) { if (l.state) stSet[l.state] = true; });
+      Object.keys(stSet).sort().forEach(function (st) {
+        var opt = document.createElement("option");
+        opt.value = st;
+        opt.textContent = st;
+        sel.appendChild(opt);
+      });
+    }
+
+    var q = (legFilter.search || "").trim().toLowerCase();
+    var filtered = all.filter(function (l) {
+      if (legFilter.state !== "all" && l.state !== legFilter.state) return false;
+      if (legFilter.party !== "all") {
+        var p = (l.party || "").toUpperCase();
+        if (legFilter.party === "D" && p !== "D") return false;
+        if (legFilter.party === "R" && p !== "R") return false;
+        if (legFilter.party === "I" && (p === "D" || p === "R" || !p)) return false;
+      }
+      if (legFilter.votesOnly && !(l.votes && l.votes.length)) return false;
+      if (q) {
+        var hay = [l.name, l.state, l.district, l.chamber_role].concat(
+          (l.sponsored || []).map(function (s) { return s.number + " " + s.title; })
+        ).join(" ").toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+
+    if (countEl) {
+      countEl.textContent = "Showing " + filtered.length + " of " + all.length + " legislator" + (all.length === 1 ? "" : "s") + " across tracked animal bills.";
+    }
+
+    if (!filtered.length) {
+      listEl.innerHTML = '<div class="legislator-card"><p class="detail-muted">No legislators match the current filters.</p></div>';
+      return;
+    }
+
+    listEl.innerHTML = filtered.slice(0, 200).map(function (l) {
+      var meta = [l.state, l.party, l.chamber_role, l.district ? "Dist. " + l.district : ""].filter(Boolean).join(" · ");
+      var nameHtml = l.url
+        ? '<a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.name) + " &#8599;</a>"
+        : esc(l.name);
+      var spHtml = (l.sponsored || []).map(function (s) {
+        return '<li><span class="sponsor-role' + (s.role === "Primary" ? " is-primary" : "") + '">' + esc(s.role) + "</span> " +
+          '<button type="button" class="jump-bill-btn" data-jump-bill="' + esc(s.bill_id) + '">' + esc(s.number) + "</button> &mdash; " +
+          esc(s.title) + "</li>";
+      }).join("");
+      var vtHtml = (l.votes || []).map(function (v) {
+        var vtxt = (v.vote || "").toLowerCase();
+        var vc = vtxt.indexOf("yea") === 0 ? "is-yea" : (vtxt.indexOf("nay") === 0 ? "is-nay" : "is-other");
+        return '<li><span class="vote-badge ' + vc + '">' + esc(v.vote) + "</span> " +
+          '<button type="button" class="jump-bill-btn" data-jump-bill="' + esc(v.bill_id) + '">' + esc(v.number) + "</button> " +
+          esc(readableDate(v.date) || v.date) + " &mdash; " + esc(v.desc) + "</li>";
+      }).join("");
+
+      return '<article class="legislator-card">' +
+        '<div class="leg-head">' +
+          '<div><h3 class="leg-name">' + nameHtml + '</h3><p class="detail-muted">' + esc(meta) + "</p></div>" +
+          '<div class="leg-stats">' +
+            '<span class="leg-stat-pill">' + (l.sponsored ? l.sponsored.length : 0) + " sponsored</span>" +
+            '<span class="leg-stat-pill">' + (l.votes ? l.votes.length : 0) + " votes</span>" +
+          "</div>" +
+        "</div>" +
+        (spHtml ? '<div class="detail-section"><h4>Sponsored bills</h4><ul class="detail-list">' + spHtml + "</ul></div>" : "") +
+        (vtHtml ? '<div class="detail-section" style="margin-top:0.45rem"><h4>Roll-call votes</h4><ul class="detail-list">' + vtHtml + "</ul></div>" : "") +
+      "</article>";
+    }).join("");
+  }
+
   function card(bill) {
     var st = bill.stance || "Watch";
     var tr = getTriage(bill);
@@ -616,6 +1049,8 @@
         esc(bill.official_url_label || "Official bill page") + " &#8599;</a></p>";
     }
     if (bill.stance_note) html += '<p class="meta-line">' + esc(bill.stance_note) + "</p>";
+    html += campaignStripHtml(bill);
+    html += billDetailsHtml(bill);
     html += notesHtml("bill", bill.id, getBillNotes(bill.id));
     html += '</div><aside class="card-rail" aria-label="Bill triage controls">';
     html += '<div><p class="rail-section-label">Triage</p><div class="triage-btn-stack triage-btn-stack-3">' +
@@ -914,14 +1349,17 @@
     if (isEditingNotes()) { renderDeferred = true; return; }
     renderDeferred = false;
     renderBills();
+    renderHearings();
+    renderLegislators();
     renderNewsBuzz();
   }
 
   // ----- Tabs & routing -----
   function setTab(tab) {
-    if (["bills", "news"].indexOf(tab) === -1) tab = "bills";
+    var ALL_TABS = ["bills", "hearings", "legislators", "news"];
+    if (ALL_TABS.indexOf(tab) === -1) tab = "bills";
     currentTab = tab;
-    ["bills", "news"].forEach(function (t) {
+    ALL_TABS.forEach(function (t) {
       var a = document.getElementById("tab-" + t);
       var p = document.getElementById("panel-" + t);
       if (a) {
@@ -935,6 +1373,8 @@
       try { history.replaceState(null, "", "#" + tab); } catch (e) { /* ignore */ }
     }
     if (tab === "bills" && billsDirty) renderBills();
+    if (tab === "hearings") renderHearings();
+    if (tab === "legislators") renderLegislators();
     if (tab === "news") {
       if (newsDirty) renderNewsBuzz();
       var changelog = document.getElementById("news-list");
@@ -1255,6 +1695,25 @@
         setTimeout(function () { if (!isEditingNotes()) renderAll(); }, 0);
       }
     });
+    document.addEventListener("click", function (e) {
+      var jb = e.target && e.target.closest ? e.target.closest("[data-jump-bill]") : null;
+      if (jb) {
+        e.preventDefault();
+        jumpToBill(jb.getAttribute("data-jump-bill"));
+      }
+    });
+    var hs = document.getElementById("hearings-state");
+    if (hs) hs.addEventListener("change", function () { hearingsFilter.state = hs.value; renderHearings(); });
+    var hpw = document.getElementById("hearings-pw-only");
+    if (hpw) hpw.addEventListener("change", function () { hearingsFilter.pwOnly = hpw.checked; renderHearings(); });
+    var ls = document.getElementById("leg-search");
+    if (ls) ls.addEventListener("input", function () { legFilter.search = ls.value; renderLegislators(); });
+    var lst = document.getElementById("leg-state");
+    if (lst) lst.addEventListener("change", function () { legFilter.state = lst.value; renderLegislators(); });
+    var lp = document.getElementById("leg-party");
+    if (lp) lp.addEventListener("change", function () { legFilter.party = lp.value; renderLegislators(); });
+    var lvo = document.getElementById("leg-votes-only");
+    if (lvo) lvo.addEventListener("change", function () { legFilter.votesOnly = lvo.checked; renderLegislators(); });
     window.addEventListener("beforeunload", flushNoteTimers);
     document.addEventListener("visibilitychange", function () {
       if (document.hidden) flushNoteTimers();
