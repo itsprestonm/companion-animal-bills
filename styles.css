@@ -1426,3 +1426,73 @@ main.wrap { padding-top: 20px; padding-bottom: 48px; }
   .cc-tile-abbr { font-size: 0.62rem; }
   .cc-tile-count { font-size: 0.58rem; }
 }
+
+/* Bill positions */
+[hidden].legacy-stance-filter, .position-scope[hidden] { display: none !important; }
+.position-control { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 10px 0; touch-action: pan-y; }
+.position-label { font-size: 0.78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+.position-segments { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--border-strong); border-radius: 8px; overflow: hidden; background: #fff; max-width: 100%; }
+.position-btn { border: 0; border-right: 1px solid var(--border); background: #fff; color: #334155; padding: 6px 11px; min-height: 34px; font: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer; touch-action: manipulation; }
+.position-btn:last-child { border-right: 0; }
+.position-btn:hover:not(:disabled) { background: #f1f5f9; }
+.position-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; z-index: 1; }
+.position-btn.position-opt-support.is-active, .position-btn.position-opt-support.is-active:hover { background: #dcfce7; color: #14532d; box-shadow: inset 0 0 0 1px #16a34a; }
+.position-btn.position-opt-oppose.is-active, .position-btn.position-opt-oppose.is-active:hover { background: #fee2e2; color: #991b1b; box-shadow: inset 0 0 0 1px #dc2626; }
+.position-btn.position-opt-neutral.is-active, .position-btn.position-opt-neutral.is-active:hover { background: #e5e7eb; color: #374151; box-shadow: inset 0 0 0 1px #6b7280; }
+.position-btn.position-opt-undecided.is-active, .position-btn.position-opt-undecided.is-active:hover { background: #fef3c7; color: #854d0e; box-shadow: inset 0 0 0 1px #d97706; }
+.position-btn.position-clear { color: #64748b; font-weight: 500; }
+.position-btn:disabled { opacity: 0.45; cursor: default; }
+.position-control-details .position-label { display: none; }
+.position-control-details { margin: 4px 0; }
+.badge.position-badge, .position-count { border: 1px solid transparent; font-weight: 650; }
+.badge.position-support, .position-count.position-support { background: #dcfce7; color: #14532d; border-color: #86efac; }
+.badge.position-oppose, .position-count.position-oppose { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+.badge.position-neutral, .position-count.position-neutral { background: #e5e7eb; color: #374151; border-color: #cbd5e1; }
+.badge.position-undecided, .position-count.position-undecided { background: #fef3c7; color: #854d0e; border-color: #fcd34d; }
+.badge.position-unset, .position-count.position-unset { background: #fff; color: #526171; border-color: #d8e0e8; }
+.position-scope { margin: 6px 0 0; font-size: 0.82rem; color: var(--muted); }
+.cc-positions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: -4px 0 16px; padding: 10px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+.cc-positions-title { display: flex; flex-direction: column; font-size: 0.9rem; }
+.cc-positions-title span { font-size: 0.75rem; color: var(--muted); }
+.cc-positions-items, .cc-tip-positions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.position-count { border-radius: 999px; padding: 5px 11px; font: inherit; font-size: 0.82rem; cursor: pointer; }
+.position-count:hover { filter: brightness(0.96); }
+.cc-tip-positions { margin-top: 6px; gap: 4px; }
+.cc-tip-positions .badge { font-size: 0.7rem; }
+@media (max-width: 700px) {
+  .position-control { align-items: flex-start; flex-direction: column; gap: 4px; }
+  .position-segments { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); width: 100%; }
+  .position-btn { padding: 4px 1px; min-height: 42px; font-size: 0.72rem; text-align: center; overflow-wrap: anywhere; }
+  .cc-positions { padding: 9px 10px; }
+  .position-count { padding: 5px 8px; font-size: 0.76rem; }
+}
+
+/* Manual bill additions */
+.manual-add-bar { display: flex; justify-content: flex-end; margin-bottom: 12px; }
+.add-bill-btn { margin-top: 0; cursor: pointer; }
+.cc-hero .add-bill-btn { margin-top: 10px; }
+.manual-requests { display: grid; gap: 8px; margin-bottom: 14px; }
+.manual-requests[hidden] { display: none; }
+.manual-request { background: #fff; border: 1px solid var(--border); border-left: 4px solid #d97706; border-radius: 10px; padding: 10px 14px; box-shadow: var(--shadow); }
+.manual-request-done { border-left-color: #15803d; }
+.manual-request-not_found { border-left-color: #b91c1c; }
+.manual-request-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+.manual-request-name { overflow-wrap: anywhere; }
+.manual-request-meta { font-size: 0.82rem; color: var(--muted); margin-top: 3px; overflow-wrap: anywhere; }
+.manual-request-detail { font-size: 0.84rem; margin: 5px 0 0; }
+.manual-request-actions { display: flex; gap: 12px; margin-top: 5px; font-size: 0.82rem; }
+.manual-request-actions:empty { display: none; }
+.badge.manual-badge { background: #ede9fe; color: #5b21b6; border-color: #c4b5fd; }
+.badge.manual-status { background: #f1f5f9; color: #334155; }
+.manual-request-pending .manual-status { background: #fef3c7; color: #854d0e; }
+.manual-request-done .manual-status { background: #dcfce7; color: #14532d; }
+.manual-request-not_found .manual-status { background: #fee2e2; color: #991b1b; }
+.add-bill-dialog { width: min(520px, calc(100% - 24px)); max-height: calc(100dvh - 24px); overflow: auto; border: 1px solid var(--border); border-radius: 14px; padding: 20px; color: var(--ink); background: #fff; box-shadow: 0 20px 60px rgba(15,23,42,.3); }
+.add-bill-dialog::backdrop { background: rgba(15,23,42,.5); }
+.add-bill-dialog h2 { margin: 0 0 6px; font-size: 1.25rem; }
+.add-bill-dialog label { display: block; font-size: .84rem; font-weight: 600; margin: 12px 0 4px; }
+.add-bill-dialog input, .add-bill-dialog select, .add-bill-dialog textarea { display: block; width: 100%; padding: 8px 10px; border: 1px solid var(--border-strong); border-radius: 8px; background: #fff; color: var(--ink); font: inherit; font-size: .92rem; }
+.add-bill-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.add-bill-error { color: #b91c1c; font-size: .85rem; margin: 8px 0; }
+.add-bill-actions { display: flex; justify-content: flex-end; gap: 8px; }
+@media (max-width: 480px) { .add-bill-row { grid-template-columns: 1fr; gap: 0; } }

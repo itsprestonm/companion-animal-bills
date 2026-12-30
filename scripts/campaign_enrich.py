@@ -347,6 +347,9 @@ def _enrich_legiscan(bills, triage_map, state, log, daily_budget=250, run_budget
             continue
         ls_id, chash = pair
         prev = enrich_cache.get(bid)
+        # Preserve details for a manually selected bill from another session or Open States.
+        if b.get("manual_added") and prev and prev.get("bill_id_ls") != ls_id:
+            continue
         if prev and prev.get("bill_id_ls") == ls_id and chash and prev.get("change_hash") == chash:
             continue
         try:

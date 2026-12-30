@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Protected Access</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="styles.css?v=20261230-command">
+  <link rel="stylesheet" href="styles.css?v=20261230-position-manual">
 </head>
 <body class="locked">
   <div id="lock-screen" class="lock-screen">
@@ -67,10 +67,13 @@
         <div>
           <h2 class="cc-title" id="cc-title">Command Center</h2>
           <p class="cc-sub" id="cc-today"></p>
+          <button type="button" class="btn primary add-bill-btn" data-add-bill>+ Add a bill</button>
         </div>
         <div class="cc-stamp" id="cc-stamp" aria-live="polite"></div>
       </section>
+<div class="manual-requests" aria-live="polite" hidden></div>
       <section class="cc-kpis" id="cc-kpis" aria-label="Key numbers"></section>
+      <section class="cc-positions" id="cc-positions" aria-label="Positions on Priority and Watch bills"></section>
       <div class="cc-grid">
         <section class="cc-card cc-calendar-card" aria-labelledby="cc-cal-title">
           <div class="cc-card-head">
@@ -125,6 +128,8 @@
     </div>
 
     <div id="panel-bills" class="panel" role="tabpanel" aria-labelledby="tab-bills">
+      <div class="manual-add-bar"><button type="button" class="btn primary add-bill-btn" data-add-bill>+ Add a bill</button></div>
+      <div class="manual-requests" aria-live="polite" hidden></div>
       <section class="issue-chart" id="issue-chart" aria-labelledby="issue-chart-title">
         <div class="issue-chart-head">
           <h2 class="issue-chart-title" id="issue-chart-title">Bills by issue</h2>
@@ -181,7 +186,19 @@
             <button type="button" class="chip" id="flagged-chip" aria-pressed="false">&#9734; Important (0)</button>
           </div>
         </div>
-        <div class="filter-group">
+        <div class="filter-group filter-wide">
+          <span class="label" id="position-label">Position</span>
+          <div class="chips" role="group" aria-labelledby="position-label" id="position-chips">
+            <button type="button" data-position-filter="all" class="chip active" aria-pressed="true">All</button>
+            <button type="button" data-position-filter="support" class="chip" aria-pressed="false">Support</button>
+            <button type="button" data-position-filter="oppose" class="chip" aria-pressed="false">Oppose</button>
+            <button type="button" data-position-filter="neutral" class="chip" aria-pressed="false">Neutral</button>
+            <button type="button" data-position-filter="undecided" class="chip" aria-pressed="false">Undecided</button>
+            <button type="button" data-position-filter="unset" class="chip" aria-pressed="false">Not set</button>
+          </div>
+          <p class="position-scope" id="position-scope" hidden>Showing only Priority and Watch bills. <button type="button" class="cc-linkbtn" id="position-scope-clear">Remove this limit</button></p>
+        </div>
+        <div class="filter-group legacy-stance-filter" hidden>
           <span class="label" id="stance-label">Stance</span>
           <div class="chips" role="group" aria-labelledby="stance-label" id="stance-chips">
             <button type="button" data-stance="all" class="chip active" aria-pressed="true">All</button>
@@ -209,7 +226,7 @@
         <button type="button" class="triage-tab triage-tab-watch" data-triage-tab="watch" aria-pressed="false"><span class="triage-tab-label">Watch for Movement</span> <span class="triage-tab-count" data-triage-count="watch">(0)</span></button>
         <button type="button" class="triage-tab" data-triage-tab="all" aria-pressed="false"><span class="triage-tab-label">All Bills</span> <span class="triage-tab-count" data-triage-count="all">(0)</span></button>
       </div>
-      <p class="triage-hint triage-hint-desktop">Click <strong>Priority monitoring</strong> or <strong>Watch for movement</strong> on any card. Or click <strong>Don&rsquo;t track</strong> to mark a bill reviewed without tracking it. Keyboard: <kbd>&#8593;</kbd>/<kbd>&#8595;</kbd> select card &middot; <kbd>&#8594;</kbd> Priority &middot; <kbd>&#8592;</kbd> Watch &middot; <kbd>D</kbd> Don&rsquo;t track &middot; <kbd>M</kbd> Discuss Monday &middot; <kbd>F</kbd> Important. Choices sync to your Google Sheet.</p>
+      <p class="triage-hint triage-hint-desktop">Click <strong>Priority monitoring</strong> or <strong>Watch for movement</strong> on any card. Or click <strong>Don&rsquo;t track</strong> to mark a bill reviewed without tracking it. Keyboard: <kbd>&#8593;</kbd>/<kbd>&#8595;</kbd> select card &middot; <kbd>&#8594;</kbd> Priority &middot; <kbd>&#8592;</kbd> Watch &middot; <kbd>D</kbd> Don&rsquo;t track &middot; <kbd>M</kbd> Discuss Monday &middot; <kbd>F</kbd> Important. Position: <kbd>1</kbd> Support &middot; <kbd>2</kbd> Oppose &middot; <kbd>3</kbd> Neutral &middot; <kbd>4</kbd> Undecided &middot; <kbd>0</kbd> Clear. Choices sync to your Google Sheet.</p>
       <p class="triage-hint triage-hint-mobile">Swipe right for <strong>Priority monitoring</strong> or left for <strong>Watch for movement</strong>, or tap <strong>Priority monitoring</strong>, <strong>Watch for movement</strong>, or <strong>Don&rsquo;t track</strong> on each card. Choices sync to your Google Sheet.</p>
 
       <p id="result-count" class="result-count" aria-live="polite"></p>
@@ -316,6 +333,29 @@
       <section id="legislators-list" class="campaign-list" aria-label="Legislator scorecard"></section>
     </div>
 
+    <dialog id="add-bill-dialog" class="add-bill-dialog" aria-labelledby="add-bill-title">
+      <form id="add-bill-form">
+        <h2 id="add-bill-title">Add a bill</h2>
+        <p class="detail-muted">Enter a state and bill number, paste a bill link, or provide both.</p>
+        <label for="add-bill-url">Bill URL</label>
+        <input id="add-bill-url" type="url" maxlength="1500" placeholder="Legislature, Congress.gov, LegiScan, or Open States">
+        <div class="add-bill-row">
+          <div><label for="add-bill-state">State / jurisdiction</label><select id="add-bill-state"></select></div>
+          <div><label for="add-bill-number">Bill number</label><input id="add-bill-number" type="text" maxlength="80" placeholder="HF 12" autocomplete="off"></div>
+        </div>
+        <div class="add-bill-row">
+          <div><label for="add-bill-triage">Triage</label><select id="add-bill-triage"><option value="watch" selected>Watch for movement</option><option value="priority">Priority monitoring</option></select></div>
+          <div><label for="add-bill-position">Position (optional)</label><select id="add-bill-position"><option value="">Not set</option><option value="support">Support</option><option value="oppose">Oppose</option><option value="neutral">Neutral</option><option value="undecided">Undecided</option></select></div>
+        </div>
+        <label for="add-bill-notes">Note (optional)</label>
+        <textarea id="add-bill-notes" rows="3" maxlength="4000"></textarea>
+        <p class="add-bill-error" id="add-bill-error" role="alert"></p>
+        <div class="add-bill-actions">
+          <button type="button" class="btn secondary" id="add-bill-cancel">Cancel</button>
+          <button type="submit" class="btn primary">Add bill</button>
+        </div>
+      </form>
+    </dialog>
     <noscript><p>Please turn on JavaScript to view the bill list and news.</p></noscript>
   </main>
 
@@ -330,6 +370,6 @@
   </template>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=20261230-command"></script>
+  <script src="app.js?v=20261230-position-manual"></script>
 </body>
 </html>

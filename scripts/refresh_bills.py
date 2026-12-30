@@ -41,6 +41,7 @@ import monitor  # noqa: E402
 import api_sweep  # noqa: E402
 import session_filter  # noqa: E402
 import campaign_enrich  # noqa: E402
+import manual_adds  # noqa: E402
 
 CT = ZoneInfo("America/Chicago")
 OFFICIAL_SOURCES = ["govinfo", "texas", "florida", "missouri", "arkansas", "arizona"]
@@ -687,11 +688,27 @@ def main():
         print("  ... and %d more new bills" % (len(new) - 40))
 
     meta_updated = False
+    manual_completions = []
     if not args.dry_run:
         if new:
             data["bills"] = existing + new
             data["updated"] = stamp_ct
             data.setdefault("meta", {})["last_updated"] = stamp_ct
+        # Enable manual lookups in the 30-minute run too if API keys are added later.
+        if args.mode in ("sweep", "all") or os.environ.get("LEGISCAN_API_KEY") or os.environ.get("OPENSTATES_API_KEY"):
+            manual_log = []
+            before_manual = len(data.get("bills", []))
+            try:
+                manual_completions = manual_adds.process(data, pdir, today, manual_log, sys.modules[__name__])
+            except Exception as e:  # noqa: BLE001
+                manual_log.append("manual adds error: " + type(e).__name__)
+            manual_new = data.get("bills", [])[before_manual:]
+            new.extend(manual_new)
+            if manual_new:
+                data["updated"] = stamp_ct
+                data.setdefault("meta", {})["last_updated"] = stamp_ct
+            for line in manual_log:
+                print("- " + line)
         if args.mode in ("sweep", "all"):
             data.setdefault("meta", {})
             data["meta"]["coverage"] = "Monitoring 50 states + Congress"
@@ -710,6 +727,11 @@ def main():
                 json.dump(data, f, indent=2, ensure_ascii=False)
                 f.write("\n")
             os.replace(tmp, bills_path)
+        if manual_completions:
+            completion_log = []
+            manual_adds.complete(manual_completions, pdir, completion_log)
+            for line in completion_log:
+                print("- " + line)
 
     # Safety: existing records must be byte-identical afterwards.
     with open(bills_path, encoding="utf-8") as f:

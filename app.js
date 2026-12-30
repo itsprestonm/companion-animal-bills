@@ -13,6 +13,10 @@
   var LEGACY_FLAGS_KEY = "tracker.flags.v1";
   var LEGACY_NOTES_KEY = "tracker.notes.v1";
   var LEGACY_NEWS_KEY = "national.newsTriage.v1";
+  var PENDING_POSITIONS_KEY = "tracker.pendingPositions.v1";
+  var POSITIONS = ["support", "oppose", "neutral", "undecided"];
+  var POSITION_LABELS = { support: "Support", oppose: "Oppose", neutral: "Neutral", undecided: "Undecided" };
+  var POSITION_KEYS = { "1": "support", "2": "oppose", "3": "neutral", "4": "undecided", "0": "" };
   var SYNC_URL_OVERRIDE_KEY = "tracker.syncUrlOverride.v1";
   var STORE_KEY = "tracker.unlock.v1";
   var AAD = new TextEncoder().encode("tracker.enc.json.v1");
@@ -38,7 +42,7 @@
 
   var state = {
     search: "", jurisdiction: "all", issue: "all", discussOnly: false, flaggedOnly: false,
-    stance: "all", stage: "all", sort: "updated-desc", triageTab: "inbox"
+    stance: "all", position: "all", positionTrackedOnly: false, stage: "all", sort: "updated-desc", triageTab: "inbox"
   };
   var newsFilter = { search: "", issue: "all", tab: "review" };
   var hearingsFilter = { state: "all", pwOnly: true };
@@ -147,7 +151,8 @@
       discussMonday: !!r.discussMonday,
       important: !!r.important,
       notes: notes,
-      notesAt: r.notesAt || ""
+      notesAt: r.notesAt || "",
+      position: normalizePosition(r.position)
     };
   }
   function normalizeNewsRec(articleId, r) {
@@ -228,7 +233,8 @@
     if (lbl) lbl.textContent = text;
     if (btn) {
       var pend = loadPending().length;
-      btn.title = "Click to sync with Google Sheets" + (store.syncedAt ? " · Last synced " + store.syncedAt.replace("T", " ").slice(0, 16) + " CT" : "") + (pend ? " · " + pend + " change(s) waiting to sync" : "");
+      var pendPos = Object.keys(loadPendingPositions()).length;
+      btn.title = "Click to sync with Google Sheets" + (pendPos ? " · " + pendPos + " position change(s) saved on this device, waiting for sheet sync" : "") + (store.syncedAt ? " · Last synced " + store.syncedAt.replace("T", " ").slice(0, 16) + " CT" : "") + (pend ? " · " + pend + " change(s) waiting to sync" : "");
     }
   }
 
@@ -275,6 +281,10 @@
       if (op.discussMonday !== undefined) brec.discussMonday = !!op.discussMonday;
       if (op.important !== undefined) brec.important = !!op.important;
       localMutationAt["bill:" + op.billId] = Math.max(localMutationAt["bill:" + op.billId] || 0, tsMillis(ts));
+    } else if (op.op === "bill_position" && op.billId) {
+      var prec = ensureBillRec(op.billId);
+      prec.position = normalizePosition(op.position);
+      localMutationAt["bill:" + op.billId] = Math.max(localMutationAt["bill:" + op.billId] || 0, tsMillis(ts));
     } else if (op.op === "bill_note" && op.billId) {
       var nrec = ensureBillRec(op.billId);
       nrec.notes = String(op.notes == null ? "" : op.notes);
@@ -307,10 +317,23 @@
       });
       return next;
     }
+    var localBillsBefore = store.bills;
     store.bills = merge(remote.bills, store.bills, "bill:", normalizeBillRec);
+    // Older Apps Script deployments do not return positions; keep the ones saved on this device.
+    if (!supportsPositions(remote)) {
+      Object.keys(localBillsBefore).forEach(function (id) {
+        var lp = localBillsBefore[id] && localBillsBefore[id].position;
+        if (lp) ensureBillRec(id).position = normalizePosition(lp);
+      });
+    }
     store.news = merge(remote.news, store.news, "news:", normalizeNewsRec);
     store.syncedAt = remote.syncedAt || nowCT();
     loadPending().forEach(function (p) { applyOpLocally(p); });
+    var pendingPos = loadPendingPositions();
+    Object.keys(pendingPos).forEach(function (id) { applyOpLocally(pendingPos[id]); });
+    if (Array.isArray(remote.manualAdds)) {
+      saveManualState(remote.manualAdds, loadManualState().queue);
+    }
     saveLocalState();
   }
 
@@ -342,6 +365,26 @@
       list.shift();
       savePending(list);
     }
+    var ids = Object.keys(loadPendingPositions());
+    if (!ids.length) return lastData;
+    // Positions are queued separately so an older deployment never blocks or drops them.
+    if (!lastData || !lastData.bills) lastData = await fetchRemote();
+    if (!lastData || !lastData.ok) throw new Error((lastData && lastData.error) || "Sync error");
+    if (!supportsPositions(lastData)) return lastData;
+    var pending = loadPendingPositions();
+    ids = Object.keys(pending);
+    for (var i = 0; i < ids.length; i++) {
+      var id = ids[i];
+      var op = loadPendingPositions()[id];
+      if (!op) continue;
+      lastData = await postAction(op);
+      if (!supportsPositions(lastData)) break;
+      var current = loadPendingPositions();
+      if (current[id] && (current[id].opId === op.opId)) {
+        delete current[id];
+        savePendingPositions(current);
+      }
+    }
     return lastData;
   }
   async function fetchRemote() {
@@ -360,11 +403,12 @@
         var posted = await flushPending();
         var json = posted && posted.bills ? posted : await fetchRemote();
         if (json && json.ok) {
-          var beforeSync = JSON.stringify([store.bills, store.news]);
+          json = await flushManualAdds(json);
+          var beforeSync = JSON.stringify([store.bills, store.news, loadManualState()]);
           applyRemoteState(json);
           migrateLegacyLocal();
           updateSyncBadge("live", "Synced");
-          if (renderDeferred || beforeSync !== JSON.stringify([store.bills, store.news])) renderAll();
+          if (renderDeferred || beforeSync !== JSON.stringify([store.bills, store.news, loadManualState()])) renderAll();
           if (!silent) toast("Synced with Google Sheets");
         } else {
           throw new Error((json && json.error) || "Sync error");
@@ -503,6 +547,8 @@
     if (state.jurisdiction !== "all" && bill.jurisdiction !== state.jurisdiction) return false;
     if (state.issue !== "all" && bill.issue !== state.issue) return false;
     if (state.stance !== "all" && (bill.stance || "Watch") !== state.stance) return false;
+    if (state.position !== "all" && (getPosition(bill) || "unset") !== state.position) return false;
+    if (state.positionTrackedOnly && getTriage(bill) !== "priority" && getTriage(bill) !== "watch") return false;
     if (state.stage !== "all" && bill.stage !== state.stage) return false;
     if (state.discussOnly && !isDiscussMonday(bill)) return false;
     if (state.flaggedOnly && !isFlagged(bill)) return false;
@@ -679,10 +725,11 @@
     if (similar.length) counts.push(similar.length + " similar");
     if (relNews.length) counts.push(relNews.length + " news");
     if (dlInfo) counts.push("2027 deadlines");
-    if (!counts.length) return "";
+    if (!counts.length) counts.push("position");
 
     var otherMap = sponsorOtherBillsMap();
-    var body = "";
+    var body = '<div class="detail-section"><h4>Position</h4>' + positionControlHtml(bill, "details") +
+      '<p class="detail-muted position-hint">Keyboard on a selected bill: <kbd>1</kbd> Support · <kbd>2</kbd> Oppose · <kbd>3</kbd> Neutral · <kbd>4</kbd> Undecided · <kbd>0</kbd> Clear. Independent of triage.</p></div>';
 
     // 1. Hearings
     if (hearings.length) {
@@ -820,6 +867,8 @@
       state.jurisdiction = "all";
       state.issue = "all";
       state.stance = "all";
+      state.position = "all";
+      state.positionTrackedOnly = false;
       state.stage = "all";
       state.discussOnly = false;
       state.flaggedOnly = false;
@@ -1009,6 +1058,105 @@
     }).join("");
   }
 
+  // ----- Bill positions (independent of triage) -----
+  function normalizePosition(v) {
+    var s = String(v || "").trim().toLowerCase();
+    return POSITIONS.indexOf(s) !== -1 ? s : "";
+  }
+  function getPosition(bill) {
+    var id = typeof bill === "string" ? bill : (bill && bill.id);
+    return (store.bills[id] && normalizePosition(store.bills[id].position)) || "";
+  }
+  function supportsPositions(remote) {
+    return !!(remote && remote.capabilities && remote.capabilities.positions);
+  }
+  function loadPendingPositions() {
+    var p = readJson(PENDING_POSITIONS_KEY, {});
+    return p && typeof p === "object" && !Array.isArray(p) ? p : {};
+  }
+  function savePendingPositions(p) {
+    try { localStorage.setItem(PENDING_POSITIONS_KEY, JSON.stringify(p || {})); } catch (e) { /* ignore */ }
+  }
+  function positionBadgeHtml(bill) {
+    var p = getPosition(bill);
+    return p ? '<span class="badge position-badge position-' + p + '" title="Position: ' + POSITION_LABELS[p] + '">' + POSITION_LABELS[p] + "</span>" : "";
+  }
+  function positionControlHtml(bill, where) {
+    var p = getPosition(bill);
+    var html = '<div class="position-control position-control-' + where + '" role="group" aria-label="Position on ' + esc(bill.jurisdiction + " " + bill.number) + '">' +
+      '<span class="position-label">Position</span><span class="position-segments">';
+    POSITIONS.forEach(function (v, i) {
+      html += '<button type="button" class="position-btn position-opt-' + v + (p === v ? " is-active" : "") + '" data-bill-position="' + v + '" data-bill-id="' + esc(bill.id) + '" data-position-where="' + where + '" aria-pressed="' + (p === v) + '" title="' + POSITION_LABELS[v] + " (keyboard: " + (i + 1) + ')">' + POSITION_LABELS[v] + "</button>";
+    });
+    html += '<button type="button" class="position-btn position-clear" data-bill-position="" data-bill-id="' + esc(bill.id) + '" data-position-where="' + where + '" title="Clear position (keyboard: 0)" aria-label="Clear position"' + (p ? "" : " disabled") + ">Clear</button>";
+    return html + "</span></div>";
+  }
+  function setBillPosition(bill, value) {
+    if (!bill) return;
+    var pos = normalizePosition(value);
+    if (getPosition(bill) === pos) return;
+    var open = Array.prototype.slice.call(document.querySelectorAll(".card[data-card-id]")).filter(function (c) {
+      var d = c.querySelector("details.bill-details");
+      return d && d.open;
+    }).map(function (c) { return c.dataset.cardId; });
+    var op = Object.assign({ op: "bill_position", position: pos }, billPayload(bill));
+    op.timestamp = nowCT();
+    op.opId = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+    applyOpLocally(op);
+    var pending = loadPendingPositions();
+    pending[bill.id] = op;
+    savePendingPositions(pending);
+    renderAll();
+    open.forEach(function (id) {
+      var c = document.getElementById(id);
+      var d = c && c.querySelector("details.bill-details");
+      if (d) d.open = true;
+    });
+    if (currentTab === "bills") {
+      var active = document.getElementById(bill.id);
+      if (active && kbActiveId === bill.id) active.classList.add("is-kb-active");
+    }
+    toast(billShortName(bill) + " → " + (pos ? POSITION_LABELS[pos] : "Position cleared"));
+    if (!getActiveSyncUrl()) { updateSyncBadge("local", "Local"); return; }
+    enqueueSync(async function () {
+      try {
+        var json = await flushPending();
+        if (json && json.ok) {
+          if (json.bills || json.news) applyRemoteState(json);
+          updateSyncBadge("live", "Synced");
+          if (renderDeferred) return;
+          // Re-render only if data could affect the visible position; restore expanded details.
+          var stillOpen = Array.prototype.slice.call(document.querySelectorAll(".card[data-card-id] details.bill-details[open]")).map(function (d) { return d.closest(".card").dataset.cardId; });
+          renderAll();
+          stillOpen.forEach(function (id) {
+            var c = document.getElementById(id);
+            var d = c && c.querySelector("details.bill-details");
+            if (d) d.open = true;
+          });
+        }
+      } catch (err) {
+        updateSyncBadge("waiting", "Saved on this device");
+      }
+    });
+  }
+  function ccCountPositions(list) {
+    var out = { support: 0, oppose: 0, neutral: 0, undecided: 0, unset: 0, total: list.length };
+    list.forEach(function (b) { out[getPosition(b) || "unset"]++; });
+    return out;
+  }
+  function ccRenderPositions() {
+    var el = document.getElementById("cc-positions");
+    if (!el) return;
+    var c = ccCountPositions(((data && data.bills) || []).filter(function (b) {
+      var t = getTriage(b); return t === "priority" || t === "watch";
+    }));
+    el.innerHTML = '<div class="cc-positions-title"><strong>Positions</strong><span>Priority &amp; Watch · ' + c.total + " bill" + (c.total === 1 ? "" : "s") + "</span></div>" +
+      '<div class="cc-positions-items">' + POSITIONS.concat(["unset"]).map(function (p) {
+        var label = p === "unset" ? "Not set" : POSITION_LABELS[p];
+        return '<button type="button" class="position-count position-' + p + '" data-cc-position="' + p + '"><strong>' + c[p] + "</strong> " + label + "</button>";
+      }).join("") + "</div>";
+  }
+
   function card(bill) {
     var st = bill.stance || "Watch";
     var tr = getTriage(bill);
@@ -1029,12 +1177,15 @@
     if (bill.jurisdiction) html += '<span class="badge jurisdiction">' + esc(bill.jurisdiction) + "</span>";
     html += '<h2 class="bill-number">' + esc(bill.number) + "</h2>";
     if (comp) html += '<span class="badge companion">Companion: ' + esc(comp) + "</span>";
-    html += '<span class="badge ' + esc(st.toLowerCase()) + '">' + esc(st) + "</span>";
+    var legacyPlaceholder = st === "Watch" && (!bill.stance_note || /No Support or Oppose position has been set yet/.test(bill.stance_note));
+    if (!legacyPlaceholder) html += '<span class="badge ' + esc(st.toLowerCase()) + '">' + esc(st) + "</span>";
     if (bill.stage) html += '<span class="badge stage">' + esc(bill.stage) + "</span>";
     if (bill.chamber) html += '<span class="badge chamber">' + esc(bill.chamber) + "</span>";
     if (bill.issue) html += '<span class="badge issue">' + issueDotHtml(bill.issue) + esc(bill.issue) + "</span>";
     if (tr !== "inbox") html += '<span class="badge triage-badge triage-badge-' + tr + '">' + esc(BILL_LABELS[tr]) + "</span>";
     if (monday) html += '<span class="badge monday-badge">&#128197; Discuss Monday</span>';
+    html += positionBadgeHtml(bill);
+    if (bill.manual_added) html += '<span class="badge manual-badge">Manually added</span>';
     html += "</div>";
     html += '<h3 class="title">' + esc(bill.title) + "</h3>";
     html += '<p class="summary">' + esc(bill.summary) + "</p>";
@@ -1048,7 +1199,8 @@
       html += '<p class="meta-line"><a href="' + esc(bill.official_url) + '" target="_blank" rel="noopener">' +
         esc(bill.official_url_label || "Official bill page") + " &#8599;</a></p>";
     }
-    if (bill.stance_note) html += '<p class="meta-line">' + esc(bill.stance_note) + "</p>";
+    if (bill.stance_note && !/No Support or Oppose position has been set yet/.test(bill.stance_note)) html += '<p class="meta-line">' + esc(bill.stance_note) + "</p>";
+    html += positionControlHtml(bill, "card");
     html += campaignStripHtml(bill);
     html += billDetailsHtml(bill);
     html += notesHtml("bill", bill.id, getBillNotes(bill.id));
@@ -1498,6 +1650,7 @@
 
   function ccResetBillFilters() {
     state.search = ""; state.jurisdiction = "all"; state.issue = "all"; state.stance = "all"; state.stage = "all";
+    state.position = "all"; state.positionTrackedOnly = false;
     state.discussOnly = false; state.flaggedOnly = false;
   }
   function ccGoBills(triageTab, opts) {
@@ -1507,6 +1660,9 @@
     if (opts.jurisdiction) state.jurisdiction = opts.jurisdiction;
     if (opts.issue) state.issue = opts.issue;
     if (opts.sort) state.sort = opts.sort;
+    if (opts.position) state.position = opts.position;
+    if (opts.trackedOnly) state.positionTrackedOnly = true;
+    updatePositionScope();
     syncFilterControlsToState();
     setTab("bills");
     renderBills();
@@ -1705,9 +1861,10 @@
     var out = {};
     ((data && data.bills) || []).forEach(function (b) {
       var s = b.jurisdiction || "Unknown";
-      var o = out[s] || (out[s] = { total: 0, inbox: 0, priority: 0, watch: 0, donttrack: 0 });
+      var o = out[s] || (out[s] = { total: 0, inbox: 0, priority: 0, watch: 0, donttrack: 0, pos: { support: 0, oppose: 0, neutral: 0, undecided: 0, unset: 0 } });
       o.total++;
       o[getTriage(b)]++;
+      o.pos[getPosition(b) || "unset"]++;
     });
     return out;
   }
@@ -1716,7 +1873,7 @@
     var bg = ccShade(o.total, max);
     var dark = o.total && o.total / Math.max(max, 1) > 0.35;
     return '<button type="button" class="cc-tile' + (o.total ? " has-bills" : "") + (dark ? " is-dark" : "") + '" style="grid-row:' + (row + 1) + ";grid-column:" + (col + 1) + ";background:" + bg + '" ' +
-      'data-cc-state="' + esc(name) + '" data-cc-total="' + o.total + '" data-cc-inbox="' + o.inbox + '" data-cc-priority="' + o.priority + '" data-cc-watch="' + o.watch + '" data-cc-donttrack="' + o.donttrack + '" ' +
+      'data-cc-state="' + esc(name) + '" data-cc-total="' + o.total + '" data-cc-inbox="' + o.inbox + '" data-cc-priority="' + o.priority + '" data-cc-watch="' + o.watch + '" data-cc-donttrack="' + o.donttrack + '" data-cc-positions="' + esc(JSON.stringify(o.pos || { support: 0, oppose: 0, neutral: 0, undecided: 0, unset: 0 })) + '" ' +
       'aria-label="' + esc(name + ": " + o.total + " tracked bills") + '"><span class="cc-tile-abbr">' + abbr + '</span><span class="cc-tile-count">' + (o.total || "") + "</span></button>";
   }
   function ccRenderMap() {
@@ -1745,6 +1902,11 @@
     var d = tile.dataset;
     tip.innerHTML = "<strong>" + esc(d.ccState) + "</strong>: " + d.ccTotal + " bill" + (d.ccTotal === "1" ? "" : "s") +
       "<br>Needs Triage " + d.ccInbox + " · Priority " + d.ccPriority + " · Watch " + d.ccWatch + " · Don&rsquo;t track " + d.ccDonttrack;
+    var pc = {};
+    try { pc = JSON.parse(d.ccPositions || "{}"); } catch (e) { pc = {}; }
+    tip.innerHTML += '<div class="cc-tip-positions">Positions: ' + POSITIONS.concat(["unset"]).map(function (p) {
+      return '<span class="badge position-badge position-' + p + '">' + (p === "unset" ? "Not set" : POSITION_LABELS[p]) + " " + Number(pc[p] || 0) + "</span>";
+    }).join("") + "</div>";
     var card = tile.closest(".cc-map-card").getBoundingClientRect();
     var r = tile.getBoundingClientRect();
     tip.style.left = Math.max(4, Math.min(card.width - 230, r.left - card.left + r.width / 2 - 110)) + "px";
@@ -1774,6 +1936,7 @@
         '<span class="badge jurisdiction">' + esc(b.jurisdiction) + "</span>" +
         '<button type="button" class="jump-bill-btn cc-mover-num" data-jump-bill="' + esc(b.id) + '">' + esc(b.number) + "</button>" +
         (tr === "watch" ? '<span class="badge triage-badge triage-badge-watch">Watch</span>' : "") +
+        positionBadgeHtml(b) +
         (isNew ? '<span class="cc-new-badge">New</span>' : "") +
         '<span class="cc-mover-date">' + esc(d ? readableDate(d) : "") + "</span></div>" +
         '<div class="cc-mover-title">' + esc(b.title) + "</div>" +
@@ -1799,6 +1962,7 @@
     if (!data || !document.getElementById("panel-command")) return;
     ccRenderStamp();
     ccRenderKpis();
+    ccRenderPositions();
     ccRenderCalendar();
     ccRenderNext();
     ccRenderSessions();
@@ -1828,6 +1992,11 @@
     if (mw) mw.addEventListener("change", function () { ccState.moversWatch = mw.checked; ccRenderMovers(); });
     panel.addEventListener("click", function (e) {
       var t = e.target;
+      var posBtn = t.closest("[data-cc-position]");
+      if (posBtn) {
+        ccGoBills("all", { position: posBtn.dataset.ccPosition, trackedOnly: true, sort: "updated-desc" });
+        return;
+      }
       var kpi = t.closest("[data-cc-kpi]");
       if (kpi) {
         var k = kpi.dataset.ccKpi;
@@ -1892,9 +2061,248 @@
     return !!(el && el.classList && el.classList.contains("notes-input"));
   }
   var renderDeferred = false;
+
+  // ----- Manual bill requests -----
+  var MANUAL_KEY = "tracker.manualAdds.v1";
+  var MANUAL_DISMISS_KEY = "tracker.manualAdds.dismissed.v1";
+
+  function loadManualState() {
+    var s = readJson(MANUAL_KEY, {});
+    return { items: Array.isArray(s.items) ? s.items : [], queue: Array.isArray(s.queue) ? s.queue : [] };
+  }
+  function saveManualState(items, queue) {
+    try { localStorage.setItem(MANUAL_KEY, JSON.stringify({ items: items, queue: queue })); } catch (e) { /* ignore */ }
+  }
+  function normalizeManualNumber(value, jur) {
+    var s = String(value || "").trim().toUpperCase();
+    var names = [
+      ["HOUSE FILE", "HF"], ["SENATE FILE", "SF"], ["HOUSE BILL", jur === "Federal" ? "HR" : "HB"],
+      ["SENATE BILL", jur === "Federal" ? "S" : "SB"], ["ASSEMBLY BILL", "AB"],
+      ["LEGISLATIVE BILL", "LB"], ["LEGISLATIVE DOCUMENT", "LD"],
+      ["HOUSE RESOLUTION", "HR"], ["SENATE RESOLUTION", "SR"]
+    ];
+    names.forEach(function (p) { if (s.indexOf(p[0]) === 0) s = p[1] + s.slice(p[0].length); });
+    s = s.replace(/[.\s#_-]+/g, "");
+    var m = s.match(/^([A-Z]{1,8})0*(\d{1,6})([A-Z]?)$/);
+    if (!m) return "";
+    if (jur === "Federal" && m[1] === "HR") return "H.R. " + Number(m[2]) + m[3];
+    if (jur === "Federal" && m[1] === "S") return "S. " + Number(m[2]) + m[3];
+    return m[1] + " " + Number(m[2]) + m[3];
+  }
+  function identifyManualUrl(value) {
+    try {
+      var u = new URL(value);
+      var host = u.hostname.toLowerCase();
+      var parts = decodeURIComponent(u.pathname).split("/").filter(Boolean);
+      var abbr = Object.keys(CC_ABBR).reverse();
+      function stateFor(ab) {
+        return abbr.find(function (n) { return CC_ABBR[n] === String(ab || "").toUpperCase(); }) || "";
+      }
+      if (host === "congress.gov" || host.endsWith(".congress.gov")) {
+        var m = u.pathname.match(/\/bill\/\d+(?:st|nd|rd|th)-congress\/([a-z-]+)\/(\d+)/i);
+        var types = { "house-bill": "HR", "senate-bill": "S", "house-resolution": "HRES", "senate-resolution": "SRES",
+          "house-joint-resolution": "HJRES", "senate-joint-resolution": "SJRES",
+          "house-concurrent-resolution": "HCONRES", "senate-concurrent-resolution": "SCONRES" };
+        return { jurisdiction: "Federal", number: m && types[m[1]] ? normalizeManualNumber(types[m[1]] + m[2], "Federal") : "" };
+      }
+      if ((host.endsWith("legiscan.com") || host.endsWith("openstates.org") || host.endsWith("pluralpolicy.com")) && parts.length) {
+        var jur = stateFor(parts[0]);
+        var idx = parts.indexOf("bill");
+        if (idx < 0) idx = parts.indexOf("text");
+        if (idx >= 0 && parts[idx + 1]) return { jurisdiction: jur, number: normalizeManualNumber(parts[idx + 1], jur) };
+        idx = parts.indexOf("bills");
+        if (idx >= 0 && parts[idx + 2]) return { jurisdiction: jur, number: normalizeManualNumber(parts[idx + 2], jur) };
+        return { jurisdiction: jur, number: "" };
+      }
+    } catch (e) { /* invalid or incomplete URL */ }
+    return { jurisdiction: "", number: "" };
+  }
+
+  async function flushManualAdds(json) {
+    var s = loadManualState();
+    if (!s.queue.length || !json || !json.capabilities || !json.capabilities.manualAdds) return json;
+    while (true) {
+      s = loadManualState();
+      if (!s.queue.length) break;
+      var op = s.queue[0];
+      try {
+        json = await postAction(op);
+      } catch (err) {
+        var message = String((err && err.message) || "");
+        // Validation errors returned by the bridge should not block later requests.
+        if (/^(Invalid|Enter a bill|Missing)/.test(message)) {
+          s = loadManualState();
+          s.items = s.items.map(function (it) {
+            return it.requestId === op.requestId ? Object.assign({}, it, { status: "not_found", details: message }) : it;
+          });
+          s.queue.shift();
+          saveManualState(s.items, s.queue);
+          continue;
+        }
+        throw err;
+      }
+      if (!json.capabilities || !json.capabilities.manualAdds) break;
+      s = loadManualState();
+      s.queue = s.queue.filter(function (q) { return q.queueId !== op.queueId; });
+      saveManualState(Array.isArray(json.manualAdds) ? json.manualAdds : s.items, s.queue);
+    }
+    return json;
+  }
+
+  function manualRequests() {
+    var s = loadManualState();
+    var map = {};
+    s.items.forEach(function (it) { map[it.requestId] = Object.assign({}, it); });
+    s.queue.forEach(function (q) {
+      if (q.op === "manual_add" && !map[q.requestId]) map[q.requestId] = Object.assign({}, q, { status: "pending" });
+      if (map[q.requestId]) {
+        map[q.requestId].unsent = true;
+        if (q.op === "manual_add_retry") map[q.requestId].status = "pending";
+      }
+    });
+    return Object.keys(map).map(function (k) { return map[k]; });
+  }
+
+  function renderManualAdds() {
+    var dismissed = readJson(MANUAL_DISMISS_KEY, []);
+    var list = manualRequests().filter(function (r) { return dismissed.indexOf(r.requestId + ":" + r.status) === -1; }).reverse();
+    var html = list.slice(0, 10).map(function (r) {
+      var bill = r.billId ? findBillById(r.billId) : null;
+      var label = [r.jurisdiction, r.number].filter(Boolean).join(" ") || r.url || "Bill";
+      var status = r.status || "pending";
+      var badge = status === "done" ? (bill ? "Added" : "Found · awaiting publication") :
+        status === "not_found" ? "Not found" : "Pending lookup";
+      var detail = r.details || "";
+      if (status === "pending") {
+        detail = r.unsent
+          ? "Saved on this device. It will be sent to the sheet when the updated sync is available."
+          : (detail || "The tracker will look up this bill during its next 50-state sweep (twice daily).");
+      }
+      return '<div class="manual-request manual-request-' + esc(status) + '" data-manual-request="' + esc(r.requestId) + '">' +
+        '<div class="manual-request-top"><strong class="manual-request-name">' + esc(label) + '</strong>' +
+        '<span class="badge manual-status">' + esc(badge) + '</span></div>' +
+        '<div class="manual-request-meta">' + esc(BILL_LABELS[r.triage] || "Watch for movement") +
+        (r.position ? ' <span class="badge position-badge position-' + esc(normalizePosition(r.position)) + '">' + esc(POSITION_LABELS[normalizePosition(r.position)]) + "</span>" : "") +
+        (r.notes ? " · " + esc(r.notes) : "") + "</div>" +
+        (detail ? '<p class="manual-request-detail">' + esc(detail) + "</p>" : "") +
+        '<div class="manual-request-actions">' +
+        (bill ? '<button type="button" class="cc-linkbtn" data-jump-bill="' + esc(bill.id) + '">Open bill</button>' : "") +
+        (status === "not_found" ? '<button type="button" class="cc-linkbtn" data-manual-retry="' + esc(r.requestId) + '">Retry lookup</button>' : "") +
+        (status !== "pending" ? '<button type="button" class="cc-linkbtn" data-manual-dismiss="' + esc(r.requestId + ":" + status) + '">Dismiss</button>' : "") +
+        "</div></div>";
+    }).join("");
+    document.querySelectorAll(".manual-requests").forEach(function (el) {
+      el.innerHTML = html;
+      el.hidden = !html;
+    });
+  }
+
+  function queueManual(op) {
+    op.queueId = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+    var s = loadManualState();
+    s.queue.push(op);
+    if (op.op === "manual_add") s.items.push(Object.assign({}, op, { status: "pending" }));
+    saveManualState(s.items, s.queue);
+    renderManualAdds();
+    if (getActiveSyncUrl()) pullFromGoogle(true);
+  }
+
+  function bindManualAdds() {
+    var dialog = document.getElementById("add-bill-dialog");
+    var form = document.getElementById("add-bill-form");
+    if (!dialog || !form) return;
+    var jur = document.getElementById("add-bill-state");
+    var num = document.getElementById("add-bill-number");
+    var url = document.getElementById("add-bill-url");
+    var err = document.getElementById("add-bill-error");
+    var states = Object.keys(CC_ABBR).filter(function (n) { return n !== "Federal"; }).sort();
+    jur.innerHTML = '<option value="">From the URL / select a state</option><option value="Federal">Federal</option>' +
+      states.map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + "</option>"; }).join("");
+
+    document.querySelectorAll("[data-add-bill]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        form.reset();
+        err.textContent = "";
+        dialog.showModal();
+        jur.focus();
+      });
+    });
+    document.getElementById("add-bill-cancel").addEventListener("click", function () { dialog.close(); });
+    function applyUrl() {
+      var info = identifyManualUrl(url.value.trim());
+      if (info.jurisdiction && !jur.value) jur.value = info.jurisdiction;
+      if (info.number && !num.value.trim()) num.value = info.number;
+    }
+    url.addEventListener("input", applyUrl);
+    url.addEventListener("change", applyUrl);
+    num.addEventListener("blur", function () {
+      var n = normalizeManualNumber(num.value, jur.value);
+      if (n) num.value = n;
+    });
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      err.textContent = "";
+      applyUrl();
+      var raw = num.value.trim(), link = url.value.trim();
+      var number = normalizeManualNumber(raw, jur.value);
+      if (!raw && !link) { err.textContent = "Enter a bill number or paste a bill URL."; return; }
+      if (raw && !number) { err.textContent = "Enter a bill number such as HF 12 or HB 12."; return; }
+      if (link) {
+        try {
+          var parsed = new URL(link);
+          if (parsed.protocol !== "https:" && parsed.protocol !== "http:") throw new Error("protocol");
+        } catch (ex) { err.textContent = "Paste a valid http or https bill URL."; return; }
+      }
+      var identified = link ? identifyManualUrl(link) : { jurisdiction: "", number: "" };
+      if (identified.jurisdiction && jur.value && identified.jurisdiction !== jur.value) {
+        err.textContent = "The selected jurisdiction does not match the pasted URL."; return;
+      }
+      var compact = function (n) { return String(n || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); };
+      if (number && identified.number && compact(number) !== compact(identified.number)) {
+        err.textContent = "The bill number does not match the pasted URL."; return;
+      }
+      if (number && !jur.value) { err.textContent = "Select the state or Federal for this bill."; return; }
+      var duplicate = manualRequests().some(function (r) {
+        return r.status === "pending" && (
+          (number && r.jurisdiction === jur.value && compact(r.number) === compact(number)) ||
+          (link && r.url === link));
+      });
+      if (duplicate) { err.textContent = "This bill is already waiting for lookup."; return; }
+      queueManual({
+        op: "manual_add",
+        requestId: "ma-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10),
+        requestedAt: nowCT(),
+        jurisdiction: jur.value,
+        number: number,
+        url: link,
+        triage: document.getElementById("add-bill-triage").value === "priority" ? "priority" : "watch",
+        position: normalizePosition(document.getElementById("add-bill-position").value),
+        notes: document.getElementById("add-bill-notes").value.trim()
+      });
+      dialog.close();
+      toast("Bill added to the lookup queue");
+    });
+    document.querySelectorAll(".manual-requests").forEach(function (el) {
+      el.addEventListener("click", function (e) {
+        var retry = e.target.closest("[data-manual-retry]");
+        var dismiss = e.target.closest("[data-manual-dismiss]");
+        if (retry) queueManual({ op: "manual_add_retry", requestId: retry.dataset.manualRetry });
+        if (dismiss) {
+          var d = readJson(MANUAL_DISMISS_KEY, []);
+          d.push(dismiss.dataset.manualDismiss);
+          try { localStorage.setItem(MANUAL_DISMISS_KEY, JSON.stringify(d.slice(-200))); } catch (ex) { /* ignore */ }
+          renderManualAdds();
+        }
+      });
+    });
+    renderManualAdds();
+  }
+
+
   function renderAll() {
     if (isEditingNotes()) { renderDeferred = true; return; }
     renderDeferred = false;
+    renderManualAdds();
     renderBills();
     renderHearings();
     renderLegislators();
@@ -1947,6 +2355,12 @@
       c.classList.toggle("active", on);
       c.setAttribute("aria-pressed", String(on));
     });
+    document.querySelectorAll("#position-chips .chip").forEach(function (c) {
+      var on = c.dataset.positionFilter === state.position;
+      c.classList.toggle("active", on);
+      c.setAttribute("aria-pressed", String(on));
+    });
+    updatePositionScope();
     document.querySelectorAll("#stage-chips .chip").forEach(function (c) {
       var on = c.dataset.stage === state.stage;
       c.classList.toggle("active", on);
@@ -1959,13 +2373,18 @@
     });
   }
 
+  function updatePositionScope() {
+    var el = document.getElementById("position-scope");
+    if (el) el.hidden = !state.positionTrackedOnly;
+  }
+
   // ----- Swipe (touch / pen): right, left, and up for Don't track on bills -----
   function bindSwipeContainer(listId, idAttr, onRight, onLeft, onUp) {
     var list = document.getElementById(listId);
     if (!list) return;
     var swipe = null;
     function ignore(el) {
-      return !!(el && el.closest("button, a, input, textarea, select, label, summary, form"));
+      return !!(el && el.closest("button, a, input, textarea, select, label, summary, form, .position-control"));
     }
     list.addEventListener("pointerdown", function (e) {
       if (e.pointerType === "mouse" || e.button !== 0 || ignore(e.target)) return;
@@ -2060,8 +2479,22 @@
       if (e.target.id === "reset-bill-filters-btn") {
         state.search = ""; state.jurisdiction = "all"; state.issue = "all";
         state.discussOnly = false; state.flaggedOnly = false;
-        state.stance = "all"; state.stage = "all"; state.triageTab = "all";
+        state.stance = "all"; state.position = "all"; state.positionTrackedOnly = false; state.stage = "all"; state.triageTab = "all"; updatePositionScope();
         syncFilterControlsToState(); renderBills(); return;
+      }
+      var pBtn = e.target.closest("[data-bill-position]");
+      if (pBtn) {
+        var pId = pBtn.dataset.billId, pWhere = pBtn.dataset.positionWhere, pVal = pBtn.dataset.billPosition;
+        kbActiveId = pId;
+        setBillPosition(findBillById(pId), pVal);
+        var pCard = document.getElementById(pId);
+        if (pCard) {
+          var restore = Array.prototype.slice.call(pCard.querySelectorAll("[data-bill-position]")).find(function (x) {
+            return x.dataset.positionWhere === pWhere && x.dataset.billPosition === pVal;
+          });
+          if (restore && !restore.disabled) restore.focus({ preventScroll: true });
+        }
+        return;
       }
       var tBtn = e.target.closest("[data-bill-triage]");
       if (tBtn) { moveBillTriage(findBillById(tBtn.dataset.billId), tBtn.dataset.billTriage, true); return; }
@@ -2085,6 +2518,7 @@
   }
 
   function bindEvents() {
+    bindManualAdds();
     document.getElementById("sync-status-btn").addEventListener("click", function () { pullFromGoogle(false); });
     document.getElementById("lock-btn").addEventListener("click", lockNow);
     document.querySelectorAll(".site-tabs .tab").forEach(function (a) {
@@ -2107,6 +2541,13 @@
     document.getElementById("issue-chips").addEventListener("click", function (e) {
       var c = e.target.closest("[data-issue]"); if (!c) return;
       state.issue = c.dataset.issue; syncFilterControlsToState(); renderBills();
+    });
+    document.getElementById("position-chips").addEventListener("click", function (e) {
+      var c = e.target.closest("[data-position-filter]"); if (!c) return;
+      state.position = c.dataset.positionFilter; syncFilterControlsToState(); renderBills();
+    });
+    document.getElementById("position-scope-clear").addEventListener("click", function () {
+      state.positionTrackedOnly = false; updatePositionScope(); renderBills();
     });
     document.getElementById("stance-chips").addEventListener("click", function (e) {
       var c = e.target.closest("[data-stance]"); if (!c) return;
@@ -2132,6 +2573,7 @@
     document.getElementById("triage-tabs").addEventListener("click", function (e) {
       var btn = e.target.closest("[data-triage-tab]"); if (!btn) return;
       state.triageTab = btn.dataset.triageTab;
+      state.positionTrackedOnly = false;
       syncFilterControlsToState();
       renderBills();
     });
@@ -2193,7 +2635,7 @@
 
     // Keyboard shortcuts
     document.addEventListener("keydown", function (e) {
-      if (e.target && e.target.closest("input, textarea, select, [contenteditable]")) return;
+      if (e.target && e.target.closest("input, textarea, select, [contenteditable], dialog")) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (currentTab !== "bills" && currentTab !== "news") return;
       var container = document.getElementById(currentTab === "bills" ? "bill-list" : "news-buzz-list");
@@ -2230,6 +2672,12 @@
         else if (e.key === "ArrowLeft" || e.key === "w" || e.key === "W") { e.preventDefault(); moveBillTriage(b, "watch", true); }
         else if (e.key === "d" || e.key === "D") { e.preventDefault(); moveBillTriage(b, "donttrack", true); }
         else if (e.key === "m" || e.key === "M") { e.preventDefault(); var on = !isDiscussMonday(b); updateBillMeta(b, { discussMonday: on }); toast(on ? "Marked Discuss Monday" : "Removed Discuss Monday"); }
+        else if (Object.prototype.hasOwnProperty.call(POSITION_KEYS, e.key) && !e.shiftKey) {
+          e.preventDefault();
+          if (e.repeat) return;
+          kbActiveId = b.id;
+          setBillPosition(b, POSITION_KEYS[e.key]);
+        }
         else if (e.key === "f" || e.key === "F") { e.preventDefault(); var fon = !isFlagged(b); updateBillMeta(b, { important: fon }); toast(fon ? "Marked Important" : "Removed Important flag"); }
       } else if (currentTab === "news") {
         var it = findNewsById(activeId);
