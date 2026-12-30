@@ -348,19 +348,21 @@
     var res = await fetch(getUrl, { method: "GET" });
     return res.json();
   }
-  async function pullFromGoogle(silent) {
+  async function pullFromGoogle(silent, waitForPaint) {
     if (!getActiveSyncUrl()) { updateSyncBadge("local", "Local"); return; }
     return enqueueSync(async function () {
-      updateSyncBadge("syncing", "Syncing");
+      if (waitForPaint) await waitForPaint;
+      updateSyncBadge("syncing", "Syncing…");
       try {
         flushNoteTimers();
         var posted = await flushPending();
         var json = posted && posted.bills ? posted : await fetchRemote();
         if (json && json.ok) {
+          var beforeSync = JSON.stringify([store.bills, store.news]);
           applyRemoteState(json);
           migrateLegacyLocal();
           updateSyncBadge("live", "Synced");
-          renderAll();
+          if (renderDeferred || beforeSync !== JSON.stringify([store.bills, store.news])) renderAll();
           if (!silent) toast("Synced with Google Sheets");
         } else {
           throw new Error((json && json.error) || "Sync error");
@@ -656,9 +658,27 @@
     if (fChip) { fChip.innerHTML = (state.flaggedOnly ? "&#9733;" : "&#9734;") + " Important (" + flagged + ")"; fChip.classList.toggle("active", state.flaggedOnly); fChip.setAttribute("aria-pressed", String(state.flaggedOnly)); }
   }
 
+  var billsDirty = false;
+  var newsDirty = false;
+
+  function renderNotTracking() {
+    var ntList = document.getElementById("not-tracking-list");
+    var details = document.getElementById("not-tracking");
+    if (!ntList) return;
+    if (details && !details.open) {
+      if (ntList.firstChild) ntList.innerHTML = "";
+      return;
+    }
+    var allBills = (data && data.bills) || [];
+    var nt = sortBills(allBills.filter(function (b) { return getTriage(b) === "donttrack"; }));
+    ntList.innerHTML = nt.length ? nt.map(card).join("") : '<p class="triage-hint">No bills marked Don&rsquo;t track yet.</p>';
+  }
+
   function renderBills() {
     if (!data) return;
     updateBillCountsAndChips();
+    if (currentTab !== "bills") { billsDirty = true; return; }
+    billsDirty = false;
     buildIssueChart();
     var allBills = (data && data.bills) || [];
     var pool = mainBills();
@@ -686,11 +706,7 @@
         listEl.innerHTML = filtered.map(card).join("");
       }
     }
-    var ntList = document.getElementById("not-tracking-list");
-    if (ntList) {
-      var nt = sortBills(allBills.filter(function (b) { return getTriage(b) === "donttrack"; }));
-      ntList.innerHTML = nt.length ? nt.map(card).join("") : '<p class="triage-hint">No bills marked Don&rsquo;t track yet.</p>';
-    }
+    renderNotTracking();
     if (kbActiveId && !document.querySelector('.card[data-card-id="' + cssEscape(kbActiveId) + '"]')) kbActiveId = "";
   }
 
@@ -862,6 +878,8 @@
     if (nc) { nc.textContent = String(counts.review); nc.hidden = counts.review === 0; }
     var copyBtn = document.getElementById("copy-saved-news");
     if (copyBtn) copyBtn.hidden = counts.saved === 0;
+    if (currentTab !== "news") { newsDirty = true; return; }
+    newsDirty = false;
     var filtered = items.filter(function (it) {
       if (newsFilter.tab !== "all" && getNewsState(it) !== newsFilter.tab) return false;
       return newsMatches(it);
@@ -915,6 +933,15 @@
     });
     if (location.hash !== "#" + tab) {
       try { history.replaceState(null, "", "#" + tab); } catch (e) { /* ignore */ }
+    }
+    if (tab === "bills" && billsDirty) renderBills();
+    if (tab === "news") {
+      if (newsDirty) renderNewsBuzz();
+      var changelog = document.getElementById("news-list");
+      if (changelog && !changelog.dataset.rendered) {
+        renderChangelog();
+        changelog.dataset.rendered = "1";
+      }
     }
   }
   function syncFilterControlsToState() {
@@ -1122,6 +1149,10 @@
 
     bindBillActions(document.getElementById("bill-list"));
     bindBillActions(document.getElementById("not-tracking-list"));
+    var notTracking = document.getElementById("not-tracking");
+    if (notTracking) notTracking.addEventListener("toggle", function () {
+      if (currentTab === "bills") renderNotTracking();
+    });
 
     // News
     document.getElementById("news-search").addEventListener("input", function (e) { newsFilter.search = e.target.value.trim(); renderNewsBuzz(); });
@@ -1259,7 +1290,7 @@
 
     var tpl = document.getElementById("app-template");
     var lockScreen = document.getElementById("lock-screen");
-    if (lockScreen) lockScreen.hidden = true;
+    if (lockScreen) lockScreen.remove();
     document.body.classList.remove("locked");
     document.title = "National Companion Animal Bill Action Tracker";
     var frag = tpl.content.cloneNode(true);
@@ -1273,12 +1304,36 @@
     if (nUpd && news.updated) nUpd.textContent = "Updated: " + news.updated;
 
     buildJurisdictions();
-    renderChangelog();
     bindEvents();
     var initialHash = (location.hash || "").replace("#", "");
     setTab(initialHash || "bills");
     renderAll();
-    pullFromGoogle(true);
+    if (getActiveSyncUrl()) {
+      updateSyncBadge("syncing", "Syncing…");
+      // Queue the sync now to preserve write ordering, but don't start it until the tracker has painted.
+      pullFromGoogle(true, nextPaint(1000));
+    } else {
+      pullFromGoogle(true);
+    }
+  }
+
+  function nextPaint(timeout) {
+    return new Promise(function (resolve) {
+      var done = false;
+      var timer = null;
+      function finish() {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        resolve();
+      }
+      timer = setTimeout(finish, timeout);
+      if (!document.hidden && window.requestAnimationFrame) {
+        window.requestAnimationFrame(function () { setTimeout(finish, 0); });
+      } else {
+        setTimeout(finish, 0);
+      }
+    });
   }
   // ----- Encryption / Lock Screen (preserved verbatim for existing password) -----
   function b64ToBytes(s) {
@@ -1343,36 +1398,74 @@
     if (el) el.textContent = msg || "";
   }
 
-  function bindLockForm(env) {
+  function bindLockForm(envPromise) {
     var form = document.getElementById("lock-form");
     var pwInput = document.getElementById("lock-password");
     var remInput = document.getElementById("lock-remember");
     var btn = document.getElementById("unlock-btn");
     if (!form) return;
+    var busy = false;
+    function setBusy(text) {
+      btn.replaceChildren();
+      var spinner = document.createElement("span");
+      spinner.className = "unlock-spinner";
+      spinner.setAttribute("aria-hidden", "true");
+      btn.appendChild(spinner);
+      btn.appendChild(document.createTextNode(text));
+      btn.disabled = true;
+      btn.setAttribute("aria-busy", "true");
+    }
+    function reset() {
+      busy = false;
+      btn.disabled = false;
+      btn.removeAttribute("aria-busy");
+      btn.textContent = "Unlock";
+      pwInput.select();
+    }
     form.addEventListener("submit", async function (e) {
       e.preventDefault();
+      if (busy) return;
       var pw = pwInput.value;
       if (!pw) { setLockError("Enter the password."); return; }
+      busy = true;
       setLockError("");
-      btn.disabled = true;
-      btn.textContent = "Unlocking...";
+      setBusy("Checking password…");
+      var payload;
       try {
+        await nextPaint(100);
+        var env;
+        try { env = await envPromise; }
+        catch (loadErr) {
+          setLockError("Could not load tracker data. Refresh the page to try again.");
+          reset();
+          return;
+        }
         var dk = await deriveKey(pw, env);
-        var payload = await decryptWith(dk.key, env);
+        payload = await decryptWith(dk.key, env);
         saveStored({ key: dk.rawB64, salt: env.salt }, !!(remInput && remInput.checked));
-        startTracker(payload);
       } catch (err) {
         setLockError("Incorrect password. Please try again.");
-        btn.disabled = false;
-        btn.textContent = "Unlock";
-        pwInput.select();
+        reset();
+        return;
+      }
+      setBusy("Opening tracker…");
+      try {
+        startTracker(payload);
+      } catch (startErr) {
+        setLockError("The password was accepted, but the tracker could not open. Refresh the page to try again.");
+        reset();
+        throw startErr;
       }
     });
   }
 
   async function init() {
+    // Bind immediately so an early submission cannot reload the form.
+    var envPromise = loadEnvelope();
+    envPromise.catch(function () { /* handled below */ });
+    bindLockForm(envPromise);
     try {
-      var env = await loadEnvelope();
+      var env = await envPromise;
       var stored = readStored();
       if (stored && stored.key && stored.salt === env.salt) {
         try {
@@ -1384,7 +1477,6 @@
           clearStored();
         }
       }
-      bindLockForm(env);
     } catch (err) {
       setLockError("Could not load tracker data. Refresh the page to try again.");
     }

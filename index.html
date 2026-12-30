@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Protected Access</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=20261230-unlock">
 </head>
 <body class="locked">
   <div id="lock-screen" class="lock-screen">
@@ -17,11 +17,11 @@
       </div>
       <h1 id="lock-title">Protected Access</h1>
       <p class="lock-sub">Enter the password to continue.</p>
-      <form id="lock-form" novalidate>
+      <form id="lock-form" method="post" novalidate>
         <label for="lock-password">Password</label>
         <input id="lock-password" name="password" type="password" autocomplete="current-password" required>
         <label class="remember"><input id="lock-remember" type="checkbox"> Remember in this browser</label>
-        <button type="submit" class="unlock-btn" id="unlock-btn">Unlock</button>
+        <button type="submit" class="unlock-btn" id="unlock-btn" aria-live="polite">Unlock</button>
         <p id="lock-error" class="lock-error" role="alert" aria-live="assertive"></p>
       </form>
       <noscript><p>Please turn on JavaScript to unlock this page.</p></noscript>
@@ -215,6 +215,6 @@
   </template>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="app.js"></script>
+  <script src="app.js?v=20261230-unlock"></script>
 </body>
 </html>

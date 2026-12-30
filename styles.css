@@ -1019,3 +1019,29 @@ main.wrap { padding-top: 20px; padding-bottom: 48px; }
   .triage-btn-stack.triage-btn-stack-3 { grid-template-columns: 1fr 1fr; }
   .triage-btn-stack.triage-btn-stack-3 .btn-donttrack { grid-column: 1 / -1; }
 }
+
+/* Respect hidden elements even when their components set display. */
+[hidden] { display: none !important; }
+
+.unlock-btn[aria-busy="true"] { opacity: 1; }
+.unlock-spinner {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-right: 8px;
+  vertical-align: -0.15em;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: unlock-spin 0.7s linear infinite;
+}
+@keyframes unlock-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .unlock-spinner { animation-duration: 2s; }
+}
+
+/* Skip layout and painting for cards far outside the viewport. */
+.bill-list > .swipe-wrap {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 340px;
+}
