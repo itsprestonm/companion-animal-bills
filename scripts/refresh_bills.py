@@ -1,28 +1,31 @@
 #!/usr/bin/env python3
-"""Daily automatic 2027 bill refresh for the National Companion Animal Bill Action Tracker.
+"""Automatic bill refresh for the National Companion Animal Bill Action Tracker.
 
-Runs the free public bill sources already built into scripts/monitor.py (GovInfo for
-Congress, Texas, Florida, Missouri, Arkansas, Arizona), filters candidates with
-scripts/keywords.json (10 issue categories, strict puppy mill / commercial breeder /
-pet store / livestock exclusions), drops anything already on the tracker, flags
-companion bills across chambers, and appends only genuinely new bills to the private
+Two modes:
+  - --mode official (default, runs every 30 minutes): fast, free official-site scrapers
+    for Congress (GovInfo) and 5 states (TX, FL, MO, AR, AZ). Never calls LegiScan or
+    Open States.
+  - --mode sweep (runs twice daily): 50-state + Congress API sweep via LegiScan (free
+    public tier, change_hash cached, <= 250 queries/day UTC) and Open States v3 (free
+    tier, <= 160 queries/day UTC, <= 10 req/min).
+
+Filters candidates with scripts/keywords.json (10 issue categories, strict puppy mill /
+commercial breeder / pet store / livestock exclusions), dedupes across sources and
+against existing bills, combines and flags House/Senate companion bills so they are
+never double-counted, and appends only genuinely new untriaged bills to private
 bills.json. Existing bills, news, changelog, config, and the sync webhook URL are
-never modified. The GitHub Actions workflow re-encrypts data/tracker.enc.json and
-commits only when new bills were added.
-
-Each source runs in its own subprocess with a hard time limit, so one slow or blocked
-state site can never fail or hang the whole run.
+never modified.
 
 Usage (TRACKER_PRIVATE_DIR must hold the decrypted bills.json):
-  python3 scripts/refresh_bills.py                 # check sources and append new bills
-  python3 scripts/refresh_bills.py --dry-run       # check sources, report, write nothing
-  python3 scripts/refresh_bills.py --sources florida,missouri
+  python3 scripts/refresh_bills.py --mode official
+  python3 scripts/refresh_bills.py --mode sweep
+  python3 scripts/refresh_bills.py --mode sweep --backfill
+  python3 scripts/refresh_bills.py --mode sweep --dry-run
 """
 import argparse
 import concurrent.futures as cf
 import datetime as dt
 import difflib
-import html
 import json
 import os
 import re
@@ -34,15 +37,27 @@ from zoneinfo import ZoneInfo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import monitor  # noqa: E402  (reuses the existing free public source scrapers and keyword rules)
+import monitor  # noqa: E402
+import api_sweep  # noqa: E402
 
 CT = ZoneInfo("America/Chicago")
-DEFAULT_SOURCES = ["govinfo", "texas", "florida", "missouri", "arkansas", "arizona", "openstates", "legiscan"]
-# Hard wall-clock limit per source (seconds). Texas scans bill history pages one by one.
-SOURCE_LIMITS = {"texas": 1200, "govinfo": 420, "arizona": 600}
+OFFICIAL_SOURCES = ["govinfo", "texas", "florida", "missouri", "arkansas", "arizona"]
+SWEEP_SOURCES = ["legiscan", "openstates"]
+DEFAULT_SOURCES = OFFICIAL_SOURCES
+# Hard wall-clock limit per source (seconds).
+SOURCE_LIMITS = {
+    "texas": 1200,
+    "govinfo": 420,
+    "arizona": 600,
+    "legiscan": 600,
+    "openstates": 900,
+}
 DEFAULT_LIMIT = 420
-ISSUES = ["Pet-Inclusive Housing", "Vet Access to Care", "Spay/Neuter", "Community Cats", "Cat Declawing",
-          "BSL / Breed Laws", "Dog Bite & Dangerous Dog", "Companion Animals", "State Animal Agencies", "Misc"]
+ISSUES = [
+    "Pet-Inclusive Housing", "Vet Access to Care", "Spay/Neuter", "Community Cats",
+    "Cat Declawing", "BSL / Breed Laws", "Dog Bite & Dangerous Dog",
+    "Companion Animals", "State Animal Agencies", "Misc",
+]
 STATE_ABBR = {
     "Federal": "us", "Alabama": "al", "Alaska": "ak", "Arizona": "az", "Arkansas": "ar", "California": "ca",
     "Colorado": "co", "Connecticut": "ct", "Delaware": "de", "District of Columbia": "dc", "Florida": "fl",
@@ -55,7 +70,7 @@ STATE_ABBR = {
     "Texas": "tx", "Utah": "ut", "Vermont": "vt", "Virginia": "va", "Washington": "wa", "West Virginia": "wv",
     "Wisconsin": "wi", "Wyoming": "wy",
 }
-ABBR_STATE = {v: k for k, v in STATE_ABBR.items()}
+ABBR_STATE = {v.upper(): k for k, v in STATE_ABBR.items()}
 FIND_LEGISLATOR = {
     "Federal": ("https://www.congress.gov/members/find-your-member", "Find Your Member (Congress.gov)"),
     "Texas": ("https://wrm.capitol.texas.gov/home", "Who Represents Me? (Texas Legislature Online)"),
@@ -64,8 +79,6 @@ FIND_LEGISLATOR = {
     "Arizona": ("https://www.azleg.gov/findmylegislator/", "Find My Legislator (Arizona)"),
     "Florida": ("https://www.flsenate.gov/Senators/Find", "Find Your Legislators (Florida Senate)"),
 }
-HOUSE_PREFIX = {"HB", "H", "HF", "AB", "A", "HR", "HJR", "HCR", "HRES", "LB", "LD"}
-SENATE_PREFIX = {"SB", "S", "SF", "SR", "SJR", "SCR", "SRES"}
 
 
 def private_dir():
@@ -139,53 +152,11 @@ def src_texas(log):
                     filed = re.findall(r"Filed\s+(\d\d/\d\d/\d{4})", c)
                     out.append({"key": "Texas " + num, "jurisdiction": "Texas", "number": num, "title": cap,
                                 "status": la.group(1).strip() if la else "", "sponsor": au.group(1).strip() if au else "",
-                                "filed": filed[-1] if filed else "", "url": url})
+                                "filed": filed[-1] if filed else "", "url": url, "source": "texas"})
     log.append("texas: %d bills parsed, %d fetch errors, %d matching" % (parsed_total, errors, len(out)))
     if parsed_total == 0:
         raise RuntimeError("texas: no bill pages parsed")
     return out
-
-
-EXTRA_SOURCES = {"texas": src_texas}
-
-
-def run_source_child(name):
-    log = []
-    fn = EXTRA_SOURCES.get(name) or monitor.SOURCES[name]
-    bills = fn(log)
-    json.dump({"log": log, "bills": bills}, sys.stdout)
-
-
-def collect(sources, log):
-    found = {}
-    status = {}
-    for name in sources:
-        if name in ("openstates", "legiscan") and not os.environ.get(name.upper() + "_API_KEY"):
-            log.append("%s: skipped (no free API key configured)" % name)
-            status[name] = "skipped"
-            continue
-        limit = SOURCE_LIMITS.get(name, DEFAULT_LIMIT)
-        t0 = time.time()
-        try:
-            p = subprocess.run([sys.executable, os.path.abspath(__file__), "--source-child", name],
-                               capture_output=True, text=True, timeout=limit, env=os.environ.copy())
-            if p.returncode != 0:
-                raise RuntimeError((p.stderr or "").strip().splitlines()[-1] if p.stderr.strip() else "exit %d" % p.returncode)
-            res = json.loads(p.stdout)
-            log.extend(res.get("log", []))
-            n = 0
-            for b in res.get("bills", []):
-                if b.get("key"):
-                    found[b["key"]] = b
-                    n += 1
-            status[name] = "ok (%d matching, %.0fs)" % (n, time.time() - t0)
-        except subprocess.TimeoutExpired:
-            log.append("%s failed: timed out after %ds" % (name, limit))
-            status[name] = "timeout"
-        except Exception as e:  # noqa: BLE001
-            log.append("%s failed: %s" % (name, e))
-            status[name] = "failed"
-    return found, status
 
 
 # ---------------- normalization ----------------
@@ -207,7 +178,7 @@ def chamber_of(jur, num):
     p = prefix_of(num)
     if jur == "Federal":
         return "Senate" if p.startswith("S") else "House"
-    if p in ("A", "AB") and jur in ("New Jersey", "California", "Nevada", "New York", "Wisconsin"):
+    if p in ("A", "AB", "AR", "AJR", "ACR") and jur in ("New Jersey", "California", "Nevada", "New York", "Wisconsin"):
         return "Assembly"
     if p.startswith("S"):
         return "Senate"
@@ -238,7 +209,7 @@ def jurisdiction_of(b):
     j = (b.get("jurisdiction") or "").strip()
     if j.upper() in ABBR_STATE:
         return ABBR_STATE[j.upper()]
-    if j.lower() in ("united states", "us", "congress", "u.s."):
+    if j.lower() in ("united states", "us", "congress", "u.s.", "us congress"):
         return "Federal"
     return j
 
@@ -266,31 +237,212 @@ def generic_only(text):
     return bool(GENERIC_TERMS.search(text or "")) and not ANIMAL_CONTEXT.search(text or "")
 
 
+NOISE_RX = re.compile(
+    r"(^amendment\s+[a-z]\.?\d|"
+    r"\bofficial state (dog|cat|pet|animal)\b|"
+    r"\bstate symbols?\b|"
+    r"\bmemorializing\b.*\bproclaim\b|"
+    r"\bawareness (day|month|week)\b|"
+    r"\bcommending\b|\bcongratulating\b|\bhonoring the life\b)",
+    re.I,
+)
+
+
+def is_noise_bill(title, desc=""):
+    """Drop ceremonial resolutions, state symbol bills, and bare amendment shells."""
+    t = (title or "").strip()
+    if NOISE_RX.search(t):
+        return True
+    if desc and re.search(r"\bofficial state (dog|cat|pet|animal)\b", desc, re.I):
+        return True
+    return False
+
+
+COMPANION_RX = re.compile(r"\b((?:H\.?\s?R\.?|S\.?|HB|SB|AB|A|HF|SF|LB|LD)\s?\d{1,5})\b")
+
+
+def existing_keys_from_bills(existing):
+    seen = set()
+    for b in existing:
+        jur = jurisdiction_of(b)
+        seen.add((jur, norm_number(b.get("number"))))
+        for cnum in b.get("companion_bills", []) or []:
+            seen.add((jur, norm_number(cnum)))
+        text = " ".join(str(b.get(k, "")) for k in ("status", "summary"))
+        if re.search(r"identical|companion", text, re.I):
+            for m in COMPANION_RX.findall(text):
+                seen.add((jur, norm_number(m)))
+    return seen
+
+
+def _load_existing_keys():
+    try:
+        with open(os.path.join(private_dir(), "bills.json"), encoding="utf-8") as f:
+            return existing_keys_from_bills(json.load(f).get("bills", []))
+    except Exception:  # noqa: BLE001
+        return set()
+
+
+def src_legiscan_wrapped(log):
+    backfill = os.environ.get("SWEEP_BACKFILL") == "1"
+    return api_sweep.src_legiscan(
+        log,
+        existing_keys=_load_existing_keys(),
+        private_dir=private_dir(),
+        daily_budget=450 if backfill else None,
+        run_budget=350 if backfill else None,
+        max_pages=4 if backfill else 3,
+        ignore_cooldown=backfill,
+    )
+
+
+def src_openstates_wrapped(log):
+    backfill = os.environ.get("SWEEP_BACKFILL") == "1"
+    return api_sweep.src_openstates(
+        log,
+        existing_keys=_load_existing_keys(),
+        private_dir=private_dir(),
+        daily_budget=180 if backfill else None,
+        run_budget=100 if backfill else None,
+        max_pages=2,
+    )
+
+
+EXTRA_SOURCES = {
+    "texas": src_texas,
+    "legiscan": src_legiscan_wrapped,
+    "openstates": src_openstates_wrapped,
+}
+
+
+def run_source_child(name):
+    log = []
+    fn = EXTRA_SOURCES.get(name) or monitor.SOURCES[name]
+    bills = fn(log)
+    json.dump({"log": log, "bills": bills}, sys.stdout)
+
+
+def _is_official_url(url):
+    u = (url or "").lower()
+    if not u:
+        return False
+    return "legiscan.com" not in u and "openstates.org" not in u
+
+
+def _merge_candidate(prev, cur):
+    """Merge duplicate candidates across sources, preferring official state URLs and richer metadata."""
+    merged = dict(prev)
+    # Prefer official state legislature URL over LegiScan/Open States URL.
+    if not _is_official_url(merged.get("url")) and _is_official_url(cur.get("url")):
+        merged["url"] = cur["url"]
+    elif not merged.get("url") and cur.get("url"):
+        merged["url"] = cur["url"]
+    for field in ("filed", "sponsor", "description", "last_action", "last_action_date", "session"):
+        if not merged.get(field) and cur.get(field):
+            merged[field] = cur[field]
+    if cur.get("sast_companions"):
+        merged["sast_companions"] = sorted(set(merged.get("sast_companions") or []) | set(cur["sast_companions"]))
+    if cur.get("match_text") and len(cur["match_text"]) > len(merged.get("match_text") or ""):
+        merged["match_text"] = cur["match_text"]
+    return merged
+
+
+def collect(sources, log):
+    found = {}  # (jurisdiction, norm_number) -> candidate dict
+    status = {}
+    for name in sources:
+        if name in ("openstates", "legiscan") and not os.environ.get(name.upper() + "_API_KEY"):
+            log.append("%s: skipped (no free API key configured)" % name)
+            status[name] = "skipped"
+            continue
+        limit = SOURCE_LIMITS.get(name, DEFAULT_LIMIT)
+        t0 = time.time()
+        try:
+            p = subprocess.run([sys.executable, os.path.abspath(__file__), "--source-child", name],
+                               capture_output=True, text=True, timeout=limit, env=os.environ.copy())
+            if p.returncode != 0:
+                raise RuntimeError((p.stderr or "").strip().splitlines()[-1] if p.stderr.strip() else "exit %d" % p.returncode)
+            res = json.loads(p.stdout)
+            log.extend(res.get("log", []))
+            n = 0
+            for b in res.get("bills", []):
+                jur = jurisdiction_of(b)
+                num = b.get("number") or ""
+                if not jur or not num:
+                    continue
+                b = dict(b)
+                b["jurisdiction"] = jur
+                b.setdefault("source", name)
+                ckey = (jur, norm_number(num))
+                if ckey in found:
+                    found[ckey] = _merge_candidate(found[ckey], b)
+                else:
+                    found[ckey] = b
+                n += 1
+            status[name] = "ok (%d matching, %.0fs)" % (n, time.time() - t0)
+        except subprocess.TimeoutExpired:
+            log.append("%s failed: timed out after %ds" % (name, limit))
+            status[name] = "timeout"
+        except Exception as e:  # noqa: BLE001
+            log.append("%s failed: %s" % (name, e))
+            status[name] = "failed"
+    return found, status
+
+
 # ---------------- record building ----------------
+def detect_stage(jur, status_src, filed, today, prefile_session=False):
+    s = (status_src or "").lower()
+    if "subcommittee" in s:
+        return "Subcommittee"
+    if any(w in s for w in ("floor", "calendar", "second reading", "third reading", "passed ", "engrossed", "enrolled", "signed by governor", "enacted")):
+        return "Floor"
+    if any(w in s for w in ("committee", "referred to", "hearing")):
+        return "Committee"
+    if jur != "Federal" and (prefile_session or "prefil" in s or "listed on" in s
+                             or (today < dt.date(2027, 1, 1) and (filed is None or filed < dt.date(2027, 1, 1)) and "introduc" not in s)):
+        return "Pre-filed"
+    return "Introduced"
+
+
+def url_label_for(jur, url):
+    u = (url or "").lower()
+    if jur == "Federal" and "congress.gov" in u:
+        return "Official bill page on congress.gov"
+    if "legiscan.com" in u:
+        return "LegiScan bill page (%s)" % jur
+    if "openstates.org" in u:
+        return "Open States bill page (%s)" % jur
+    return "Official bill page" + ("" if jur == "Federal" else " (%s)" % jur)
+
+
 def make_record(c, today):
     jur = c["jurisdiction"]
     num = re.sub(r"\s+", " ", c["number"]).strip()
     if jur != "Federal":
-        num = re.sub(r"^([A-Z]+)\s*(\d+)", r"\1 \2", num.upper())
+        num = re.sub(r"^([A-Z]+)\s*0*(\d+)", r"\1 \2", num.upper())
     abbr = STATE_ABBR.get(jur, re.sub(r"[^a-z]", "", jur.lower())[:2])
     bid = "%s-%s" % (abbr, norm_number(num).lower())
     chamber = chamber_of(jur, num)
-    status_src = c.get("status", "") or ""
+    status_src = (c.get("last_action") or c.get("status") or "").strip()
     filed = parse_date(c.get("filed", "")) or None
-    prefiled = jur != "Federal" and ("prefil" in status_src.lower() or "listed on" in status_src.lower()
-                                     or today < dt.date(2027, 1, 1) or filed is None or filed < dt.date(2027, 1, 1))
-    stage = "Pre-filed" if prefiled else "Introduced"
-    last = parse_date(status_src) or filed
+    last = parse_date(c.get("last_action_date", "")) or parse_date(c.get("status", "")) or filed
+    stage = detect_stage(jur, status_src, filed, today, prefile_session=bool(c.get("prefile_session")))
     sponsor = (c.get("sponsor") or "").strip()
     sponsors = [{"name": sponsor, "role": "Sponsor (%s)" % chamber, "email": "", "contact_url": ""}] if sponsor else []
     title = re.sub(r"\s*\[veterinary terms in bill text\]\s*", "", c.get("title", "")).strip()
-    where = "Congress" if jur == "Federal" else "the %s %s" % (jur, chamber)
-    status = ("Found by the automatic daily bill check on %s. Source status: %s. " % (readable(today), status_src or "not posted")) \
-        + "Automatically added from the official listing and not yet reviewed by hand."
-    summary = ("Automatically added by the daily bill check from the official %s bill listing. Official title: %s. "
-               "A plain-language summary has not been written yet." % (jur if jur != "Federal" else "Congress.gov", title))
+    desc = (c.get("description") or "").strip()
+    src_name = c.get("source") or "official"
+    src_label = {"legiscan": "LegiScan", "openstates": "Open States"}.get(src_name, "official %s listing" % (jur if jur != "Federal" else "Congress.gov"))
+    status = ("Found by the automatic 50-state bill sweep (%s) on %s. Latest action: %s."
+              % (src_label, readable(today), status_src or "not posted"))
+    if desc and desc.lower() != title.lower():
+        snippet = desc[:360].rstrip() + ("..." if len(desc) > 360 else "")
+        summary = snippet
+    else:
+        summary = ("Automatically added from %s. Official title: %s." % (src_label, title))
     fyl = FIND_LEGISLATOR.get(jur, ("https://www.usa.gov/state-governments", "Find your state government (USA.gov)"))
-    key = "prefiled" if prefiled else "introduced"
+    key = "prefiled" if stage == "Pre-filed" else "introduced"
+    url = c.get("url", "")
     rec = {
         "id": bid,
         "jurisdiction": jur,
@@ -298,15 +450,15 @@ def make_record(c, today):
         "number": num,
         "title": title,
         "issue": c["issue"] if c.get("issue") in ISSUES else "Misc",
-        "official_url": c.get("url", ""),
-        "official_url_label": "Official bill page" + ("" if jur == "Federal" else " (%s)" % jur),
+        "official_url": url,
+        "official_url_label": url_label_for(jur, url),
         "filed_date": filed.isoformat() if filed else "",
         "summary": summary,
         "status": status,
         "stage": stage,
         "stance": "Watch",
         "stance_note": "Stance: Watch. No Support or Oppose position has been set yet.",
-        "last_action": status_src[:200] if status_src else ("Listed on the official bill list"),
+        "last_action": status_src[:200] if status_src else "Listed on the official bill list",
         "last_action_date": readable(last) if last else "",
         "last_action_date_iso": last.isoformat() if last else today.isoformat(),
         "find_legislator_url": fyl[0],
@@ -316,7 +468,7 @@ def make_record(c, today):
         "actions": {
             key: {
                 "active": True,
-                "status": "%s. Found by the automatic daily bill check; details not yet reviewed." % stage,
+                "status": "%s. Found by the automatic bill monitor; details not yet reviewed." % stage,
                 "sponsors": sponsors,
                 "talking_points": [
                     "I am following %s %s, which deals with: %s" % (jur, num, title.rstrip(".")),
@@ -325,54 +477,108 @@ def make_record(c, today):
             }
         },
     }
-    if jur == "Federal":
-        rec["official_url_label"] = "Official bill page on congress.gov"
+    if c.get("sast_companions"):
+        rec["_sast_companions"] = c["sast_companions"]
     return rec
 
 
 # ---------------- companions ----------------
-COMPANION_RX = re.compile(r"\b((?:H\.?\s?R\.?|S\.?|HB|SB|AB|A|HF|SF|LB)\s?\d{1,5})\b")
+def combine_and_flag_companions(existing, new):
+    """Combine cross-chamber companion bills among new bills into a single card (so they are linked
+    and never double-counted), and flag any new bill that is a companion of an existing bill.
+    Existing bills are never edited."""
+    # First, combine cross-chamber pairs within new bills.
+    combined = []
+    absorbed = set()
+    merged_count = 0
 
+    def is_companion_pair(a, b):
+        if a.get("jurisdiction") != b.get("jurisdiction"):
+            return False
+        if chamber_side(a.get("number")) == chamber_side(b.get("number")):
+            return False
+        a_sast = {norm_number(x) for x in a.get("_sast_companions", [])}
+        b_sast = {norm_number(x) for x in b.get("_sast_companions", [])}
+        if norm_number(b.get("number")) in a_sast or norm_number(a.get("number")) in b_sast:
+            return True
+        return similar(a.get("title"), b.get("title"))
 
-def flag_companions(existing, new):
-    """Link cross-chamber bills in the same state with identical/near-identical titles, or explicit
-    companion mentions in an existing bill's status. Existing bills are never edited."""
-    allb = existing + new
-    links = 0
-    for nb in new:
+    for i, nb in enumerate(new):
+        if i in absorbed:
+            continue
         comps = set()
-        for ob in allb:
-            if ob is nb or ob.get("jurisdiction") != nb["jurisdiction"]:
+        for j in range(i + 1, len(new)):
+            if j in absorbed:
+                continue
+            if is_companion_pair(nb, new[j]):
+                absorbed.add(j)
+                comps.add(new[j]["number"])
+                # Preserve official URL if the absorbed bill has one and primary doesn't.
+                if not _is_official_url(nb.get("official_url")) and _is_official_url(new[j].get("official_url")):
+                    nb["official_url"] = new[j]["official_url"]
+                    nb["official_url_label"] = new[j]["official_url_label"]
+                merged_count += 1
+        if comps:
+            nb["_local_companions"] = comps
+        combined.append(nb)
+
+    # Next, check companions against existing bills and LegiScan sasts, and finalize companion fields.
+    links = 0
+    for nb in combined:
+        comps = set(nb.pop("_local_companions", set()))
+        sast = nb.pop("_sast_companions", [])
+        for snum in sast:
+            if chamber_side(snum) != chamber_side(nb.get("number")):
+                pretty = re.sub(r"^([A-Z]+)\s*(\d+)", r"\1 \2", snum.upper().strip())
+                comps.add(pretty)
+        for ob in existing:
+            if ob.get("jurisdiction") != nb["jurisdiction"]:
                 continue
             if chamber_side(ob.get("number")) == chamber_side(nb.get("number")):
                 continue
             if similar(ob.get("title"), nb.get("title")):
                 comps.add(ob.get("number"))
                 continue
-            # explicit companion mention inside an existing record's text
             text = " ".join(str(ob.get(k, "")) for k in ("status", "summary"))
             if re.search(r"identical|companion", text, re.I):
                 mentioned = {norm_number(m) for m in COMPANION_RX.findall(text)}
                 if norm_number(nb["number"]) in mentioned:
                     comps.add(ob.get("number"))
         if comps:
+            # Remove self if accidentally present
+            comps = {c for c in comps if norm_number(c) != norm_number(nb["number"])}
+        if comps:
             nb["companion_bills"] = sorted(comps, key=lambda x: (prefix_of(x), int(re.sub(r"\D", "", x) or 0)))
             nb["companion_note"] = "Companion bill: " + ", ".join(nb["companion_bills"])
             nb["status"] = nb["status"] + " Companion bill: " + ", ".join(nb["companion_bills"]) + "."
             links += 1
-    # new bills that are companions of each other: mark both
-    return links
+
+    return combined, links, merged_count
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--sources", default=",".join(DEFAULT_SOURCES))
+    ap.add_argument("--mode", choices=["official", "sweep", "all"], default="official")
+    ap.add_argument("--sources", default="")
+    ap.add_argument("--backfill", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--source-child")
     args = ap.parse_args()
     if args.source_child:
         run_source_child(args.source_child)
         return
+
+    if args.backfill:
+        os.environ["SWEEP_BACKFILL"] = "1"
+
+    if args.sources:
+        sources = [s.strip() for s in args.sources.split(",") if s.strip()]
+    elif args.mode == "sweep":
+        sources = list(SWEEP_SOURCES)
+    elif args.mode == "all":
+        sources = list(OFFICIAL_SOURCES) + list(SWEEP_SOURCES)
+    else:
+        sources = list(OFFICIAL_SOURCES)
 
     pdir = private_dir()
     bills_path = os.path.join(pdir, "bills.json")
@@ -384,26 +590,15 @@ def main():
     today = now_ct().date()
 
     log = []
-    found, status = collect([s.strip() for s in args.sources.split(",") if s.strip()], log)
+    found, status = collect(sources, log)
 
-    # Keys already on the tracker: (jurisdiction, normalized number), including companions named in text.
-    seen = set()
+    seen = existing_keys_from_bills(existing)
     ids = {b.get("id") for b in existing}
-    for b in existing:
-        jur = jurisdiction_of(b)
-        seen.add((jur, norm_number(b.get("number"))))
-        for cnum in b.get("companion_bills", []) or []:
-            seen.add((jur, norm_number(cnum)))
-        text = " ".join(str(b.get(k, "")) for k in ("status", "summary"))
-        if re.search(r"identical|companion", text, re.I):
-            for m in COMPANION_RX.findall(text):
-                seen.add((jur, norm_number(m)))
 
-    new, skipped = [], {"existing": 0, "excluded_or_unmatched": 0, "needs_review": 0, "duplicate_candidate": 0}
+    new_raw, skipped = [], {"existing": 0, "excluded_or_unmatched": 0, "needs_review": 0, "duplicate_candidate": 0}
     review = []
-    for key in sorted(found):
-        c = dict(found[key])
-        c["jurisdiction"] = jurisdiction_of(c)
+    for ckey in sorted(found):
+        c = dict(found[ckey])
         text = (c.get("title", "") + " " + c.get("match_text", "")).strip()
         cls = monitor.classify(text, kw)
         if not cls:
@@ -413,13 +608,15 @@ def main():
         if k in seen:
             skipped["existing"] += 1
             continue
+        if is_noise_bill(c.get("title", ""), c.get("description", "")):
+            skipped["excluded_or_unmatched"] += 1
+            continue
         if generic_only(text):
             skipped["needs_review"] += 1
             review.append("%s %s: %s [generic telemedicine/sterilization wording, no animal or veterinary term]" % (
                 c["jurisdiction"], c.get("number"), c.get("title")))
             continue
         if cls["needs_review"]:
-            # Livestock/agriculture or wildlife wording: leave for a manual review instead of auto-publishing.
             skipped["needs_review"] += 1
             review.append("%s %s: %s [%s]" % (c["jurisdiction"], c.get("number"), c.get("title"), ", ".join(cls["review_terms"])))
             continue
@@ -430,40 +627,66 @@ def main():
             continue
         ids.add(rec["id"])
         seen.add(k)
-        new.append(rec)
+        new_raw.append(rec)
 
-    links = flag_companions(existing, new)
+    new, links, merged_companions = combine_and_flag_companions(existing, new_raw)
 
-    print("Run: %s" % now_ct().strftime("%B %d, %Y %I:%M %p CT"))
+    stamp_ct = now_ct().strftime("%B %d, %Y %I:%M %p CT")
+    print("Run (%s): %s" % (args.mode, stamp_ct))
     for l in log:
         print("- " + l)
     print("source status: " + json.dumps(status))
     print("candidates: %d | existing on tracker: %d | excluded/unmatched: %d | held for review: %d" % (
         len(found), skipped["existing"], skipped["excluded_or_unmatched"], skipped["needs_review"]))
-    for r in review:
+    for r in review[:30]:
         print("  held for review: " + r)
-    print("new bills: %d | companion links flagged: %d" % (len(new), links))
+    if len(review) > 30:
+        print("  ... and %d more held for review" % (len(review) - 30))
+    print("new bills: %d | companion pairs combined: %d | companion links flagged: %d" % (len(new), merged_companions, links))
+    by_cat = {}
+    by_jur = {}
     for r in new:
-        print("  + %s %s | %s | %s%s" % (r["jurisdiction"], r["number"], r["issue"], r["title"][:110],
-                                      (" | " + r["companion_note"]) if r.get("companion_note") else ""))
+        by_cat[r["issue"]] = by_cat.get(r["issue"], 0) + 1
+        by_jur[r["jurisdiction"]] = by_jur.get(r["jurisdiction"], 0) + 1
+    if new:
+        print("new by category: " + json.dumps(by_cat, sort_keys=True))
+        print("new by jurisdiction: " + json.dumps(by_jur, sort_keys=True))
+    for r in new[:40]:
+        print("  + %s %s | %s | %s%s" % (r["jurisdiction"], r["number"], r["issue"], r["title"][:100],
+                                          (" | " + r["companion_note"]) if r.get("companion_note") else ""))
+    if len(new) > 40:
+        print("  ... and %d more new bills" % (len(new) - 40))
 
-    if new and not args.dry_run:
-        data["bills"] = existing + new
-        tmp = bills_path + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(data, f, indent=2, ensure_ascii=False)
-            f.write("\n")
-        os.replace(tmp, bills_path)
+    meta_updated = False
+    if not args.dry_run:
+        if args.mode in ("sweep", "all"):
+            data.setdefault("meta", {})
+            data["meta"]["coverage"] = "Monitoring 50 states + Congress"
+            data["meta"]["last_sweep"] = stamp_ct
+            meta_updated = True
+        if new:
+            data["bills"] = existing + new
+            data["updated"] = stamp_ct
+            data.setdefault("meta", {})["last_updated"] = stamp_ct
+        if new or meta_updated:
+            tmp = bills_path + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as f:
+                json.dump(data, f, indent=2, ensure_ascii=False)
+                f.write("\n")
+            os.replace(tmp, bills_path)
+
     # Safety: existing records must be byte-identical afterwards.
     with open(bills_path, encoding="utf-8") as f:
         after = json.load(f).get("bills", [])
     if json.dumps(after[:len(existing)], sort_keys=True) != before_existing:
         raise SystemExit("Existing bills changed unexpectedly; aborting.")
-    print("existing bills preserved: %d | total bills now: %d%s" % (len(existing), len(after), " (dry run)" if args.dry_run else ""))
+    print("existing bills preserved: %d | total bills now: %d%s" % (
+        len(existing), len(after), " (dry run)" if args.dry_run else ""))
     out = os.environ.get("GITHUB_OUTPUT")
     if out:
         with open(out, "a") as f:
             f.write("new_bills=%d\n" % (0 if args.dry_run else len(new)))
+            f.write("meta_updated=%s\n" % ("true" if (not args.dry_run and meta_updated) else "false"))
 
 
 if __name__ == "__main__":

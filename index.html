@@ -35,7 +35,8 @@
         <p class="eyebrow">Federal and state legislation &middot; 2027 sessions</p>
         <h1>National Companion Animal Bill Action Tracker</h1>
         <p class="sub">Triage for bills and news on companion animals, pet-inclusive housing, veterinary access to care, spay and neuter, community cats, cat declawing, breed laws, and dog bite and dangerous dog laws.</p>
-        <p class="sub note">Bills are checked on official legislature and Congress websites. Puppy mill, commercial breeder, pet store sale, and livestock bills are not tracked here.</p>
+        <p class="sub note">Puppy mill, commercial breeder, pet store sale, and livestock bills are not tracked here.</p>
+        <p class="sub note" id="coverage-note">Monitoring 50 states + Congress.</p>
       </div>
       <div class="header-bar" aria-label="Sync controls">
         <button type="button" class="sync-pill sync-local" id="sync-status-btn" title="Click to sync with Google Sheets">
@@ -209,12 +210,13 @@
     <div class="wrap">
       <p>Bill details link to official sources such as <a href="https://www.congress.gov/" target="_blank" rel="noopener">congress.gov</a> and state legislature websites. Always check the official bill page for the latest status.</p>
       <p><span id="updated"></span></p>
+      <p class="data-credit">Bill data: <a href="https://legiscan.com/" target="_blank" rel="noopener">LegiScan</a> (CC BY 4.0) and <a href="https://openstates.org/" target="_blank" rel="noopener">Open States</a>.</p>
     </div>
   </footer>
 
   </template>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=20261230-unlock"></script>
+  <script src="app.js?v=20261230-50state"></script>
 </body>
 </html>

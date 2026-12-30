@@ -1299,7 +1299,14 @@
     var sl = document.getElementById("sheet-link-btn");
     if (sl) sl.href = sheetUrl;
     var upd = document.getElementById("updated");
-    if (upd && data.updated) upd.textContent = "Bill data last refreshed: " + data.updated;
+    var lastUpd = data.updated || (data.meta && data.meta.last_updated) || "";
+    if (upd && lastUpd) upd.textContent = "Bill data last refreshed: " + lastUpd;
+    var cov = document.getElementById("coverage-note");
+    if (cov) {
+      var covLabel = (data.meta && data.meta.coverage) || "Monitoring 50 states + Congress";
+      var sweepTime = (data.meta && data.meta.last_sweep) || "";
+      cov.textContent = sweepTime ? (covLabel + " · Last 50-state sweep: " + sweepTime) : (covLabel + ".");
+    }
     var nUpd = document.getElementById("news-updated");
     if (nUpd && news.updated) nUpd.textContent = "Updated: " + news.updated;
 
