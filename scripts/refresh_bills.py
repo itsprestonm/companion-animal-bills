@@ -39,6 +39,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import monitor  # noqa: E402
 import api_sweep  # noqa: E402
+import session_filter  # noqa: E402
 
 CT = ZoneInfo("America/Chicago")
 OFFICIAL_SOURCES = ["govinfo", "texas", "florida", "missouri", "arkansas", "arizona"]
@@ -348,6 +349,7 @@ def _merge_candidate(prev, cur):
 
 
 def collect(sources, log):
+    filtered_sessions = {}
     found = {}  # (jurisdiction, norm_number) -> candidate dict
     status = {}
     for name in sources:
@@ -374,11 +376,16 @@ def collect(sources, log):
                 b["jurisdiction"] = jur
                 b.setdefault("source", name)
                 ckey = (jur, norm_number(num))
+                if not session_filter.candidate_kind(b):
+                    filtered_sessions[name] = filtered_sessions.get(name, 0) + 1
+                    continue
                 if ckey in found:
                     found[ckey] = _merge_candidate(found[ckey], b)
                 else:
                     found[ckey] = b
                 n += 1
+            if filtered_sessions.get(name):
+                log.append("%s: skipped %d bills from closed sessions or with completed/dead status" % (name, filtered_sessions[name]))
             status[name] = "ok (%d matching, %.0fs)" % (n, time.time() - t0)
         except subprocess.TimeoutExpired:
             log.append("%s failed: timed out after %ds" % (name, limit))
@@ -479,6 +486,21 @@ def make_record(c, today):
     }
     if c.get("sast_companions"):
         rec["_sast_companions"] = c["sast_companions"]
+    rec["session_kind"] = session_filter.candidate_kind(c)
+    if c.get("session"):
+        rec["session"] = c["session"]
+    if c.get("session_year_start"):
+        rec["session_year_start"] = c["session_year_start"]
+        rec["session_year_end"] = c.get("session_year_end")
+    if rec["session_kind"] == "carryover":
+        rec["stage"] = detect_stage(jur, status_src, filed, today, prefile_session=False)
+        if rec["stage"] == "Pre-filed":
+            rec["stage"] = "Introduced"
+            actions = rec["actions"]
+            if "prefiled" in actions:
+                action = actions.pop("prefiled")
+                action["status"] = "Introduced. Carried over from the previous year; details not yet reviewed."
+                actions["introduced"] = action
     return rec
 
 
@@ -595,10 +617,13 @@ def main():
     seen = existing_keys_from_bills(existing)
     ids = {b.get("id") for b in existing}
 
-    new_raw, skipped = [], {"existing": 0, "excluded_or_unmatched": 0, "needs_review": 0, "duplicate_candidate": 0}
+    new_raw, skipped = [], {"session_or_completed": 0, "existing": 0, "excluded_or_unmatched": 0, "needs_review": 0, "duplicate_candidate": 0}
     review = []
     for ckey in sorted(found):
         c = dict(found[ckey])
+        if not session_filter.candidate_kind(c):
+            skipped["session_or_completed"] += 1
+            continue
         text = (c.get("title", "") + " " + c.get("match_text", "")).strip()
         cls = monitor.classify(text, kw)
         if not cls:

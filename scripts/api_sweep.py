@@ -25,6 +25,7 @@ import sys
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 import monitor  # noqa: E402
+import session_filter  # noqa: E402
 
 UA = monitor.UA
 
@@ -154,23 +155,32 @@ def _http_json(url, headers=None, timeout=30):
         return json.loads(r.read().decode("utf-8", "ignore"))
 
 
-def _legiscan_session_active(session, last_action_date):
-    """Keep 2027 sessions and 2026 prefile/carryover/active bills; drop dead 2025 bills."""
-    if not isinstance(session, dict):
-        return (last_action_date or "") >= "2026-01-01"
-    y_start = int(session.get("year_start") or 0)
-    y_end = int(session.get("year_end") or 0)
-    prefile = int(session.get("prefile") or 0)
-    sine_die = int(session.get("sine_die") or 0)
-    if y_end >= 2027 or y_start >= 2027 or prefile == 1:
-        return True
-    if y_end == 2026:
-        # Active 2026 session or bill with 2026 action (carryover/prefile)
-        if sine_die == 0:
-            return True
-        if (last_action_date or "") >= "2026-06-01":
-            return True
-    return False
+SESSION_TTL = 24 * 3600
+
+
+def _fresh(entry):
+    return bool(entry) and time.time() - float(entry.get("fetched_at") or 0) < SESSION_TTL
+
+
+def _legiscan_sessions(state, call, log):
+    entry = state.get("legiscan_sessions") or {}
+    if _fresh(entry):
+        return entry.get("sessions") or []
+    try:
+        data = call({"op": "getSessionList"})
+        if data and data.get("status") == "OK" and isinstance(data.get("sessions"), list):
+            cutoff = session_filter.target_year() - 4
+            fields = ("session_id", "state_abbr", "year_start", "year_end", "prefile", "sine_die",
+                      "prior", "special", "session_title", "session_name")
+            sessions = [{k: x.get(k) for k in fields} for x in data["sessions"]
+                        if isinstance(x, dict) and max(session_filter.num(x.get("year_start")),
+                                                       session_filter.num(x.get("year_end"))) >= cutoff]
+            state["legiscan_sessions"] = {"fetched_at": time.time(), "sessions": sessions}
+            return sessions
+    except Exception as e:  # noqa: BLE001
+        log.append("legiscan session list failed: %s" % type(e).__name__)
+    # Stale metadata can still identify closed sessions; getBill includes its own session metadata.
+    return entry.get("sessions") or []
 
 
 def _legiscan_filed_date(bill):
@@ -244,6 +254,9 @@ def src_legiscan(log, existing_keys=None, private_dir=None, daily_budget=None, r
         state["legiscan_usage"][today_utc] = used_today + queries_made
         return _http_json("https://api.legiscan.com/?" + qs, timeout=30)
 
+    sessions = _legiscan_sessions(state, call_legiscan, log)
+    sessions_by_id = {str(x.get("session_id")): x for x in sessions}
+
     # Phase 1: national category searches
     for cat_key, query in LEGISCAN_QUERIES:
         if queries_made >= remaining:
@@ -285,6 +298,17 @@ def src_legiscan(log, existing_keys=None, private_dir=None, daily_budget=None, r
                 if (jur, norm_number(bnum)) in existing_keys:
                     cache[bid] = {"change_hash": chash, "state": st_abbr, "bill_number": bnum, "status": "existing", "checked_at": today_utc}
                     cache_hits += 1
+                    continue
+
+                # LegiScan bill URLs identify the session's starting year. Skip closed
+                # sessions before making a detail request, using the cached session list.
+                parts = urllib.parse.urlparse(item.get("url") or "").path.strip("/").split("/")
+                if len(parts) >= 4 and re.fullmatch(r"20\d{2}", parts[3]):
+                    matches = [x for x in sessions if x.get("state_abbr") == st_abbr
+                               and session_filter.num(x.get("year_start")) == int(parts[3])]
+                    if matches and not any(session_filter.legiscan_session(x) for x in matches):
+                        continue
+                if session_filter.terminal_action(item.get("last_action")):
                     continue
 
                 # Unchanged since last check? Skip getBill.
@@ -341,8 +365,16 @@ def src_legiscan(log, existing_keys=None, private_dir=None, daily_budget=None, r
             last_date = hist[-1].get("date") or last_date
             last_act = hist[-1].get("action") or last_act
 
-        if not _legiscan_session_active(b.get("session"), last_date):
-            cache[bid] = {"change_hash": chash, "state": st_abbr, "bill_number": bnum, "status": "inactive_session", "checked_at": today_utc}
+        embedded = b.get("session") if isinstance(b.get("session"), dict) else {}
+        sid = str(b.get("session_id") or embedded.get("session_id") or "")
+        listed = sessions_by_id.get(sid)
+        session_meta = dict(embedded)
+        if listed:
+            session_meta.update(listed)
+        skind = session_filter.legiscan_session(session_meta)
+        if not skind or session_filter.legiscan_terminal(b) or session_filter.terminal_action(last_act):
+            cache[bid] = {"change_hash": chash, "state": st_abbr, "bill_number": bnum,
+                          "status": "inactive_session" if not skind else "terminal", "checked_at": today_utc}
             continue
 
         # Re-check full title + description against exclude/review rules so puppy mill / livestock
@@ -376,6 +408,9 @@ def src_legiscan(log, existing_keys=None, private_dir=None, daily_budget=None, r
             "url": official_url,
             "source": "legiscan",
             "session": session_title,
+            "session_kind": skind,
+            "session_year_start": session_filter.num(session_meta.get("year_start")),
+            "session_year_end": session_filter.num(session_meta.get("year_end")),
             "sast_companions": companions,
             "prefile_session": bool(session_info.get("prefile")),
         })
@@ -423,7 +458,10 @@ def src_openstates(log, existing_keys=None, private_dir=None, daily_budget=None,
         elapsed = time.time() - last_req_ts
         if last_req_ts > 0 and elapsed < 6.5:
             time.sleep(6.5 - elapsed)
-        url = "https://v3.openstates.org/bills?" + urllib.parse.urlencode(params_list)
+        path = "bills"
+        if isinstance(params_list, tuple):
+            path, params_list = params_list
+        url = "https://v3.openstates.org/" + path + "?" + urllib.parse.urlencode(params_list)
         for attempt in range(2):
             last_req_ts = time.time()
             try:
@@ -443,6 +481,58 @@ def src_openstates(log, existing_keys=None, private_dir=None, daily_budget=None,
         return None
 
     stop_all = False
+    os_entry = state.get("openstates_sessions") or {}
+    ls_sessions = (state.get("legiscan_sessions") or {}).get("sessions") or []
+
+    def ensure_openstates_sessions():
+        nonlocal os_entry, stop_all
+        if _fresh(os_entry):
+            return os_entry.get("jurisdictions") or {}
+        jurisdictions = {}
+        complete = False
+        try:
+            page = 1
+            while page <= 3 and queries_made < remaining:
+                params = [("classification", "state"), ("include", "legislative_sessions")]
+                if page > 1:
+                    params.append(("page", str(page)))
+                result = call_openstates(("jurisdictions", params))
+                if result == "RATE_LIMITED":
+                    stop_all = True
+                    break
+                if not result:
+                    break
+                for j in result.get("results") or []:
+                    if j.get("classification") != "state":
+                        continue
+                    saved = []
+                    for x in j.get("legislative_sessions") or []:
+                        years = session_filter.label_years(str(x.get("name") or "") + " " + str(x.get("identifier") or ""))
+                        latest = max(years[1], session_filter.date_year(x.get("start_date")),
+                                     session_filter.date_year(x.get("end_date")))
+                        if latest >= session_filter.target_year() - 3:
+                            saved.append({k: x.get(k) for k in ("identifier", "name", "classification", "start_date", "end_date")})
+                    jurisdictions[j.get("name")] = saved
+                if page >= int((result.get("pagination") or {}).get("max_page") or 1):
+                    complete = True
+                    break
+                page += 1
+        except Exception as e:  # noqa: BLE001
+            log.append("openstates session list failed: %s" % type(e).__name__)
+        if complete and jurisdictions:
+            os_entry = {"fetched_at": time.time(), "jurisdictions": jurisdictions}
+            state["openstates_sessions"] = os_entry
+            return jurisdictions
+        previous = os_entry.get("jurisdictions") or {}
+        combined = dict(previous)
+        combined.update(jurisdictions)
+        # Avoid repeating a failed lookup during the same run.
+        os_entry = {"fetched_at": time.time(), "jurisdictions": combined}
+        return combined
+
+    run_os_sessions = None
+    os_refreshed = [False]
+
     for q in OPENSTATES_QUERIES:
         if stop_all or queries_made >= remaining:
             break
@@ -457,6 +547,8 @@ def src_openstates(log, existing_keys=None, private_dir=None, daily_budget=None,
                 ("include", "sponsorships"),
                 ("include", "sources"),
                 ("include", "abstracts"),
+                ("include", "actions"),
+                ("include", "related_bills"),
             ]
             try:
                 data = call_openstates(params)
@@ -485,6 +577,31 @@ def src_openstates(log, existing_keys=None, private_dir=None, daily_budget=None,
                 title = (b.get("title") or "").strip()
                 abstracts = [a.get("abstract", "").strip() for a in (b.get("abstracts") or []) if isinstance(a, dict) and a.get("abstract")]
                 desc = abstracts[0] if abstracts else ""
+                if run_os_sessions is None:
+                    run_os_sessions = ensure_openstates_sessions()
+                identifier = str(b.get("session") or "")
+                matches = [x for x in run_os_sessions.get(jur, []) if str(x.get("identifier")) == identifier]
+                if (not matches and not os_refreshed[0] and jur in STATE_ABBR
+                        and not stop_all):
+                    years = session_filter.label_years(identifier)
+                    if not years[0] or years[1] >= session_filter.target_year():
+                        # Only refresh for a possibly new session; old numbered sessions are cached too.
+                        os_refreshed[0] = True
+                        if time.time() - float(os_entry.get("fetched_at") or 0) > 6 * 3600:
+                            os_entry = dict(os_entry)
+                            os_entry["fetched_at"] = 0
+                            state_prev = state.get("openstates_sessions")
+                            if state_prev:
+                                os_entry["jurisdictions"] = state_prev.get("jurisdictions") or {}
+                            run_os_sessions = ensure_openstates_sessions()
+                            matches = [x for x in run_os_sessions.get(jur, []) if str(x.get("identifier")) == identifier]
+                os_meta = matches[0] if matches else {}
+                skind = session_filter.openstates_session(os_meta, ls_sessions, STATE_ABBR.get(jur, ""))
+                if not skind or session_filter.openstates_terminal(b):
+                    continue
+                if stop_all:
+                    break
+
                 # Require keyword match in title or abstract (never accept blind full-text hits).
                 check_text = (title + " " + desc).strip()
                 cls = monitor.classify(check_text, kw)
@@ -496,10 +613,20 @@ def src_openstates(log, existing_keys=None, private_dir=None, daily_budget=None,
                 sp = [s.get("name") for s in (b.get("sponsorships") or []) if isinstance(s, dict) and s.get("primary") and s.get("name")]
                 filed = (b.get("first_action_date") or b.get("created_at") or "")[:10]
                 last_date = (b.get("latest_action_date") or "")[:10]
-                if (last_date or filed) < "2026-01-01":
-                    continue
                 last_act = (b.get("latest_action_description") or "").strip()
+                a, z = session_filter.label_years(os_meta.get("name"))
+                if not a:
+                    a, z = session_filter.label_years(identifier)
                 out.append({
+                    "session_kind": skind,
+                    "session_year_start": a or session_filter.date_year(os_meta.get("start_date")),
+                    "session_year_end": z or session_filter.date_year(os_meta.get("end_date")),
+                    "sast_companions": [
+                        rb.get("identifier") for rb in (b.get("related_bills") or [])
+                        if isinstance(rb, dict) and rb.get("identifier")
+                        and any(w in str(rb.get("relation") or "").lower() for w in ("companion", "identical", "same-as", "same as", "cross"))
+                        and (not rb.get("legislative_session") or str(rb.get("legislative_session")) == identifier)
+                    ],
                     "key": "%s %s" % (jur, bnum),
                     "jurisdiction": jur,
                     "number": bnum,

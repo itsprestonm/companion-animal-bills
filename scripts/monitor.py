@@ -45,7 +45,7 @@ KEYWORDS = os.path.join(ROOT, "scripts", "keywords.json")
 BILLS = os.path.join(PRIVATE_DATA, "bills.json")
 CT = ZoneInfo("America/Chicago")
 UA = "Mozilla/5.0 (compatible; companion-animal-bill-monitor/1.0)"
-CONGRESS = 119
+CONGRESS = 120  # 120th Congress: 2027-2028
 
 
 def now_ct():
@@ -186,7 +186,7 @@ def src_govinfo(log):
         if not g:
             continue
         cong, ty, num = int(g.group(1)), g.group(2), g.group(3)
-        if cong != CONGRESS or ty not in label or (ty, num) in seen:
+        if cong < CONGRESS or ty not in label or (ty, num) in seen:
             continue
         seen.add((ty, num))
         try:
