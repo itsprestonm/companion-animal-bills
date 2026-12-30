@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Protected Access</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="styles.css?v=20261230-campaign">
+  <link rel="stylesheet" href="styles.css?v=20261230-command">
 </head>
 <body class="locked">
   <div id="lock-screen" class="lock-screen">
@@ -52,7 +52,8 @@
   <nav class="site-tabs" aria-label="Site sections">
     <div class="wrap">
       <div class="tablist" role="tablist" aria-label="Site sections">
-        <a class="tab active" id="tab-bills" href="#bills" role="tab" aria-controls="panel-bills" aria-selected="true"><span class="tab-label">Bill Tracker</span> <span class="tab-count" id="bills-count" hidden></span></a>
+        <a class="tab active" id="tab-command" href="#command" role="tab" aria-controls="panel-command" aria-selected="true"><span class="tab-label">Command Center</span></a>
+        <a class="tab" id="tab-bills" href="#bills" role="tab" aria-controls="panel-bills" aria-selected="false" tabindex="-1"><span class="tab-label">Bill Tracker</span> <span class="tab-count" id="bills-count" hidden></span></a>
         <a class="tab" id="tab-hearings" href="#hearings" role="tab" aria-controls="panel-hearings" aria-selected="false" tabindex="-1"><span class="tab-label">Upcoming Hearings</span> <span class="tab-count" id="hearings-count" hidden></span></a>
         <a class="tab" id="tab-legislators" href="#legislators" role="tab" aria-controls="panel-legislators" aria-selected="false" tabindex="-1"><span class="tab-label">Legislators</span> <span class="tab-count" id="legislators-count" hidden></span></a>
         <a class="tab" id="tab-news" href="#news" role="tab" aria-controls="panel-news" aria-selected="false" tabindex="-1"><span class="tab-label">News &amp; Buzz</span> <span class="tab-count" id="news-count" hidden></span></a>
@@ -61,6 +62,68 @@
   </nav>
 
   <main class="wrap">
+    <div id="panel-command" class="panel" role="tabpanel" aria-labelledby="tab-command">
+      <section class="cc-hero" aria-labelledby="cc-title">
+        <div>
+          <h2 class="cc-title" id="cc-title">Command Center</h2>
+          <p class="cc-sub" id="cc-today"></p>
+        </div>
+        <div class="cc-stamp" id="cc-stamp" aria-live="polite"></div>
+      </section>
+      <section class="cc-kpis" id="cc-kpis" aria-label="Key numbers"></section>
+      <div class="cc-grid">
+        <section class="cc-card cc-calendar-card" aria-labelledby="cc-cal-title">
+          <div class="cc-card-head">
+            <h3 class="cc-card-title" id="cc-cal-title">Legislative calendar</h3>
+            <div class="cc-cal-nav">
+              <button type="button" class="cc-nav-btn" id="cc-cal-prev" aria-label="Previous month">&#8249;</button>
+              <span class="cc-cal-month" id="cc-cal-month" aria-live="polite"></span>
+              <button type="button" class="cc-nav-btn" id="cc-cal-next" aria-label="Next month">&#8250;</button>
+              <button type="button" class="cc-nav-btn cc-nav-today" id="cc-cal-today">Today</button>
+            </div>
+          </div>
+          <div class="cc-legend" id="cc-legend" role="group" aria-label="Event types. Select to filter."></div>
+          <div class="cc-cal-grid" id="cc-cal-grid" role="grid" aria-label="Month calendar"></div>
+          <div class="cc-agenda" id="cc-agenda" aria-label="Month agenda"></div>
+          <div class="cc-event-detail" id="cc-event-detail" aria-live="polite" hidden></div>
+          <p class="cc-foot" id="cc-cal-foot"></p>
+        </section>
+        <div class="cc-side">
+          <section class="cc-card" aria-labelledby="cc-next-title">
+            <div class="cc-card-head"><h3 class="cc-card-title" id="cc-next-title">Next 14 days</h3></div>
+            <div id="cc-next"></div>
+          </section>
+          <section class="cc-card" aria-labelledby="cc-session-title">
+            <div class="cc-card-head"><h3 class="cc-card-title" id="cc-session-title">In session now</h3><span class="cc-card-meta" id="cc-session-count"></span></div>
+            <div id="cc-session"></div>
+          </section>
+        </div>
+        <section class="cc-card cc-topics-card" aria-labelledby="cc-topics-title">
+          <div class="cc-card-head">
+            <h3 class="cc-card-title" id="cc-topics-title">Topic breakdown</h3>
+            <div class="cc-toggle" role="group" aria-label="Time window">
+              <button type="button" class="cc-toggle-btn active" data-cc-window="7" aria-pressed="true">Last 7 days</button>
+              <button type="button" class="cc-toggle-btn" data-cc-window="30" aria-pressed="false">Last 30 days</button>
+            </div>
+          </div>
+          <div class="cc-topics" id="cc-topics"></div>
+        </section>
+        <section class="cc-card cc-map-card" aria-labelledby="cc-map-title">
+          <div class="cc-card-head"><h3 class="cc-card-title" id="cc-map-title">Tracked bills by state</h3><span class="cc-card-meta">Click a state to filter</span></div>
+          <div class="cc-map" id="cc-map" role="group" aria-label="State tile map"></div>
+          <div class="cc-map-legend" id="cc-map-legend"></div>
+          <div class="cc-map-tip" id="cc-map-tip" role="tooltip" hidden></div>
+        </section>
+        <section class="cc-card cc-movers-card" aria-labelledby="cc-movers-title">
+          <div class="cc-card-head">
+            <h3 class="cc-card-title" id="cc-movers-title">Priority movers</h3>
+            <label class="toggle-label cc-movers-toggle"><input type="checkbox" id="cc-movers-watch"> Include Watch bills</label>
+          </div>
+          <div id="cc-movers"></div>
+        </section>
+      </div>
+    </div>
+
     <div id="panel-bills" class="panel" role="tabpanel" aria-labelledby="tab-bills">
       <section class="issue-chart" id="issue-chart" aria-labelledby="issue-chart-title">
         <div class="issue-chart-head">
@@ -267,6 +330,6 @@
   </template>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=20261230-campaign"></script>
+  <script src="app.js?v=20261230-command"></script>
 </body>
 </html>
