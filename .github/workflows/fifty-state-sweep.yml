@@ -1,0 +1,124 @@
+name: 50-state bill sweep
+
+on:
+  schedule:
+    # Twice daily: 6:25 AM and 2:25 PM CST (7:25 AM and 3:25 PM CDT).
+    # Offset from the :15/:45 official check and :00 news refresh, and shares concurrency group.
+    - cron: "25 12,20 * * *"
+  workflow_dispatch:
+    inputs:
+      backfill:
+        description: "Run wider initial backfill budget"
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bills-refresh
+  cancel-in-progress: false
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install cryptography
+
+      - name: Decrypt tracker data outside the repository
+        env:
+          TRACKER_PASSPHRASE: ${{ secrets.TRACKER_PASSPHRASE }}
+          TRACKER_PRIVATE_DIR: ${{ runner.temp }}/tracker-private
+        run: |
+          mkdir -p "$TRACKER_PRIVATE_DIR"
+          chmod 700 "$TRACKER_PRIVATE_DIR"
+          python3 scripts/crypto_data.py decrypt
+
+      - name: Restore 50-state API cache (LegiScan change_hash and daily usage)
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/tracker-private/api_sweep_state.json
+          key: api-sweep-state-${{ github.run_id }}
+          restore-keys: |
+            api-sweep-state-
+
+      - name: Snapshot bills before sweep
+        env:
+          TRACKER_PRIVATE_DIR: ${{ runner.temp }}/tracker-private
+        run: |
+          python3 - <<'PY'
+          import json, os
+          d = os.environ["TRACKER_PRIVATE_DIR"]
+          with open(os.path.join(d, "bills.json"), encoding="utf-8") as f:
+              bills = json.load(f)
+          with open(os.path.join(d, "bills_before.json"), "w", encoding="utf-8") as f:
+              json.dump(bills, f, sort_keys=True)
+          PY
+
+      - name: Run 50-state + Congress API sweep (LegiScan + Open States)
+        id: sweep
+        env:
+          TRACKER_PRIVATE_DIR: ${{ runner.temp }}/tracker-private
+          LEGISCAN_API_KEY: ${{ secrets.LEGISCAN_API_KEY }}
+          OPENSTATES_API_KEY: ${{ secrets.OPENSTATES_API_KEY }}
+          SWEEP_BACKFILL: ${{ inputs.backfill == 'true' && '1' || '0' }}
+        run: python3 scripts/refresh_bills.py --mode sweep
+
+      - name: Re-encrypt and commit if bills or sweep metadata updated
+        env:
+          TRACKER_PASSPHRASE: ${{ secrets.TRACKER_PASSPHRASE }}
+          TRACKER_PRIVATE_DIR: ${{ runner.temp }}/tracker-private
+        run: |
+          changed=$(python3 - <<'PY'
+          import json, os
+          d = os.environ["TRACKER_PRIVATE_DIR"]
+          with open(os.path.join(d, "bills_before.json"), encoding="utf-8") as f:
+              before = json.load(f)
+          with open(os.path.join(d, "bills.json"), encoding="utf-8") as f:
+              after = json.load(f)
+          old = before.get("bills", [])
+          new = after.get("bills", [])
+          # Existing bills must be byte-identical; only appended bills or meta updates count.
+          if new[:len(old)] != old:
+              raise SystemExit("Existing bills changed unexpectedly; refusing to publish.")
+          if len(new) > len(old):
+              print("bills")
+          elif before.get("meta") != after.get("meta"):
+              print("meta")
+          else:
+              print("no")
+          PY
+          )
+          if [ "$changed" = "no" ]; then
+            echo "No changes; nothing to commit."
+            exit 0
+          fi
+          python3 scripts/crypto_data.py encrypt
+          python3 scripts/crypto_data.py status
+          if git ls-files | grep -Eq '(^|/)(bills|news|config|api_sweep_state)\.json$'; then
+            echo "Refusing to continue: a plaintext data file is tracked."
+            exit 1
+          fi
+          git config user.name "itsprestonm"
+          git config user.email "itsprestonm@users.noreply.github.com"
+          git add data/tracker.enc.json
+          if [ "$changed" = "bills" ]; then
+            git commit -m "Add new bills from 50-state API sweep"
+          else
+            git commit -m "Update 50-state sweep timestamp"
+          fi
+          git push origin HEAD:main
