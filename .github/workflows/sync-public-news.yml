@@ -1,0 +1,83 @@
+name: Sync public news site
+
+# Publishes the public fields (headline, URL, outlet, date, issue, summary) of news
+# articles marked Share/saved in the tracker to the public companion-animal-news site.
+# Nothing private (triage notes, positions, tokens, passphrase) is written to the news repo.
+
+on:
+  schedule:
+    - cron: "20 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-public-news
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out tracker repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install cryptography
+
+      - name: Decrypt tracker data outside the repository
+        env:
+          TRACKER_PASSPHRASE: ${{ secrets.TRACKER_PASSPHRASE }}
+          TRACKER_PRIVATE_DIR: ${{ runner.temp }}/tracker-private
+        run: |
+          mkdir -p "$TRACKER_PRIVATE_DIR"
+          chmod 700 "$TRACKER_PRIVATE_DIR"
+          python3 scripts/crypto_data.py decrypt
+
+      - name: Check out public news site
+        uses: actions/checkout@v4
+        with:
+          repository: itsprestonm/companion-animal-news
+          path: news-site
+          ssh-key: ${{ secrets.NEWS_SITE_DEPLOY_KEY }}
+
+      - name: Build public article list
+        env:
+          TRACKER_PRIVATE_DIR: ${{ runner.temp }}/tracker-private
+        run: python3 news-site/scripts/build_data.py --private-dir "$TRACKER_PRIVATE_DIR" --out news-site/data/articles.json
+
+      - name: Check the export contains only public fields
+        run: |
+          python3 - <<'PY'
+          import json
+          d = json.load(open("news-site/data/articles.json", encoding="utf-8"))
+          allowed = {"id", "headline", "url", "outlet", "date", "issue", "summary"}
+          assert set(d) <= {"publication", "updated", "issues", "articles"}, sorted(d)
+          for a in d["articles"]:
+              extra = set(a) - allowed
+              assert not extra, extra
+          import re
+          blob = json.dumps(d, ensure_ascii=False)
+          for pat in (r"preston", r"humane world", r"passphrase", r"script\.google\.com", r"AKfycb"):
+              assert not re.search(pat, blob, re.I), "unexpected text in export: " + pat
+          print("Export OK:", len(d["articles"]), "articles")
+          PY
+
+      - name: Commit and push if changed
+        working-directory: news-site
+        run: |
+          git add data/articles.json
+          if git diff --cached --quiet; then
+            echo "Public news site already up to date."
+            exit 0
+          fi
+          git config user.name "itsprestonm"
+          git config user.email "itsprestonm@users.noreply.github.com"
+          git commit -m "Update shared news articles"
+          git push origin HEAD:main
