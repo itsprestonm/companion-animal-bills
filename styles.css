@@ -1527,6 +1527,7 @@ main.wrap { padding-top: 20px; padding-bottom: 48px; }
 .also-covered-line { color: #475569; }
 
 /* Ten+ Free Features UI Styles */
+.cc-map:has(.us-svg-map) { display: block; }
 .us-svg-map { width: 100%; height: auto; display: block; max-width: 660px; margin: 0 auto; }
 .us-svg-map .svg-state { cursor: pointer; transition: opacity 0.15s ease; }
 .us-svg-map .svg-state:hover, .us-svg-map .svg-state:focus { opacity: 0.84; outline: none; }
