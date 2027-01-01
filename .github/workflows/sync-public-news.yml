@@ -21,10 +21,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out tracker repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -41,7 +41,7 @@ jobs:
           python3 scripts/crypto_data.py decrypt
 
       - name: Check out public news site
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: itsprestonm/companion-animal-news
           path: news-site
