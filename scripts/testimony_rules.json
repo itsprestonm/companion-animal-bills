@@ -1,0 +1,269 @@
+{
+  "_meta": {
+    "description": "Static reference of state legislative witness/testimony registration rules and portals for Priority hearing countdowns.",
+    "sources": "State legislature official committee hearing & public testimony pages (verified reference; confirm committee-specific notice when a hearing is posted).",
+    "last_verified": "2027-01-01"
+  },
+  "default": {
+    "hours_before": 24,
+    "rule": "Check committee notice; typically 24 hours prior for remote/written testimony.",
+    "portal_url": ""
+  },
+  "states": {
+    "Alabama": {
+      "hours_before": 24,
+      "rule": "Sign in at committee room or contact committee clerk 24h prior.",
+      "portal_url": "https://alison.legislature.state.al.us/"
+    },
+    "Alaska": {
+      "hours_before": 2,
+      "rule": "Call-in / off-net testimony sign-up closes ~2 hours before hearing.",
+      "portal_url": "https://akleg.gov/"
+    },
+    "Arizona": {
+      "hours_before": 1,
+      "rule": "Request to Speak (RTS) online portal opens once agenda is posted; closes at hearing start.",
+      "portal_url": "https://apps.azleg.gov/RequestToSpeak/"
+    },
+    "Arkansas": {
+      "hours_before": 1,
+      "rule": "In-person sign-in sheet at committee room prior to call to order.",
+      "portal_url": "https://www.arkleg.state.ar.us/"
+    },
+    "California": {
+      "hours_before": 48,
+      "rule": "Position letters via Advocates Portal due ~48–72 hours before hearing; in-person testimony at hearing.",
+      "portal_url": "https://calegislation.lc.ca.gov/Advocates/"
+    },
+    "Colorado": {
+      "hours_before": 1,
+      "rule": "Online remote/in-person witness sign-up open until hearing starts.",
+      "portal_url": "https://www2.leg.state.co.us/CLICS/CLICS2027A/commsumm.nsf/signIn.xsp"
+    },
+    "Connecticut": {
+      "hours_before": 18,
+      "rule": "Online testimony registration closes 3:00 PM the day before public hearing (~18h prior).",
+      "portal_url": "https://www.cga.ct.gov/"
+    },
+    "Delaware": {
+      "hours_before": 1,
+      "rule": "Register via Zoom link on committee agenda before hearing starts.",
+      "portal_url": "https://legis.delaware.gov/"
+    },
+    "Florida": {
+      "hours_before": 1,
+      "rule": "Submit appearance card in committee room or online portal before hearing.",
+      "portal_url": "https://www.flsenate.gov/"
+    },
+    "Georgia": {
+      "hours_before": 24,
+      "rule": "Contact committee chair/clerk 24h ahead; sign in at committee room.",
+      "portal_url": "https://www.legis.ga.gov/"
+    },
+    "Hawaii": {
+      "hours_before": 24,
+      "rule": "Online testimony portal requires submission 24 hours before hearing start.",
+      "portal_url": "https://www.capitol.hawaii.gov/"
+    },
+    "Idaho": {
+      "hours_before": 2,
+      "rule": "Remote testimony registration closes 2 hours before committee meeting.",
+      "portal_url": "https://legislature.idaho.gov/"
+    },
+    "Illinois": {
+      "hours_before": 1,
+      "rule": "File witness slip on ILGA dashboard before committee hearing ends.",
+      "portal_url": "https://my.ilga.gov/"
+    },
+    "Indiana": {
+      "hours_before": 1,
+      "rule": "Sign in at committee room before hearing; some committees offer online sign-up.",
+      "portal_url": "https://iga.in.gov/"
+    },
+    "Iowa": {
+      "hours_before": 1,
+      "rule": "Submit written comments online or sign in at subcommittee/committee room.",
+      "portal_url": "https://www.legis.iowa.gov/"
+    },
+    "Kansas": {
+      "hours_before": 24,
+      "rule": "Written testimony & conferee sign-up due 24 hours before hearing to committee assistant.",
+      "portal_url": "https://www.kslegislature.org/"
+    },
+    "Kentucky": {
+      "hours_before": 24,
+      "rule": "Contact committee staff 24 hours prior to request to testify.",
+      "portal_url": "https://legislature.ky.gov/"
+    },
+    "Louisiana": {
+      "hours_before": 1,
+      "rule": "Submit witness card in committee room or email committee before hearing.",
+      "portal_url": "https://legis.la.gov/"
+    },
+    "Maine": {
+      "hours_before": 1,
+      "rule": "Register online for Zoom/written testimony at least 30–60 minutes before hearing.",
+      "portal_url": "https://www.mainelegislature.org/testimony/"
+    },
+    "Maryland": {
+      "hours_before": 24,
+      "rule": "MyMGA witness sign-up window typically 2 days prior through 3:00 PM–6:00 PM the day before.",
+      "portal_url": "https://mgaleg.maryland.gov/"
+    },
+    "Massachusetts": {
+      "hours_before": 24,
+      "rule": "Register via committee hearing form by 5:00 PM the business day before (~24h prior).",
+      "portal_url": "https://malegislature.gov/"
+    },
+    "Michigan": {
+      "hours_before": 1,
+      "rule": "Submit testimony card in committee room or email committee clerk before hearing.",
+      "portal_url": "https://www.legislature.mi.gov/"
+    },
+    "Minnesota": {
+      "hours_before": 24,
+      "rule": "Email committee administrator 24 hours before hearing to sign up to testify.",
+      "portal_url": "https://www.leg.mn.gov/"
+    },
+    "Mississippi": {
+      "hours_before": 24,
+      "rule": "Contact committee chair/clerk at least 24 hours prior.",
+      "portal_url": "https://www.legislature.ms.gov/"
+    },
+    "Missouri": {
+      "hours_before": 1,
+      "rule": "Submit witness form online (House) or in committee room (Senate) before hearing.",
+      "portal_url": "https://witness.house.mo.gov/"
+    },
+    "Montana": {
+      "hours_before": 17,
+      "rule": "Remote testimony registration closes 5:00 PM the business day before hearing (~17h prior).",
+      "portal_url": "https://leg.mt.gov/"
+    },
+    "Nebraska": {
+      "hours_before": 16,
+      "rule": "Online written comments close at 8:00 AM day of hearing; in-person sign-in at hearing.",
+      "portal_url": "https://nebraskalegislature.gov/"
+    },
+    "Nevada": {
+      "hours_before": 24,
+      "rule": "Submit exhibits/testimony 24h prior; NELIS opinion & phone sign-up before hearing.",
+      "portal_url": "https://www.leg.state.nv.us/"
+    },
+    "New Hampshire": {
+      "hours_before": 1,
+      "rule": "Sign in online (House/Senate remote sign-in) before committee hearing starts.",
+      "portal_url": "https://gencourt.state.nh.us/"
+    },
+    "New Jersey": {
+      "hours_before": 21,
+      "rule": "Online testimony registration closes 3:00 PM the business day prior (~21h).",
+      "portal_url": "https://www.njleg.state.nj.us/committee-registration"
+    },
+    "New Mexico": {
+      "hours_before": 1,
+      "rule": "Register via Zoom link on committee agenda before hearing starts.",
+      "portal_url": "https://www.nmlegis.gov/"
+    },
+    "New York": {
+      "hours_before": 48,
+      "rule": "Written/oral testimony registration typically due 48 hours before public hearing.",
+      "portal_url": "https://www.nysenate.gov/"
+    },
+    "North Carolina": {
+      "hours_before": 1,
+      "rule": "Sign in at committee room or via committee portal when public comment is open.",
+      "portal_url": "https://www.ncleg.gov/"
+    },
+    "North Dakota": {
+      "hours_before": 1,
+      "rule": "Upload written testimony and request remote testimony 1 hour before hearing.",
+      "portal_url": "https://ndlegis.gov/"
+    },
+    "Ohio": {
+      "hours_before": 24,
+      "rule": "Submit witness slip & written testimony to committee chair 24 hours before hearing.",
+      "portal_url": "https://www.legislature.ohio.gov/"
+    },
+    "Oklahoma": {
+      "hours_before": 24,
+      "rule": "Contact committee chair/clerk 24 hours prior to request testimony.",
+      "portal_url": "https://www.oklegislature.gov/"
+    },
+    "Oregon": {
+      "hours_before": 1,
+      "rule": "Register on OLIS up to 30 minutes before hearing; written testimony open 48h after.",
+      "portal_url": "https://olis.oregonlegislature.gov/"
+    },
+    "Pennsylvania": {
+      "hours_before": 48,
+      "rule": "Contact committee executive director 48h prior for hearing witness list.",
+      "portal_url": "https://www.legis.state.pa.us/"
+    },
+    "Rhode Island": {
+      "hours_before": 4,
+      "rule": "Written testimony typically due by 12:00–1:00 PM day of afternoon hearing (~4h prior).",
+      "portal_url": "https://www.rilegislature.gov/"
+    },
+    "South Carolina": {
+      "hours_before": 24,
+      "rule": "Sign up with committee staff 24 hours before hearing.",
+      "portal_url": "https://www.scstatehouse.gov/"
+    },
+    "South Dakota": {
+      "hours_before": 24,
+      "rule": "Email committee clerk 24 hours prior for remote testimony; in-person at hearing.",
+      "portal_url": "https://sdlegislature.gov/"
+    },
+    "Tennessee": {
+      "hours_before": 24,
+      "rule": "Contact committee chair/clerk 24 hours prior to request to testify.",
+      "portal_url": "https://wapp.capitol.tn.gov/"
+    },
+    "Texas": {
+      "hours_before": 1,
+      "rule": "Register on Capitol kiosks/House Witness Registration app on day of hearing.",
+      "portal_url": "https://mytxlegis.capitol.texas.gov/"
+    },
+    "Utah": {
+      "hours_before": 1,
+      "rule": "Join committee Zoom link / in-person sign-in before agenda item is called.",
+      "portal_url": "https://le.utah.gov/"
+    },
+    "Vermont": {
+      "hours_before": 24,
+      "rule": "Contact committee assistant 24h prior to schedule witness testimony.",
+      "portal_url": "https://legislature.vermont.gov/"
+    },
+    "Virginia": {
+      "hours_before": 1,
+      "rule": "Register on LIS Speak portal before committee meeting begins.",
+      "portal_url": "https://lis.virginia.gov/"
+    },
+    "Washington": {
+      "hours_before": 1,
+      "rule": "CSI remote/in-person testimony sign-in closes 1 hour before hearing start.",
+      "portal_url": "https://app.leg.wa.gov/csi/"
+    },
+    "West Virginia": {
+      "hours_before": 24,
+      "rule": "Contact committee clerk 24h prior for public hearing sign-up.",
+      "portal_url": "https://www.wvlegislature.gov/"
+    },
+    "Wisconsin": {
+      "hours_before": 1,
+      "rule": "Submit hearing slip in committee room or email committee clerk before hearing.",
+      "portal_url": "https://legis.wisconsin.gov/"
+    },
+    "Wyoming": {
+      "hours_before": 1,
+      "rule": "Sign up online on WyoLeg committee page prior to hearing start.",
+      "portal_url": "https://www.wyoleg.gov/"
+    },
+    "Federal": {
+      "hours_before": 48,
+      "rule": "Congressional witness lists are by committee invitation; written statements accepted via committee portal.",
+      "portal_url": "https://www.congress.gov/committees"
+    }
+  }
+}

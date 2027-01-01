@@ -1,0 +1,30 @@
+{
+  "_meta": {
+    "description": "Editable deterministic regex/phrase rules to highlight passages Preston watches for. Flags only—never support/oppose stances.",
+    "last_updated": "2027-01-01"
+  },
+  "groups": [
+    {
+      "id": "shelter_mandates",
+      "label": "Shelter/rescue reporting or mandate flag",
+      "patterns": [
+        "\\b(?:animal\\s+shelter|humane\\s+society|rescue\\s+organization|animal\\s+rescue)[^\\.\\n]{0,80}\\bshall\\s+(?:report|submit|file|register|maintain\\s+records|disclose)\\b",
+        "\\b(?:annual|quarterly|monthly)\\s+report[^\\.\\n]{0,70}\\b(?:shelter|rescue|humane\\s+society|impound)\\b",
+        "\\b(?:shelter|rescue)[^\\.\\n]{0,50}\\b(?:mandatory\\s+reporting|registration\\s+fee|licensing\\s+requirement|reporting\\s+requirement)\\b",
+        "\\bshall\\s+submit\\s+(?:an\\s+)?(?:annual|monthly|quarterly)?\\s*report[^\\.\\n]{0,70}\\b(?:intake|euthanasia|outcome|animals)\\b",
+        "\\b(?:animal\\s+shelter|rescue)\\s+(?:registry|registration|inspection\\s+fee)\\b"
+      ]
+    },
+    {
+      "id": "puppy_mill_breeder",
+      "label": "Commercial breeder / preemption flag",
+      "patterns": [
+        "\\bpreempt(?:s|ing|ed)?[^\\.\\n]{0,80}\\b(?:pet\\s+store|retail\\s+pet|dog|cat|breeder|ordinance)\\b",
+        "\\b(?:prohibit|bar|prevent)[^\\.\\n]{0,70}\\b(?:local|municipality|county|city)[^\\.\\n]{0,70}\\b(?:pet\\s+store|retail\\s+sale|breeder)\\b",
+        "\\bcommercial\\s+(?:dog\\s+)?breeder[^\\.\\n]{0,70}\\b(?:exempt|exemption|carve[\\-\\s]?out|exception|limit)\\b",
+        "\\b(?:breeder|kennel)[^\\.\\n]{0,60}\\b(?:exempt\\s+from\\s+licens|licensing\\s+exemption|not\\s+required\\s+to\\s+be\\s+licensed)\\b",
+        "\\bworking\\s+animal\\s+protection\\b|\\bright\\s+to\\s+farm[^\\.\\n]{0,50}\\b(?:breeder|kennel|pet)\\b"
+      ]
+    }
+  ]
+}

@@ -100,6 +100,11 @@
       ? '<div class="tf-section"><h4>Committees</h4><ul class="detail-list">' + sp.committees.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join("") + '</ul></div>'
       : "";
 
+    var vc = sp.vote_scorecard || null;
+    var voteHtml = '<div class="tf-section"><h4>Legislator Vote Scorecard</h4>' +
+      (vc && vc.total
+        ? '<p><strong>Yea:</strong> ' + esc(vc.yea) + ' &middot; <strong>Nay:</strong> ' + esc(vc.nay) + ' &middot; <strong>NV/Absent:</strong> ' + esc((vc.nv || 0) + (vc.absent || 0)) + '</p>'
+        : '<p class="detail-muted">No roll-call votes recorded on tracked 2027 animal bills yet.</p>') + '</div>';
     var billsHtml = '<div class="tf-section"><h4>Tracked Animal Bills (' + otherBills.length + ')</h4>' +
       (otherBills.length
         ? '<ul class="detail-list">' + otherBills.map(function (b) {
@@ -110,7 +115,7 @@
         : '<p class="detail-muted">No other tracked bills found.</p>') + '</div>';
 
     var modal = openModal("sponsor", sp.name || "Sponsor Profile",
-      '<p class="detail-muted" style="margin-top:0">' + esc(meta) + '</p>' + contactHtml + commHtml + billsHtml
+      '<p class="detail-muted" style="margin-top:0">' + esc(meta) + '</p>' + contactHtml + commHtml + voteHtml + billsHtml
     );
     modal.addEventListener("click", function (e) {
       var j = e.target.closest("[data-tf-jump]");

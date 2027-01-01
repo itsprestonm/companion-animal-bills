@@ -572,6 +572,8 @@ def sync_priority_hearings_to_sheet(bills, campaign_bills, triage_map, cfg, log)
                 "location": h.get("location") or "",
                 "url": b.get("official_url") or "",
                 "billId": bid,
+                "testimonyRule": get_testimony_rule(b.get("jurisdiction") or "").get("rule") or "",
+                "testimonyPortal": get_testimony_rule(b.get("jurisdiction") or "").get("portal_url") or "",
             })
     if not rows:
         return
@@ -583,3 +585,111 @@ def sync_priority_hearings_to_sheet(bills, campaign_bills, triage_map, cfg, log)
         log.append("campaign/hearings-sync: pushed %d upcoming Priority hearing(s)" % len(rows))
     except Exception:
         pass
+
+
+RED_FLAG_FILE = os.path.join(HERE, "red_flag_rules.json")
+TESTIMONY_FILE = os.path.join(HERE, "testimony_rules.json")
+EFFECTIVE_FILE = os.path.join(HERE, "effective_dates.json")
+
+
+def _load_json_safe(path):
+    try:
+        return json.load(open(path, encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def scan_red_flags(bill, doc_cache, ec):
+    """Deterministic red-flag passage scanner (shelter mandates & breeder/preemption). Flags only, never stances."""
+    rules = _load_json_safe(RED_FLAG_FILE)
+    groups = rules.get("groups") or []
+    texts = (ec or {}).get("texts") or []
+    full_txt = ""
+    if texts and texts[-1].get("doc_id"):
+        full_txt = doc_cache.get("doc:%s" % texts[-1]["doc_id"]) or ""
+    haystack = "\n".join([bill.get("title") or "", bill.get("summary") or "", full_txt[:25000]])
+    hits = []
+    for g in groups:
+        gid = g.get("id") or ""
+        glabel = g.get("label") or gid
+        for pat in (g.get("patterns") or []):
+            try:
+                m = re.search(pat, haystack, re.I)
+            except re.error:
+                continue
+            if m:
+                start = max(0, m.start() - 60)
+                end = min(len(haystack), m.end() + 90)
+                snippet = re.sub(r"\s+", " ", haystack[start:end]).strip()
+                hits.append({"group": gid, "label": glabel, "snippet": snippet[:200]})
+                break  # one clear hit per group per bill
+    return hits
+
+
+def compute_progress_stage(bill, ec):
+    """Return deterministic 6-stage track: filed -> committee -> floor -> second_chamber -> governor -> enacted | dead."""
+    st_code = (ec or {}).get("status_code")
+    stage = (bill.get("stage") or "").lower()
+    txt = ((bill.get("status") or "") + " " + ((ec or {}).get("last_action") or bill.get("last_action") or "")).lower()
+    if re.search(r"\b(vetoed|failed|died|indefinitely postponed|tabled|withdrawn|killed)\b", txt) or st_code in (5, 6):
+        return {"step": -1, "key": "dead", "label": "Failed / Dead"}
+    if re.search(r"\b(enacted|signed by governor|approved by governor|became law|chaptered|public law)\b", txt) or st_code == 4:
+        return {"step": 5, "key": "enacted", "label": "Enacted"}
+    if re.search(r"\b(sent to governor|delivered to governor|presented to governor|enrolled|awaiting governor|presented to president)\b", txt) or st_code == 3:
+        return {"step": 4, "key": "governor", "label": "Governor"}
+    if "passed" in stage or re.search(r"\b(engrossed|passed house|passed senate|passed assembly|referred to (senate|house) after passing)\b", txt) or st_code == 2:
+        return {"step": 3, "key": "second_chamber", "label": "2nd Chamber"}
+    if "floor" in stage or re.search(r"\b(floor|second reading|third reading|placed on calendar)\b", txt):
+        return {"step": 2, "key": "floor", "label": "Floor"}
+    if "committee" in stage or "subcommittee" in stage or re.search(r"\b(referred to|committee|subcommittee)\b", txt):
+        return {"step": 1, "key": "committee", "label": "Committee"}
+    return {"step": 0, "key": "filed", "label": "Filed"}
+
+
+def get_testimony_rule(state_name):
+    data = _load_json_safe(TESTIMONY_FILE)
+    return (data.get("states") or {}).get(state_name) or data.get("default") or {"hours_before": 24, "rule": "", "portal_url": ""}
+
+
+def build_search_excerpt(bill, ec, doc_cache):
+    texts = (ec or {}).get("texts") or []
+    if texts and texts[-1].get("doc_id"):
+        raw = doc_cache.get("doc:%s" % texts[-1]["doc_id"]) or ""
+        if raw:
+            return re.sub(r"\s+", " ", raw[:1400]).strip()
+    return ""
+
+
+def build_enacted_laws(bills, campaign_bills):
+    """Collect enacted bills with explicit or state-default effective dates (#34)."""
+    eff = _load_json_safe(EFFECTIVE_FILE)
+    states_eff = eff.get("states") or {}
+    default_eff = eff.get("default") or "90 days after sine die"
+    out = []
+    for b in bills:
+        bc = campaign_bills.get(b["id"]) or {}
+        prog = bc.get("progress") or {}
+        if prog.get("key") != "enacted":
+            continue
+        jur = b.get("jurisdiction") or ""
+        # Check for explicit "Effective Month DD, YYYY" or "effective YYYY-MM-DD" in status/last_action
+        blob = " ".join([b.get("status") or "", b.get("last_action") or "", bc.get("last_action") or ""])
+        m = re.search(r"effective\s+([A-Z][a-z]+\s+\d{1,2},\s*\d{4}|\d{4}-\d{2}-\d{2})", blob, re.I)
+        eff_date_str = m.group(1) if m else (states_eff.get(jur) or default_eff)
+        eff_iso = ""
+        if m:
+            d = _parse_iso(m.group(1))
+            if d:
+                eff_iso = d.isoformat()
+        out.append({
+            "bill_id": b["id"],
+            "state": jur,
+            "number": b.get("number") or "",
+            "title": b.get("title") or "",
+            "issue": b.get("issue") or "",
+            "enacted_date": bc.get("last_action_date") or b.get("last_action_date_iso") or "",
+            "effective_date": eff_date_str,
+            "effective_date_iso": eff_iso,
+            "url": b.get("official_url") or "",
+        })
+    return out

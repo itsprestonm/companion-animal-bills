@@ -36,6 +36,7 @@ import api_sweep  # noqa: E402
 import bill_text_diff  # noqa: E402
 import generate_ics  # noqa: E402
 import tracker_features  # noqa: E402
+import bulk_history  # noqa: E402
 import session_filter  # noqa: E402
 
 CT = ZoneInfo("America/Chicago")
@@ -253,10 +254,27 @@ def _parse_legiscan_bill(b, jur):
             "amendment_hash": (a.get("amendment_hash") or "").strip(),
         })
 
+    # 7. Fiscal notes / cost estimates from LegiScan supplements (#21)
+    fiscal_notes = []
+    for sup in (b.get("supplements") or []):
+        if not isinstance(sup, dict):
+            continue
+        stype = (sup.get("type") or "").strip()
+        stitle = (sup.get("title") or "").strip()
+        if re.search(r"fiscal|cost|budget|appropriation|impact", stype + " " + stitle, re.I):
+            fiscal_notes.append({
+                "id": sup.get("supplement_id") or sup.get("doc_id") or stitle[:30],
+                "date": (sup.get("date") or "")[:10],
+                "type": stype or "Fiscal Note",
+                "title": stitle or stype or "Fiscal Note",
+                "url": (sup.get("state_link") or sup.get("url") or "").strip(),
+            })
+
     return {
         "bill_id_ls": b.get("bill_id"),
         "texts": texts,
         "amendments": amendments,
+        "fiscal_notes": fiscal_notes,
         "change_hash": b.get("change_hash") or "",
         "hearings": hearings,
         "sponsors": sponsors,
@@ -1078,6 +1096,7 @@ def _detect_and_send_alerts(bills, enrich_bills, triage_map, state, cfg, data, l
             "hearings": len(ec.get("hearings") or []),
             "votes": len(ec.get("votes") or []),
             "text_changes": len(ec.get("text_changes") or []),
+            "fiscal_notes": len(ec.get("fiscal_notes") or []),
         }
         prev = snap.get(bid)
         if prev is None:
@@ -1098,6 +1117,9 @@ def _detect_and_send_alerts(bills, enrich_bills, triage_map, state, cfg, data, l
         if cur["text_changes"] > int(prev.get("text_changes") or 0):
             latest_tc = (ec.get("text_changes") or [])[-1]
             reasons.append("Bill text changed (%s): %s" % (latest_tc.get("label") or "New version", latest_tc.get("summary") or "Text updated"))
+        if cur["fiscal_notes"] > int(prev.get("fiscal_notes") or 0):
+            latest_fn = (ec.get("fiscal_notes") or [])[-1]
+            reasons.append("Fiscal note posted (%s): %s" % (latest_fn.get("date") or "recent", latest_fn.get("title") or "Fiscal Note"))
         snap[bid] = cur
 
         if reasons:
@@ -1129,7 +1151,7 @@ def _detect_and_send_alerts(bills, enrich_bills, triage_map, state, cfg, data, l
     if _wh_url:
         for ch in changes:
             for r in ch.get("reasons") or []:
-                if r.startswith("Bill text changed"):
+                if r.startswith("Bill text changed") or r.startswith("Fiscal note posted"):
                     try:
                         _lp = json.dumps({
                             "op": "log_activity",
@@ -1344,6 +1366,11 @@ def enrich_tracker(data, private_dir, log, backfill=False):
             "days_since_action": _days_since,
             "is_stale_priority": _is_stale,
             "governor_desk": _gov_desk,
+            "fiscal_notes": ec.get("fiscal_notes") or [],
+            "testimony_rule": tracker_features.get_testimony_rule(jur),
+            "progress": tracker_features.compute_progress_stage(b, ec),
+            "red_flags": tracker_features.scan_red_flags(b, state.get("text_doc_cache") or {}, ec),
+            "search_excerpt": tracker_features.build_search_excerpt(b, ec, state.get("text_doc_cache") or {}),
         }
 
     # 6: News tied to each bill (0 API calls)
@@ -1390,6 +1417,10 @@ def enrich_tracker(data, private_dir, log, backfill=False):
                 _sp["office"] = _ct.get("office") or ""
     committee_heatmap = tracker_features.build_committee_heatmap(bills, campaign_bills, matched_committees, triage_map)
     state_scorecard = tracker_features.build_state_scorecard(bills, campaign_bills, triage_map)
+    bulk_history.update_bulk_datasets(state, api_sweep, log)
+    past_champions, filing_trends = bulk_history.build_past_champions_and_trends(bills, state, deadlines)
+    sponsor_turnover = bulk_history.detect_sponsor_turnover(bills, campaign_bills, state, log)
+    enacted_laws = tracker_features.build_enacted_laws(bills, campaign_bills)
     tracker_features.sync_priority_hearings_to_sheet(bills, campaign_bills, triage_map, cfg, log)
 
     # 7: Status-change alerts
@@ -1411,6 +1442,10 @@ def enrich_tracker(data, private_dir, log, backfill=False):
         "alerts": alert_meta,
         "committee_heatmap": committee_heatmap,
         "state_scorecard": state_scorecard,
+        "past_champions": past_champions,
+        "filing_trends": filing_trends,
+        "sponsor_turnover": sponsor_turnover,
+        "enacted_laws": enacted_laws,
     }
 
     # Generate public unguessable-token ICS calendar feeds

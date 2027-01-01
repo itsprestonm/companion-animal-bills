@@ -58,6 +58,7 @@ import xml.etree.ElementTree as ET
 
 import gdelt_news
 import cluster_news
+import watch_feeds
 from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -686,6 +687,10 @@ def run_auto(args, pdir, news_path, news, existing, log):
         news["items"] = sorted(items, key=lambda x: x.get("publishedDate", ""), reverse=True)
         news["updated"] = today_ct_label()
         annotate_clusters(news.get('items') or [])
+        try:
+            watch_feeds.refresh_watch_feeds(news, log)
+        except Exception:
+            pass
         write_private(news_path, news)
         try:
             import campaign_enrich

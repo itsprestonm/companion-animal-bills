@@ -9,7 +9,7 @@
   <link rel="icon" href="icons/icon-192.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#1b365d">
-  <link rel="stylesheet" href="styles.css?v=20270101-features">
+  <link rel="stylesheet" href="styles.css?v=20270101-batch3">
 </head>
 <body class="locked">
   <div id="lock-screen" class="lock-screen">
@@ -147,7 +147,39 @@
           <div class="cc-card-head"><h3 class="cc-card-title" id="cc-scorecard-title">State session scorecard</h3><span class="cc-card-meta">Introduced, active, passed, and failed by topic</span></div>
           <div id="cc-state-scorecard"></div>
         </section>
-        <section class="cc-card cc-ops-card" aria-labelledby="cc-usage-title">
+                <section class="cc-card cc-ops-card" aria-labelledby="cc-trends-title">
+          <div class="cc-card-head"><h3 class="cc-card-title" id="cc-trends-title">Filing trends (2025&ndash;2027)</h3><span class="cc-card-meta">Bills filed per week by topic</span></div>
+          <div id="cc-filing-trends"></div>
+        </section>
+        <section class="cc-card" aria-labelledby="cc-redflags-title">
+          <div class="cc-card-head"><h3 class="cc-card-title" id="cc-redflags-title">Red-flag watch</h3><span class="cc-card-meta">Automated text flags only (not stances)</span></div>
+          <div id="cc-red-flags"></div>
+        </section>
+        <section class="cc-card" aria-labelledby="cc-enacted-title">
+          <div class="cc-card-head"><h3 class="cc-card-title" id="cc-enacted-title">Enacted-law library</h3><span class="cc-card-meta">Effective dates &amp; ICS events</span></div>
+          <div id="cc-enacted-laws"></div>
+        </section>
+        <section class="cc-card" aria-labelledby="cc-turnover-title">
+          <div class="cc-card-head"><h3 class="cc-card-title" id="cc-turnover-title">Sponsor turnover alerts</h3><span class="cc-card-meta">Retirements, seats &amp; committee shifts</span></div>
+          <div id="cc-sponsor-turnover"></div>
+        </section>
+        <section class="cc-card cc-ops-card" aria-labelledby="cc-champions-title">
+          <div class="cc-card-head"><h3 class="cc-card-title" id="cc-champions-title">Past champions (2025&ndash;2026)</h3><span class="cc-card-meta">Top sponsors from LegiScan bulk datasets</span></div>
+          <div id="cc-past-champions"></div>
+        </section>
+        <section class="cc-card" aria-labelledby="cc-ordinances-title">
+          <div class="cc-card-head"><h3 class="cc-card-title" id="cc-ordinances-title">Local ordinance watch</h3><span class="cc-card-meta">US cities &amp; counties</span></div>
+          <div id="cc-local-ordinances"></div>
+        </section>
+        <section class="cc-card" aria-labelledby="cc-interim-title">
+          <div class="cc-card-head"><h3 class="cc-card-title" id="cc-interim-title">Interim study watch</h3><span class="cc-card-meta">US interim committees &amp; study topics</span></div>
+          <div id="cc-interim-studies"></div>
+        </section>
+        <section class="cc-card" aria-labelledby="cc-ballot-title">
+          <div class="cc-card-head"><h3 class="cc-card-title" id="cc-ballot-title">Ballot measure watch</h3><span class="cc-card-meta">US state &amp; local initiatives</span></div>
+          <div id="cc-ballot-measures"></div>
+        </section>
+<section class="cc-card cc-ops-card" aria-labelledby="cc-usage-title">
           <div class="cc-card-head">
             <h3 class="cc-card-title" id="cc-usage-title">API usage &amp; calendar feeds</h3>
             <span class="cc-card-meta" id="cc-usage-updated"></span>
@@ -239,6 +271,14 @@
             <button type="button" data-stance="Watch" class="chip" aria-pressed="false">Watch</button>
           </div>
         </div>
+        <div class="filter-group">
+          <label for="tag-filter">Custom tag</label>
+          <input id="tag-filter" type="search" placeholder="e.g. Q1 priority, ask-legal">
+        </div>
+        <div class="filter-group">
+          <label for="coalition-filter">Coalition / Opponent</label>
+          <input id="coalition-filter" type="search" placeholder="Partner or opponent group">
+        </div>
         <div class="filter-group filter-span-2">
           <span class="label" id="stage-label">Stage</span>
           <div class="chips" role="group" aria-labelledby="stage-label" id="stage-chips">
@@ -261,6 +301,17 @@
       <p class="triage-hint triage-hint-desktop">Click <strong>Priority monitoring</strong> or <strong>Watch for movement</strong> on any card. Or click <strong>Don&rsquo;t track</strong> to mark a bill reviewed without tracking it. Keyboard: <kbd>&#8593;</kbd>/<kbd>&#8595;</kbd> select card &middot; <kbd>&#8594;</kbd> Priority &middot; <kbd>&#8592;</kbd> Watch &middot; <kbd>D</kbd> Don&rsquo;t track &middot; <kbd>M</kbd> Discuss Monday &middot; <kbd>F</kbd> Important. Position: <kbd>1</kbd> Support &middot; <kbd>2</kbd> Oppose &middot; <kbd>3</kbd> Neutral &middot; <kbd>4</kbd> Undecided &middot; <kbd>0</kbd> Clear. Choices sync to your Google Sheet.</p>
       <p class="triage-hint triage-hint-mobile">Swipe right for <strong>Priority monitoring</strong> or left for <strong>Watch for movement</strong>, or tap <strong>Priority monitoring</strong>, <strong>Watch for movement</strong>, or <strong>Don&rsquo;t track</strong> on each card. Choices sync to your Google Sheet.</p>
 
+      <div class="bulk-toolbar">
+        <button type="button" class="btn secondary" id="bulk-mode-btn" aria-pressed="false">&#9744; Bulk select</button>
+        <div id="bulk-action-bar" class="bulk-action-bar" hidden>
+          <span id="bulk-selected-count">0 selected</span>
+          <button type="button" class="btn primary" data-bulk-triage="priority">Priority</button>
+          <button type="button" class="btn secondary" data-bulk-triage="watch">Watch</button>
+          <button type="button" class="btn secondary" data-bulk-triage="donttrack">Don&rsquo;t track</button>
+          <button type="button" class="btn secondary" data-bulk-triage="inbox">Needs Triage</button>
+          <button type="button" class="btn secondary" id="bulk-clear-btn">Clear</button>
+        </div>
+      </div>
       <p id="result-count" class="result-count" aria-live="polite"></p>
       <section id="bill-list" class="bill-list" aria-label="Bills"></section>
       <details class="not-tracking" id="not-tracking">
@@ -402,8 +453,9 @@
   </template>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="features.js?v=20270101-features"></script>
-  <script src="app.js?v=20270101-features"></script>
+  <script src="features.js?v=20270101-batch3"></script>
+  <script src="batch3.js?v=20270101-batch3"></script>
+  <script src="app.js?v=20270101-batch3"></script>
   <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(function(){});}</script>
 </body>
 </html>

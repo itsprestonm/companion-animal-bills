@@ -263,6 +263,23 @@ def _deadline_events(deadlines, active_states, today):
     return events
 
 
+def _enacted_events(enacted_laws, today):
+    events = []
+    cutoff = today - datetime.timedelta(days=7)
+    for law in (enacted_laws or []):
+        d = _parse_iso_date(law.get("effective_date_iso"))
+        if not d or d < cutoff:
+            continue
+        events.append(_build_event(
+            uid=_uid("effective", law.get("bill_id"), d.isoformat()),
+            summary="%s %s — Effective Date: %s" % (law.get("state") or "", law.get("number") or "", _short_title(law.get("title") or "")),
+            date_obj=d,
+            description="Enacted law effective date for %s %s.\n%s" % (law.get("state") or "", law.get("number") or "", law.get("url") or ""),
+            url=law.get("url") or "",
+        ))
+    return events
+
+
 def generate_ics_feeds(data, private_dir, triage_map, log=None):
     """Generate Priority, Watch, and Combined ICS feeds under feeds/ and record paths in data['meta']['ics_feeds']."""
     token = ensure_ics_token(private_dir)
@@ -281,12 +298,13 @@ def generate_ics_feeds(data, private_dir, triage_map, log=None):
     watch_hearings = _bill_events(bills, campaign_bills, triage_map, {"watch"}, today)
     prio_deadlines = _deadline_events(deadlines, priority_states or tracked_states, today)
     all_deadlines = _deadline_events(deadlines, None, today)
+    eff_events = _enacted_events(campaign.get("enacted_laws") or [], today)
 
     feeds = {
         "priority": {
             "filename": "calendar-%s-priority.ics" % token,
             "name": "Companion Animal Bills — Priority Hearings & Deadlines",
-            "events": prio_hearings + prio_deadlines,
+            "events": prio_hearings + prio_deadlines + eff_events,
             "hearings_count": len(prio_hearings),
             "deadlines_count": len(prio_deadlines),
         },
@@ -300,7 +318,7 @@ def generate_ics_feeds(data, private_dir, triage_map, log=None):
         "all": {
             "filename": "calendar-%s-all.ics" % token,
             "name": "Companion Animal Bills — Priority + Watch & 2027 Deadlines",
-            "events": prio_hearings + watch_hearings + all_deadlines,
+            "events": prio_hearings + watch_hearings + all_deadlines + eff_events,
             "hearings_count": len(prio_hearings) + len(watch_hearings),
             "deadlines_count": len(all_deadlines),
         },

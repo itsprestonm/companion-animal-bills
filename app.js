@@ -41,7 +41,9 @@
   var localMutationAt = {};
 
   var state = {
-    search: "", jurisdiction: "all", issue: "all", discussOnly: false, flaggedOnly: false,
+    search: "", jurisdiction: "all",
+    tagFilter: "",
+    coalitionFilter: "", issue: "all", discussOnly: false, flaggedOnly: false,
     stance: "all", position: "all", positionTrackedOnly: false, stage: "all", sort: "updated-desc", triageTab: "inbox"
   };
   var newsFilter = { search: "", issue: "all", tab: "review" };
@@ -257,6 +259,10 @@
     return !!(store.bills[id] && store.bills[id].discussMonday);
   }
   function getBillNotes(billId) { return (store.bills[billId] && store.bills[billId].notes) || ""; }
+  function getBillTags(billId) { return (store.bills[billId] && store.bills[billId].tags) || ""; }
+  function getBillFollowup(billId) { return (store.bills[billId] && store.bills[billId].followup) || ""; }
+  function getBillPartners(billId) { return (store.bills[billId] && store.bills[billId].partners) || ""; }
+  function getBillOpponents(billId) { return (store.bills[billId] && store.bills[billId].opponents) || ""; }
   function ensureNewsRec(articleId) {
     if (!store.news[articleId]) store.news[articleId] = normalizeNewsRec(articleId, {});
     return store.news[articleId];
@@ -290,6 +296,27 @@
       nrec.notes = String(op.notes == null ? "" : op.notes);
       nrec.notesAt = ts;
       localMutationAt["bill:" + op.billId] = Math.max(localMutationAt["bill:" + op.billId] || 0, tsMillis(ts));
+    } else if (op.op === "bill_tags" && op.billId) {
+      var trec = ensureBillRec(op.billId);
+      trec.tags = String(op.tags == null ? "" : op.tags);
+      localMutationAt["bill:" + op.billId] = Math.max(localMutationAt["bill:" + op.billId] || 0, tsMillis(ts));
+    } else if (op.op === "bill_followup" && op.billId) {
+      var frec = ensureBillRec(op.billId);
+      frec.followup = String(op.followup == null ? "" : op.followup);
+      localMutationAt["bill:" + op.billId] = Math.max(localMutationAt["bill:" + op.billId] || 0, tsMillis(ts));
+    } else if (op.op === "bill_coalition" && op.billId) {
+      var crec = ensureBillRec(op.billId);
+      crec.partners = String(op.partners == null ? "" : op.partners);
+      crec.opponents = String(op.opponents == null ? "" : op.opponents);
+      localMutationAt["bill:" + op.billId] = Math.max(localMutationAt["bill:" + op.billId] || 0, tsMillis(ts));
+    } else if (op.op === "bulk_bill_triage" && Array.isArray(op.items)) {
+      op.items.forEach(function (it) {
+        if (!it || !it.billId) return;
+        var br = ensureBillRec(it.billId);
+        br.triage = BILL_TRIAGE.indexOf(op.decision) !== -1 ? op.decision : "inbox";
+        br.triagedAt = br.triage === "inbox" ? "" : ts;
+        localMutationAt["bill:" + it.billId] = Math.max(localMutationAt["bill:" + it.billId] || 0, tsMillis(ts));
+      });
     } else if (op.op === "news_triage" && op.articleId) {
       var arec = ensureNewsRec(op.articleId);
       arec.state = NEWS_STATES.indexOf(op.decision) !== -1 ? op.decision : "review";
@@ -550,6 +577,11 @@
     if (state.position !== "all" && (getPosition(bill) || "unset") !== state.position) return false;
     if (state.positionTrackedOnly && getTriage(bill) !== "priority" && getTriage(bill) !== "watch") return false;
     if (state.stage !== "all" && bill.stage !== state.stage) return false;
+      if (state.tagFilter && getBillTags(bill.id).toLowerCase().indexOf(state.tagFilter.toLowerCase()) === -1) return false;
+      if (state.coalitionFilter) {
+        var coalHay = (getBillPartners(bill.id) + " " + getBillOpponents(bill.id)).toLowerCase();
+        if (coalHay.indexOf(state.coalitionFilter.toLowerCase()) === -1) return false;
+      }
     if (state.discussOnly && !isDiscussMonday(bill)) return false;
     if (state.flaggedOnly && !isFlagged(bill)) return false;
     if (state.search) {
@@ -1220,6 +1252,7 @@
       '<article class="' + cardClasses.join(" ") + '" id="' + esc(bill.id) + '" data-card-id="' + esc(bill.id) + '">' +
       '<div class="card-grid"><div class="card-main">';
     html += '<div class="card-top">';
+    if (bulkMode) html += '<label class="bulk-cb-wrap"><input type="checkbox" class="bulk-card-cb" data-bulk-id="' + esc(bill.id) + '"' + (bulkSelected[bill.id] ? " checked" : "") + ' aria-label="Select bill"></label>';
     if (bill.jurisdiction) html += '<span class="badge jurisdiction">' + esc(bill.jurisdiction) + "</span>";
     html += '<h2 class="bill-number">' + esc(bill.number) + "</h2>";
     if (comp) html += '<span class="badge companion">Companion: ' + esc(comp) + "</span>";
@@ -1255,8 +1288,22 @@
       var pct = topSim.pct || Math.round((topSim.score || 0) * 100);
       html += '<button type="button" class="badge sim-match-badge" data-jump-bill="' + esc(topSim.id) + '" title="' + esc("Model/similar bill match: " + topSim.title) + '">Similar to ' + esc(topSim.jurisdiction + " " + topSim.number) + ' (' + pct + '%)</button>';
     }
+    if (campB && campB.fiscal_notes && campB.fiscal_notes.length) {
+      var fn0 = campB.fiscal_notes[0];
+      html += fn0.url
+        ? '<a class="badge fiscal-badge" href="' + esc(fn0.url) + '" target="_blank" rel="noopener">Fiscal note &#8599;</a>'
+        : '<span class="badge fiscal-badge">Fiscal note</span>';
+    }
+    if (campB && campB.red_flags && campB.red_flags.length) {
+      html += '<button type="button" class="badge redflag-badge" data-redflag-bill="' + esc(bill.id) + '" title="Automated text flag only (not a stance)">&#9873; Flag (' + campB.red_flags.length + ')</button>';
+    }
     html += "</div>";
+    if (window.TrackerBatch3 && campB && campB.progress) html += window.TrackerBatch3.progressBarHtml(campB.progress);
     html += '<h3 class="title">' + esc(bill.title) + "</h3>";
+    if (state.search && state.search.length >= 3 && window.TrackerBatch3) {
+      var snp = window.TrackerBatch3.searchSnippet(bill.id, state.search);
+      if (snp) html += '<p class="ft-snippet"><strong>Text match:</strong> ' + snp + '</p>';
+    }
     html += '<p class="summary">' + esc(bill.summary) + "</p>";
     html += recentUpdateHtml(bill);
     html += '<p class="meta-line"><strong>Status:</strong> ' + esc(bill.status || "") + "</p>";
@@ -1280,6 +1327,13 @@
             ': ' + esc(tc.summary || "Text version updated.") + link + "</li>";
         }).join("") + "</ul></div>";
     }
+    var bTags = getBillTags(bill.id), bFu = getBillFollowup(bill.id), bPart = getBillPartners(bill.id), bOpp = getBillOpponents(bill.id);
+    html += '<div class="b3-meta-row">' +
+      '<label class="b3-field"><span>Tags</span><input type="text" class="b3-tags-input" data-b3-tags="' + esc(bill.id) + '" value="' + esc(bTags) + '" placeholder="tag1, tag2"></label>' +
+      '<label class="b3-field b3-date-field"><span>Check back</span><input type="date" class="b3-fu-input" data-b3-followup="' + esc(bill.id) + '" value="' + esc(bFu) + '"></label>' +
+      '<label class="b3-field"><span>Partners</span><input type="text" class="b3-coal-input" data-b3-partners="' + esc(bill.id) + '" value="' + esc(bPart) + '" placeholder="Allied groups"></label>' +
+      '<label class="b3-field"><span>Opponents</span><input type="text" class="b3-coal-input" data-b3-opponents="' + esc(bill.id) + '" value="' + esc(bOpp) + '" placeholder="Opposing groups"></label>' +
+    '</div>';
     html += billDetailsHtml(bill);
     html += notesHtml("bill", bill.id, getBillNotes(bill.id));
     html += '</div><aside class="card-rail" aria-label="Bill triage controls">';
@@ -2138,6 +2192,9 @@
     ccRenderIcsFeeds();
     if (window.TrackerFeatures && window.TrackerFeatures.renderCommandCenterExtras) {
       window.TrackerFeatures.renderCommandCenterExtras({ data: data, getTriage: getTriage, readableDate: readableDate });
+    if (window.TrackerBatch3 && window.TrackerBatch3.renderBatch3CommandCenter) {
+      window.TrackerBatch3.renderBatch3CommandCenter({ data: data, news: news, getTriage: getTriage });
+    }
     }
   }
 
@@ -2814,8 +2871,88 @@
     );
 
     // Global click handlers for Brief, Snooze, Compare, Sponsor Profile, Snoozed chip
+    var bulkMode = false, bulkSelected = {};
+    function updateBulkBar() {
+      var bar = document.getElementById("bulk-action-bar");
+      var cnt = Object.keys(bulkSelected).filter(function (k) { return bulkSelected[k]; }).length;
+      if (bar) bar.hidden = !bulkMode || cnt === 0;
+      var cEl = document.getElementById("bulk-selected-count");
+      if (cEl) cEl.textContent = cnt + " selected";
+    }
+    window.TrackerBriefToDrive = function (payload) {
+      var cfg = syncConfig();
+      if (!cfg.url) return Promise.resolve({ ok: false, error: "Sync URL not configured" });
+      var body = Object.assign({ op: "create_brief_doc", token: cfg.token || "" }, payload);
+      return fetch(cfg.url, { method: "POST", body: JSON.stringify(body) })
+        .then(function (r) { return r.json(); })
+        .catch(function (err) { return { ok: false, error: String(err) }; });
+    };
+    var tagF = document.getElementById("tag-filter");
+    if (tagF) tagF.addEventListener("input", function (e) { state.tagFilter = e.target.value.trim(); renderBills(); });
+    var coalF = document.getElementById("coalition-filter");
+    if (coalF) coalF.addEventListener("input", function (e) { state.coalitionFilter = e.target.value.trim(); renderBills(); });
+    document.addEventListener("change", function (e) {
+      var t = e.target;
+      if (t.matches(".bulk-card-cb")) {
+        bulkSelected[t.dataset.bulkId] = !!t.checked;
+        updateBulkBar();
+        return;
+      }
+      if (t.matches("[data-b3-tags]")) {
+        var bid = t.dataset.b3Tags, b = findBillById(bid);
+        if (!b) return;
+        var op = Object.assign({ op: "bill_tags", tags: t.value.trim(), timestamp: nowCT() }, billPayload(b));
+        applyOpLocally(op); enqueueOp(op); toast("Tags saved");
+        return;
+      }
+      if (t.matches("[data-b3-followup]")) {
+        var bid2 = t.dataset.b3Followup, b2 = findBillById(bid2);
+        if (!b2) return;
+        var op2 = Object.assign({ op: "bill_followup", followup: t.value, timestamp: nowCT() }, billPayload(b2));
+        applyOpLocally(op2); enqueueOp(op2); toast(t.value ? "Follow-up set for " + t.value : "Follow-up cleared");
+        return;
+      }
+      if (t.matches("[data-b3-partners], [data-b3-opponents]")) {
+        var bid3 = t.dataset.b3Partners || t.dataset.b3Opponents, b3 = findBillById(bid3);
+        if (!b3) return;
+        var card = t.closest("article");
+        var pVal = card && card.querySelector("[data-b3-partners]") ? card.querySelector("[data-b3-partners]").value.trim() : getBillPartners(bid3);
+        var oVal = card && card.querySelector("[data-b3-opponents]") ? card.querySelector("[data-b3-opponents]").value.trim() : getBillOpponents(bid3);
+        var op3 = Object.assign({ op: "bill_coalition", partners: pVal, opponents: oVal, timestamp: nowCT() }, billPayload(b3));
+        applyOpLocally(op3); enqueueOp(op3); toast("Coalition updated");
+        return;
+      }
+    });
     document.addEventListener("click", function (e) {
       var t = e.target;
+      var bmBtn = t.closest("#bulk-mode-btn");
+      if (bmBtn) {
+        bulkMode = !bulkMode;
+        if (!bulkMode) bulkSelected = {};
+        bmBtn.setAttribute("aria-pressed", String(bulkMode));
+        bmBtn.classList.toggle("active", bulkMode);
+        updateBulkBar(); renderBills(); return;
+      }
+      if (t.closest("#bulk-clear-btn")) { bulkSelected = {}; updateBulkBar(); renderBills(); return; }
+      var btBtn = t.closest("[data-bulk-triage]");
+      if (btBtn) {
+        var dec = btBtn.dataset.bulkTriage;
+        var ids = Object.keys(bulkSelected).filter(function (k) { return bulkSelected[k]; });
+        if (ids.length) {
+          var items = ids.map(function (id) { var bb = findBillById(id); return bb ? billPayload(bb) : { billId: id }; });
+          var opB = { op: "bulk_bill_triage", decision: dec, items: items, timestamp: nowCT() };
+          applyOpLocally(opB); enqueueOp(opB);
+          bulkSelected = {}; updateBulkBar(); renderAll();
+          toast("Updated " + ids.length + " bills to " + (BILL_LABELS[dec] || dec));
+        }
+        return;
+      }
+      var rfBtn = t.closest("[data-redflag-bill]");
+      if (rfBtn && window.TrackerBatch3) {
+        var rfb = findBillById(rfBtn.dataset.redflagBill);
+        if (rfb) window.TrackerBatch3.openRedFlagModal(rfb, (getBillCampaign(rfb.id) || {}).red_flags || []);
+        return;
+      }
       var snChip = t.closest("#snoozed-chip");
       if (snChip) { snoozeFilterOnly = !snoozeFilterOnly; renderBills(); return; }
       var snBtn = t.closest("[data-bill-snooze]");
@@ -2859,6 +2996,7 @@
         var fullLeg = legs.find(function (l) { return l.id === sp.id || (l.name === sp.name && (!sp.state || l.state === sp.state)); }) || {};
         var merged = Object.assign({}, fullLeg, sp, {
           state: fullLeg.state || (findBillById(sbid) || {}).jurisdiction || "",
+          vote_scorecard: ((camp.legislator_scorecards || {})[sp.id || sp.name] || null),
           committees: (sp.committees && sp.committees.length) ? sp.committees : (fullLeg.committees || []),
           email: sp.email || fullLeg.email || "",
           phone: sp.phone || fullLeg.phone || "",

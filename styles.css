@@ -1584,3 +1584,29 @@ main.wrap { padding-top: 20px; padding-bottom: 48px; }
   .tf-modal-body { padding: 0; overflow: visible; }
   .bill-brief-sheet { border: none; padding: 0; }
 }
+
+/* === Batch 3 (Features 21-40) === */
+.progress-track{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;margin:.35rem 0 .45rem;font-size:.74rem;color:#64748b}
+.pt-step{display:inline-flex;align-items:center;gap:.25rem}
+.pt-dot{width:8px;height:8px;border-radius:50%;background:#cbd5e1;display:inline-block}
+.pt-step.is-done .pt-dot{background:#16a34a}.pt-step.is-done .pt-lbl{color:#15803d;font-weight:600}
+.pt-step.is-cur .pt-dot{background:#1b365d;box-shadow:0 0 0 3px rgba(27,54,93,.18)}.pt-step.is-cur .pt-lbl{color:#1b365d;font-weight:700}
+.progress-track.is-dead .pt-dot{background:#dc2626}.pt-dead-tag{color:#b91c1c;font-weight:700;margin-left:.3rem}
+.fiscal-badge{background:#fef3c7;color:#92400e;border:1px solid #f59e0b;text-decoration:none}
+.redflag-badge{background:#fee2e2;color:#991b1b;border:1px solid #ef4444;cursor:pointer;font-weight:700}
+.ft-snippet{font-size:.82rem;background:#f8fafc;border-left:3px solid #1b365d;padding:.35rem .55rem;margin:.3rem 0 .5rem;color:#334155}
+.ft-snippet mark{background:#fef08a;padding:0 2px;border-radius:2px}
+.b3-meta-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.45rem;margin:.55rem 0;padding:.5rem;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px}
+.b3-field{display:flex;flex-direction:column;gap:.18rem;font-size:.74rem;color:#475569;font-weight:600}
+.b3-field input{font-size:.8rem;padding:.28rem .4rem;border:1px solid #cbd5e1;border-radius:4px;background:#fff;color:#0f172a;min-width:0}
+.bulk-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:.5rem 0}
+.bulk-action-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;padding:.4rem .65rem;background:#1b365d;color:#fff;border-radius:8px;font-size:.85rem}
+.bulk-action-bar .btn{padding:.28rem .55rem;font-size:.8rem}
+.bulk-cb-wrap{display:inline-flex;align-items:center;margin-right:.25rem}
+.bulk-card-cb{width:17px;height:17px;cursor:pointer}
+.testimony-pill{display:inline-block;font-size:.76rem;background:#eff6ff;color:#1e40af;border:1px solid #bfdbfe;border-radius:4px;padding:.15rem .4rem;margin-left:.4rem}
+.ft-controls{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;margin-bottom:.4rem;font-size:.82rem}
+.ft-svg{width:100%;height:auto;display:block}
+.ft-legend{display:flex;gap:.75rem;font-weight:600}
+.rf-item{margin-bottom:.65rem;padding:.5rem;background:#fef2f2;border-left:3px solid #dc2626;border-radius:4px}
+.rf-item blockquote{margin:.25rem 0 0;font-size:.85rem;color:#334155}
