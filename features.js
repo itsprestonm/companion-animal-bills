@@ -146,7 +146,7 @@
     var news = (bc.related_news || []).map(function (n) {
       return "<li>" + esc(n.title + " (" + n.source + ", " + (n.publishedDate || "") + ")") + "</li>";
     }).join("");
-    var hist = (bill.actions || []).slice(-6).reverse().map(function (a) {
+    var hist = (Array.isArray(bill.actions) ? bill.actions : Object.keys(bill.actions || {}).map(function (k) { var a = bill.actions[k] || {}; return { date: a.date || "", action: a.status || a.action || k }; })).slice(-6).reverse().map(function (a) {
       return "<li>" + esc((a.date || "") + " — " + (a.action || a.description || "")) + "</li>";
     }).join("");
 

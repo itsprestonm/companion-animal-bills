@@ -1,0 +1,7 @@
+{
+  "_meta": {
+    "note": "Optional scheduled recess / break ranges for the 'In session today' board. Add entries as {state, start, end, label}. A legislature whose date falls inside a range shows 'On break'. Leave empty if no breaks are known; the board then uses session start/end dates plus LegiScan sine_die flags.",
+    "sources": []
+  },
+  "breaks": []
+}

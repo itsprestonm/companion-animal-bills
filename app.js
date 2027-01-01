@@ -45,7 +45,8 @@
     search: "", jurisdiction: "all",
     tagFilter: "",
     coalitionFilter: "", issue: "all", discussOnly: false, flaggedOnly: false,
-    stance: "all", position: "all", positionTrackedOnly: false, stage: "all", sort: "updated-desc", triageTab: "inbox"
+    stance: "all", position: "all", positionTrackedOnly: false, stage: "all", sort: "updated-desc", triageTab: "inbox",
+    special: ""
   };
   var newsFilter = { search: "", issue: "all", tab: "review" };
   var hearingsFilter = { state: "all", pwOnly: true };
@@ -334,6 +335,7 @@
 
   function applyRemoteState(remote) {
     if (!remote || !remote.ok) return;
+    if (remote.savedViews && window.TrackerBatch5 && window.TrackerBatch5.setRemoteViews) window.TrackerBatch5.setRemoteViews(remote.savedViews);
     var remoteSyncedMs = tsMillis(remote.syncedAt);
     function merge(remoteMap, localMap, prefix, normalize) {
       var next = {};
@@ -583,6 +585,7 @@
         var coalHay = (getBillPartners(bill.id) + " " + getBillOpponents(bill.id)).toLowerCase();
         if (coalHay.indexOf(state.coalitionFilter.toLowerCase()) === -1) return false;
       }
+    if (state.special && window.TrackerBatch5 && !window.TrackerBatch5.viewPredicate(state.special, bill)) return false;
     if (state.discussOnly && !isDiscussMonday(bill)) return false;
     if (state.flaggedOnly && !isFlagged(bill)) return false;
     if (state.search) {
@@ -2178,16 +2181,21 @@
       '</div>';
   }
 
+  function ccLazy(id, fn) {
+    if (window.TrackerBatch5 && window.TrackerBatch5.deferSection && window.TrackerBatch5.deferSection(id, fn)) return;
+    fn();
+  }
+
   function renderCommandCenter() {
     if (!data || !document.getElementById("panel-command")) return;
     ccRenderStamp();
     ccRenderKpis();
     ccRenderPositions();
-    ccRenderCalendar();
+    ccLazy("cc-cal-title", ccRenderCalendar);
     ccRenderNext();
     ccRenderSessions();
-    ccRenderTopics();
-    ccRenderMap();
+    ccLazy("cc-topics-title", ccRenderTopics);
+    ccLazy("cc-map-title", ccRenderMap);
     ccRenderMovers();
     ccRenderApiUsage();
     ccRenderIcsFeeds();
@@ -2196,6 +2204,7 @@
     if (window.TrackerBatch3 && window.TrackerBatch3.renderBatch3CommandCenter) {
       window.TrackerBatch3.renderBatch3CommandCenter({ data: data, news: news, getTriage: getTriage });
     }
+    if (window.TrackerBatch5 && window.TrackerBatch5.renderCommandCenter) window.TrackerBatch5.renderCommandCenter();
     }
   }
 
@@ -2536,6 +2545,53 @@
     renderManualAdds();
   }
 
+
+  window.TrackerBatch5Ctx = {
+    getData: function () { return data; },
+    getNews: function () { return news; },
+    getNewsStore: function () { return store.news; },
+    getTriage: function (b) { return getTriage(b); },
+    triageLabel: function (t) { return BILL_LABELS[t] || t; },
+    getPosition: function (b) { return getPosition(b); },
+    getNotes: function (id) { return getBillNotes(id); },
+    getRecord: function (id) { return store.bills[id] || {}; },
+    todayCT: function () { return todayCT(); },
+    readableDate: function (d) { return readableDate(d); },
+    toast: function (m) { toast(m); },
+    syncConfig: function () { return { url: getActiveSyncUrl(), token: syncToken }; },
+    getView: function () {
+      return { search: state.search, jurisdiction: state.jurisdiction, issue: state.issue, stage: state.stage, position: state.position,
+        sort: state.sort, triageTab: state.triageTab, tagFilter: state.tagFilter, coalitionFilter: state.coalitionFilter,
+        discussOnly: state.discussOnly, flaggedOnly: state.flaggedOnly, special: state.special || "" };
+    },
+    applyView: function (v) {
+      v = v || {};
+      state.search = v.reset ? "" : (v.search || "");
+      state.jurisdiction = v.reset ? "all" : (v.jurisdiction || "all");
+      state.issue = v.reset ? "all" : (v.issue || "all");
+      state.stage = v.reset ? "all" : (v.stage || "all");
+      state.position = v.reset ? "all" : (v.position || "all");
+      state.sort = v.reset ? "updated-desc" : (v.sort || "updated-desc");
+      state.tagFilter = v.reset ? "" : (v.tagFilter || "");
+      state.coalitionFilter = v.reset ? "" : (v.coalitionFilter || "");
+      state.discussOnly = v.reset ? false : !!v.discussOnly;
+      state.flaggedOnly = v.reset ? false : !!v.flaggedOnly;
+      state.special = v.reset ? "" : (v.special || "");
+      if (v.triageTab && !v.reset) state.triageTab = v.triageTab;
+      else if (state.special || v.reset) state.triageTab = v.reset ? "inbox" : "all";
+      var s = document.getElementById("search"); if (s) s.value = state.search;
+      var j = document.getElementById("jurisdiction"); if (j) j.value = state.jurisdiction;
+      var so = document.getElementById("sort"); if (so) so.value = state.sort;
+      var tf = document.getElementById("tag-filter"); if (tf) tf.value = state.tagFilter;
+      var cf = document.getElementById("coalition-filter"); if (cf) cf.value = state.coalitionFilter;
+      document.querySelectorAll("#triage-tabs .triage-tab").forEach(function (t) {
+        var on = t.dataset.triageTab === state.triageTab;
+        t.classList.toggle("active", on); t.setAttribute("aria-pressed", String(on));
+      });
+      syncFilterControlsToState();
+      renderBills();
+    }
+  };
 
   function renderAll() {
     if (isEditingNotes()) { renderDeferred = true; return; }

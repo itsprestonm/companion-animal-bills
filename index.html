@@ -9,7 +9,7 @@
   <link rel="icon" href="icons/icon-192.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#1b365d">
-  <link rel="stylesheet" href="styles.css?v=20270101-batch3">
+  <link rel="stylesheet" href="styles.css?v=20270101-batch5">
 </head>
 <body class="locked">
   <div id="lock-screen" class="lock-screen">
@@ -178,6 +178,18 @@
         <section class="cc-card" aria-labelledby="cc-ballot-title">
           <div class="cc-card-head"><h3 class="cc-card-title" id="cc-ballot-title">Ballot measure watch</h3><span class="cc-card-meta">US state &amp; local initiatives</span></div>
           <div id="cc-ballot-measures"></div>
+        </section>
+        <section class="cc-card cc-ops-card" aria-labelledby="cc-sessiontoday-title">
+          <div class="cc-card-head"><h3 class="cc-card-title" id="cc-sessiontoday-title">In session today</h3><span class="cc-card-meta">In session, on break, adjourned, not yet convened</span></div>
+          <div id="cc-session-today"></div>
+        </section>
+        <section class="cc-card" aria-labelledby="cc-fiscal-title">
+          <div class="cc-card-head"><h3 class="cc-card-title" id="cc-fiscal-title">Fiscal notes</h3><span class="cc-card-meta">Tracked bills with posted fiscal notes</span></div>
+          <div id="cc-fiscal-notes"></div>
+        </section>
+        <section class="cc-card" aria-labelledby="cc-agenda-title">
+          <div class="cc-card-head"><h3 class="cc-card-title" id="cc-agenda-title">Hearing agenda changes</h3><span class="cc-card-meta">Priority bills added to or removed from agendas</span></div>
+          <div id="cc-agenda-changes"></div>
         </section>
 <section class="cc-card cc-ops-card" aria-labelledby="cc-usage-title">
           <div class="cc-card-head">
@@ -453,9 +465,10 @@
   </template>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="features.js?v=20270101-batch3"></script>
-  <script src="batch3.js?v=20270101-batch3"></script>
-  <script src="app.js?v=20270101-batch3"></script>
+  <script src="features.js?v=20270101-batch5"></script>
+  <script src="batch3.js?v=20270101-batch5"></script>
+  <script src="batch5.js?v=20270101-batch5"></script>
+  <script src="app.js?v=20270101-batch5"></script>
   <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(function(){});}</script>
 </body>
 </html>

@@ -1,0 +1,152 @@
+{
+  "_meta": {
+    "label": "Your criteria checklist",
+    "note": "Deterministic keyword checklist for spay/neuter and funding-related bills. Results are Yes / No / Unclear per criterion with matched passages. This is a checklist against your criteria, not a recommendation or stance.",
+    "editable": "Edit phrases freely. Matching is case-insensitive; phrases are matched as whole words/phrases unless they are regexes in *_regex lists."
+  },
+  "applies_when": {
+    "issues": [
+      "Spay/Neuter",
+      "Community Cats"
+    ],
+    "keywords": [
+      "spay",
+      "neuter",
+      "spay/neuter",
+      "steriliz",
+      "funding",
+      "fund",
+      "grant",
+      "appropriat",
+      "trust fund",
+      "surcharge"
+    ]
+  },
+  "criteria": [
+    {
+      "id": "providers_not_vouchers",
+      "label": "Funds go to providers rather than vouchers",
+      "yes_phrases": [
+        "reimburse",
+        "reimbursement",
+        "payment to",
+        "payments to",
+        "paid to",
+        "grant to",
+        "grants to",
+        "grants for",
+        "award grants",
+        "contract with",
+        "participating veterinarian",
+        "veterinary provider",
+        "service provider",
+        "provider"
+      ],
+      "no_phrases": [
+        "voucher",
+        "vouchers",
+        "coupon",
+        "coupons"
+      ],
+      "no_regex": [
+        "\\bvoucher"
+      ],
+      "default": "Unclear"
+    },
+    {
+      "id": "no_proof_of_income",
+      "label": "No proof-of-income requirement",
+      "yes_phrases": [
+        "without regard to income",
+        "regardless of income",
+        "no proof of income",
+        "without proof of income",
+        "income shall not",
+        "may not require proof of income"
+      ],
+      "no_phrases": [
+        "proof of income",
+        "income eligibility",
+        "income-eligible",
+        "income eligible",
+        "means test",
+        "means-tested",
+        "low-income",
+        "low income",
+        "federal poverty",
+        "poverty level",
+        "financial need",
+        "indigent"
+      ],
+      "default": "Unclear",
+      "default_note": "Income rules are usually not stated in the short summary; check the bill text."
+    },
+    {
+      "id": "covers_community_cats",
+      "label": "Covers community/feral cats",
+      "yes_phrases": [
+        "community cat",
+        "community cats",
+        "feral",
+        "free-roaming",
+        "free roaming",
+        "trap-neuter",
+        "trap, neuter",
+        "tnr",
+        "ear-tip",
+        "ear tip",
+        "unowned cat",
+        "unowned cats",
+        "stray cat",
+        "stray cats"
+      ],
+      "no_phrases": [
+        "excluding feral",
+        "excludes feral",
+        "except feral",
+        "not including feral",
+        "excluding community cats",
+        "owned cats only",
+        "owned animals only"
+      ],
+      "default": "Unclear"
+    },
+    {
+      "id": "no_new_tax",
+      "label": "No new tax",
+      "yes_phrases": [
+        "general fund",
+        "appropriat",
+        "tax checkoff",
+        "tax check-off",
+        "checkoff",
+        "check-off",
+        "voluntary contribution",
+        "specialty plate",
+        "license plate",
+        "registration fee",
+        "donation",
+        "gift"
+      ],
+      "no_phrases": [
+        "new tax",
+        "impose a tax",
+        "imposes a tax",
+        "excise tax",
+        "sales tax",
+        "surcharge",
+        "assessment on"
+      ],
+      "debatable_phrases": [
+        "pet food fee",
+        "pet food fees",
+        "fee on pet food",
+        "commercial feed fee",
+        "animal feed fee",
+        "pet food registration fee"
+      ],
+      "debatable_note": "Pet food fees are debatable since some count them as a tax.",
+      "default": "Unclear"
+    }
+  ]
+}

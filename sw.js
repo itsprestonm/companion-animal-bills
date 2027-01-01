@@ -1,11 +1,12 @@
-const CACHE_NAME = "bill-tracker-shell-v2";
+const CACHE_NAME = "bill-tracker-shell-v3";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=20270101-batch3",
-  "./app.js?v=20270101-batch3",
-  "./features.js?v=20270101-batch3",
-  "./batch3.js?v=20270101-batch3",
+  "./styles.css?v=20270101-batch5",
+  "./app.js?v=20270101-batch5",
+  "./features.js?v=20270101-batch5",
+  "./batch3.js?v=20270101-batch5",
+  "./batch5.js?v=20270101-batch5",
   "./manifest.webmanifest",
   "./icons/icon-192.svg",
   "./icons/icon-512.svg"

@@ -37,6 +37,7 @@ import bill_text_diff  # noqa: E402
 import generate_ics  # noqa: E402
 import tracker_features  # noqa: E402
 import bulk_history  # noqa: E402
+import batch5_features  # noqa: E402
 import session_filter  # noqa: E402
 
 CT = ZoneInfo("America/Chicago")
@@ -136,6 +137,7 @@ def _parse_legiscan_bill(b, jur):
             "location": (ev.get("location") or "").strip(),
             "description": (ev.get("description") or "").strip(),
             "source": "LegiScan",
+            "agenda_url": (ev.get("url") or ev.get("state_link") or "").strip() if isinstance(ev, dict) else "",
         }
         key = (h["date"], h["time"], h["description"].lower()[:60])
         if key not in seen_h:
@@ -666,6 +668,7 @@ def _enrich_openstates_rosters_and_events(bills, triage_map, state, log, daily_b
                 "name": (ev.get("name") or "").strip(),
                 "location": loc,
                 "bills": sorted(set(agenda_bills)),
+                "agenda_url": _os_event_link(ev),
             })
         events_cache[jur] = {"fetched_at": time.time(), "events": evs}
 
@@ -673,6 +676,15 @@ def _enrich_openstates_rosters_and_events(bills, triage_map, state, log, daily_b
         "campaign/openstates: %d committee + %d event = %d queries (%d/%d today UTC)"
         % (comm_calls, event_calls, queries_made, used_today + queries_made, daily_budget)
     )
+
+
+def _os_event_link(ev):
+    """#47 Pick the agenda/event URL from an Open States event (links first, then sources)."""
+    for group in ("links", "sources"):
+        for ln in (ev.get(group) or []):
+            if isinstance(ln, dict) and str(ln.get("url") or "").startswith("http"):
+                return str(ln["url"]).strip()
+    return ""
 
 
 def _match_committee_roster(jur, comm_name, comm_chamber, roster_cache):
@@ -1307,6 +1319,7 @@ def enrich_tracker(data, private_dir, log, backfill=False):
                         "location": ev.get("location", ""),
                         "description": ev.get("name", ""),
                         "source": "Open States",
+                        "agenda_url": ev.get("agenda_url") or "",
                     })
         hearings.sort(key=lambda h: (h.get("date") or "9999", h.get("time") or ""))
 
@@ -1371,6 +1384,7 @@ def enrich_tracker(data, private_dir, log, backfill=False):
             "progress": tracker_features.compute_progress_stage(b, ec),
             "red_flags": tracker_features.scan_red_flags(b, state.get("text_doc_cache") or {}, ec),
             "search_excerpt": tracker_features.build_search_excerpt(b, ec, state.get("text_doc_cache") or {}),
+            "policy_checklist": batch5_features.build_policy_checklist(b, ec, state.get("text_doc_cache") or {}),
         }
 
     # 6: News tied to each bill (0 API calls)
@@ -1421,6 +1435,13 @@ def enrich_tracker(data, private_dir, log, backfill=False):
     past_champions, filing_trends = bulk_history.build_past_champions_and_trends(bills, state, deadlines)
     sponsor_turnover = bulk_history.detect_sponsor_turnover(bills, campaign_bills, state, log)
     enacted_laws = tracker_features.build_enacted_laws(bills, campaign_bills)
+    # Batch 5: #44 text versions (Priority only), #47 agenda changes, #46 session flags
+    text_versions, tv_stats = batch5_features.build_text_versions(bills, campaign_bills, triage_map, state)
+    agenda_changes = batch5_features.update_agenda_watch(bills, campaign_bills, triage_map, state, now_ct().date().isoformat())
+    session_flags = batch5_features.legiscan_session_flags(state)
+    session_breaks = batch5_features.session_breaks()
+    log.append("batch5: text versions bills=%d versions=%d chars=%d | agenda changes=%d" % (
+        tv_stats["bills_with_versions"], tv_stats["versions"], tv_stats["chars"], len(agenda_changes)))
     tracker_features.sync_priority_hearings_to_sheet(bills, campaign_bills, triage_map, cfg, log)
 
     # 7: Status-change alerts
@@ -1446,6 +1467,10 @@ def enrich_tracker(data, private_dir, log, backfill=False):
         "filing_trends": filing_trends,
         "sponsor_turnover": sponsor_turnover,
         "enacted_laws": enacted_laws,
+        "text_versions": text_versions,
+        "agenda_changes": agenda_changes,
+        "session_flags": session_flags,
+        "session_breaks": session_breaks,
     }
 
     # Generate public unguessable-token ICS calendar feeds
