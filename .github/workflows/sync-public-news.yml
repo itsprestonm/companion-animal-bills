@@ -72,7 +72,7 @@ jobs:
       - name: Commit and push if changed
         working-directory: news-site
         run: |
-          git add data/articles.json
+          git add data/articles.json feed.xml
           if git diff --cached --quiet; then
             echo "Public news site already up to date."
             exit 0
