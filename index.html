@@ -9,7 +9,7 @@
   <link rel="icon" href="icons/icon-192.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#1b365d">
-  <link rel="stylesheet" href="styles.css?v=20270101-exportfix">
+  <link rel="stylesheet" href="styles.css?v=20270101-reference">
 </head>
 <body class="locked">
   <div id="lock-screen" class="lock-screen">
@@ -40,6 +40,7 @@
         <p class="sub">Triage for bills and news on companion animals, pet-inclusive housing, veterinary access to care, spay and neuter, community cats, cat declawing, breed laws, and dog bite and dangerous dog laws.</p>
         <p class="sub note">Puppy mill, commercial breeder, pet store sale, and livestock bills are not tracked here.</p>
         <p class="sub note" id="coverage-note">Monitoring 50 states + Congress.</p>
+        <p class="sub note ref-asof" data-ref-asof hidden></p>
       </div>
       <div class="header-bar" aria-label="Sync controls">
         <button type="button" class="sync-pill sync-local" id="sync-status-btn" title="Click to sync with Google Sheets">
@@ -116,8 +117,13 @@
         </section>
         <section class="cc-card cc-map-card" aria-labelledby="cc-map-title">
           <div class="cc-card-head"><h3 class="cc-card-title" id="cc-map-title">Tracked bills by state</h3><span class="cc-card-meta">Click a state to filter</span></div>
+          <div class="ref-map-controls" id="ref-map-controls" hidden>
+            <label>Color map by <select id="ref-map-issue"><option value="">Bill counts (Priority and Watch)</option></select></label>
+            <label>State profile <select id="ref-state-select"><option value="">Select a state…</option></select></label>
+          </div>
           <div class="cc-map" id="cc-map" role="group" aria-label="State tile map"></div>
           <div class="cc-map-legend" id="cc-map-legend"></div>
+          <p class="ref-asof" data-ref-asof hidden></p>
           <div class="cc-map-tip" id="cc-map-tip" role="tooltip" hidden></div>
         </section>
         <section class="cc-card cc-movers-card" aria-labelledby="cc-movers-title">
@@ -458,6 +464,7 @@
     <div class="wrap">
       <p>Bill details link to official sources such as <a href="https://www.congress.gov/" target="_blank" rel="noopener">congress.gov</a> and state legislature websites. Always check the official bill page for the latest status.</p>
       <p><span id="updated"></span></p>
+      <p class="ref-asof" data-ref-asof hidden></p>
       <p class="data-credit">Bill data: <a href="https://legiscan.com/" target="_blank" rel="noopener">LegiScan</a> (CC BY 4.0) and <a href="https://openstates.org/" target="_blank" rel="noopener">Open States</a>.</p>
     </div>
   </footer>
@@ -465,10 +472,11 @@
   </template>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="features.js?v=20270101-exportfix"></script>
-  <script src="batch3.js?v=20270101-exportfix"></script>
-  <script src="batch5.js?v=20270101-exportfix"></script>
-  <script src="app.js?v=20270101-exportfix"></script>
+  <script src="features.js?v=20270101-reference"></script>
+  <script src="batch3.js?v=20270101-reference"></script>
+  <script src="batch5.js?v=20270101-reference"></script>
+  <script src="reference.js?v=20270101-reference"></script>
+  <script src="app.js?v=20270101-reference"></script>
   <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(function(){});}</script>
 </body>
 </html>

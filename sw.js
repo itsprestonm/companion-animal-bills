@@ -1,12 +1,16 @@
-const CACHE_NAME = "bill-tracker-shell-v4";
+const CACHE_NAME = "bill-tracker-shell-v5";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=20270101-exportfix",
-  "./app.js?v=20270101-exportfix",
-  "./features.js?v=20270101-exportfix",
-  "./batch3.js?v=20270101-exportfix",
-  "./batch5.js?v=20270101-exportfix",
+  "./styles.css?v=20270101-reference",
+  "./app.js?v=20270101-reference",
+  "./features.js?v=20270101-reference",
+  "./batch3.js?v=20270101-reference",
+  "./batch5.js?v=20270101-reference",
+  "./reference.js?v=20270101-reference",
+  "./data/law_landscape.json",
+  "./data/reference_mapping.json",
+  "./data/known_allies.json",
   "./manifest.webmanifest",
   "./icons/icon-192.svg",
   "./icons/icon-512.svg"
@@ -34,7 +38,8 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
   // Network-first for encrypted ciphertext data/tracker.enc.json so online users get fresh data
   // and offline users can still unlock the last-loaded encrypted bundle with their password.
-  if (url.pathname.endsWith("/data/tracker.enc.json")) {
+  if (url.pathname.endsWith("/data/tracker.enc.json") ||
+      /\/data\/(law_landscape|reference_mapping|known_allies)\.json$/.test(url.pathname)) {
     event.respondWith(
       fetch(req).then((res) => {
         if (res && res.ok) {

@@ -1323,6 +1323,7 @@
       if (snp) html += '<p class="ft-snippet"><strong>Text match:</strong> ' + snp + '</p>';
     }
     html += '<p class="summary">' + esc(bill.summary) + "</p>";
+    if (window.TrackerReference) html += window.TrackerReference.block(bill, "card");
     html += recentUpdateHtml(bill);
     html += '<p class="meta-line"><strong>Status:</strong> ' + esc(bill.status || "") + "</p>";
     if (bill.last_action) {
@@ -2069,6 +2070,7 @@
       lg.innerHTML = '<span>Fewer</span>' + steps.map(function (v) { return '<span class="cc-swatch" style="background:' + ccShade(v, max) + '" title="' + v + '"></span>'; }).join("") +
         "<span>More (" + max + ")</span>";
     }
+    if (window.TrackerReference) window.TrackerReference.applyMap();
   }
   function ccMapTip(tile, show) {
     var tip = document.getElementById("cc-map-tip");
@@ -2297,6 +2299,7 @@
       var st = t.closest("[data-cc-state]");
       if (st) {
         var name = st.dataset.ccState;
+        if (st.closest("#cc-map") && window.TrackerReference && window.TrackerReference.mapClick(name)) return;
         var sel = document.getElementById("jurisdiction");
         var known = sel && Array.prototype.some.call(sel.options, function (o) { return o.value === name; });
         if (!known) { toast("No tracked bills from " + name + " yet"); return; }
@@ -3247,6 +3250,10 @@
 
   function startTracker(payload) {
     data = payload.bills || { bills: [] };
+    if (window.TrackerReference) window.TrackerReference.init(payload, {
+      renderMap: function () { ccRenderMap(); },
+      showStateBills: function (name) { ccGoBills("all", { jurisdiction: name }); }
+    });
     news = payload.news || { items: [], posts: [] };
     var cfg = payload.config || {};
     syncWebhookUrl = String(cfg.syncWebhookUrl || payload.syncWebhookUrl || "").trim();
@@ -3278,6 +3285,7 @@
     if (nUpd && news.updated) nUpd.textContent = "Updated: " + news.updated;
 
     buildJurisdictions();
+    if (window.TrackerReference) window.TrackerReference.applyMap();
     bindEvents();
     var initialHash = (location.hash || "").replace("#", "");
     bindCommandCenter();

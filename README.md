@@ -43,3 +43,18 @@ python3 scripts/monitor.py
 # Optional 50-state expansion with free API keys:
 OPENSTATES_API_KEY=... LEGISCAN_API_KEY=... python3 scripts/monitor.py
 ```
+
+## Static law and polling reference data
+
+- `data/law_landscape.json`: public state-law information for 50 states and DC across eight issues.
+- `data/reference_mapping.json`: editable mapping from tracker topics and bill keywords to landscape issues and polling topics.
+- `data/known_allies.json`: empty placeholder for known allies by state and topic. Private contacts can be imported into the encrypted payload with `--allies-file`.
+- Polling and landscape research notes are stored only in the encrypted `data/tracker.enc.json`, under `config.referenceData`. Existing daily workflows preserve this data.
+
+To refresh manually, download both Google Sheets as Excel workbooks and run:
+
+```bash
+python3 scripts/import_reference_data.py --landscape-file landscape.xlsx --polling-file polling.xlsx
+```
+
+The script also supports CSV directories and the Google Sheets API; see `python3 scripts/import_reference_data.py --help`. Use `--dry-run` to validate first. Commit `data/law_landscape.json` and `data/tracker.enc.json` after importing. There is no scheduled refresh.

@@ -815,6 +815,7 @@
       { heading: "Summary", text: bill.summary || bill.title || "" },
       { heading: "Sponsors", text: (cb.sponsors || []).map(function (s) { return s.name + (s.party ? " (" + s.party + ")" : ""); }).join(", ") || "Not listed" }
     ];
+    if (window.TrackerReference) secs = secs.concat(window.TrackerReference.docSections(bill));
     if ((cb.hearings || []).length) secs.push({ heading: "Hearings", items: cb.hearings.map(function (h) { return (h.date || "") + (h.time ? " " + h.time : "") + (h.committee ? " — " + h.committee : ""); }) });
     if ((cb.fiscal_notes || []).length) secs.push({ heading: "Fiscal notes", items: cb.fiscal_notes.map(function (f) { return (f.title || "Fiscal note") + (f.url ? " " + f.url : ""); }) });
     if (cb.policy_checklist) secs.push({ heading: "Your criteria checklist (not a recommendation)", items: cb.policy_checklist.criteria.map(function (x) { return x.label + ": " + x.result + (x.passages && x.passages.length ? ' — "' + x.passages[0].snippet + '"' : ""); }) });

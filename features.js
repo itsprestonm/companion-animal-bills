@@ -165,6 +165,7 @@
           (dls ? '<div><strong>2027 Deadlines:</strong> ' + esc(dls) + '</div>' : "") +
         '</div>' +
         '<div class="brief-sec"><h4>Official Description / Summary</h4><p>' + esc(bill.summary || bill.title || "") + '</p></div>' +
+        (window.TrackerReference ? window.TrackerReference.block(bill, "brief") : "") +
         '<div class="brief-sec"><h4>Sponsors</h4><p>' + esc(sponsors) + '</p></div>' +
         (hearings ? '<div class="brief-sec"><h4>Hearings</h4><ul>' + hearings + '</ul></div>' : "") +
         (votes ? '<div class="brief-sec"><h4>Roll-Call Votes</h4><ul>' + votes + '</ul></div>' : "") +
@@ -214,6 +215,8 @@
           '<dt>Next deadline</dt><dd>' + esc(dl) + '</dd>' +
           '<dt>Sponsors</dt><dd>' + esc(sps) + '</dd>' +
           '<dt>Summary</dt><dd>' + esc(b.summary || "—") + '</dd>' +
+          (window.TrackerReference ? '<dt>Current state law</dt><dd>' + window.TrackerReference.block(b, "compare-law") + '</dd>' +
+            '<dt>Polling</dt><dd>' + window.TrackerReference.block(b, "compare-poll") + '</dd>' : "") +
         '</dl>' +
       '</div>';
     }).join("");
@@ -348,6 +351,7 @@
 
   window.TrackerFeatures = {
     renderSvgUsMap: renderSvgUsMap,
+    openModal: openModal,
     openSponsorModal: openSponsorModal,
     openBillBrief: openBillBrief,
     openCompareModal: openCompareModal,

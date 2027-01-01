@@ -1,0 +1,3559 @@
+{
+  "as_of": "2027-01-01",
+  "source": "https://docs.google.com/spreadsheets/d/1XrUDGGVqeQlijdmhuA-2Hld85PpllalCJ7lnIsqAunA/edit",
+  "issues": [
+    {
+      "id": "housing",
+      "label": "Pet-Inclusive Housing"
+    },
+    {
+      "id": "bsl",
+      "label": "Breed-Specific Legislation"
+    },
+    {
+      "id": "declaw",
+      "label": "Cat Declawing"
+    },
+    {
+      "id": "retail",
+      "label": "Retail Pet Sales"
+    },
+    {
+      "id": "telemedicine",
+      "label": "Vet Telemedicine / VCPR"
+    },
+    {
+      "id": "community_cats",
+      "label": "Community Cats / TNR"
+    },
+    {
+      "id": "spay_neuter",
+      "label": "Spay/Neuter Funding"
+    },
+    {
+      "id": "insurance",
+      "label": "Pet Insurance"
+    }
+  ],
+  "states": {
+    "AK": {
+      "name": "Alaska",
+      "laws": {
+        "housing": {
+          "status": "Partial",
+          "summary": "Caps separate pet deposit at 1 month's rent in residential rentals.",
+          "citation": "Alaska Stat. § 34.03.070",
+          "url": "https://www.akleg.gov/basis/statutes.asp?media=print&secStart=34.03.070&secEnd=34.03.080",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        },
+        "bsl": {
+          "status": "No",
+          "summary": "No statewide BSL preemption and no statewide breed-specific ban; local governments may adopt breed-specific ordinances.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "No",
+          "summary": "No statewide ban on non-therapeutic cat declawing.",
+          "citation": "None",
+          "url": "https://aldf.org/project/laws-banning-cat-declawing/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "retail": {
+          "status": "No",
+          "summary": "No statewide retail pet sale ban and no targeted state preemption of local pet store bans.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-retail-pet-stores",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "telemedicine": {
+          "status": "No",
+          "summary": "In-person physical exam or timely premises visit required to establish VCPR; telemedicine permitted only after VCPR exists.",
+          "citation": "State Veterinary Practice Act (in-person VCPR rule)",
+          "url": "https://pawfectnotes.com/resources/telemedicine-vcpr-rules",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "community_cats": {
+          "status": "No",
+          "summary": "No statewide community cat or TNR authorization statute identified; governed by local ordinances and general stray/cruelty laws.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/statutes/topic/cat-issues-or-feral-cats",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "spay_neuter": {
+          "status": "No",
+          "summary": "No dedicated statewide statutory spay/neuter funding program identified.",
+          "citation": "None",
+          "url": "https://www.unitedspayalliance.org/faq/state-license-plate-programs/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "insurance": {
+          "status": "Partial",
+          "summary": "Related administrative guidance only (Bulletin 2016-6); has not adopted NAIC Model Act.",
+          "citation": "AK Bulletin No. 2016-6 (2016)",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "AL": {
+      "name": "Alabama",
+      "laws": {
+        "housing": {
+          "status": "No",
+          "summary": "No statewide pet-inclusive housing statute identified; federal FHA/HUD elderly & disability rules apply.",
+          "citation": "None (federal 12 U.S.C. § 1701r-1 applies to federally assisted senior/disabled housing)",
+          "url": "https://www.animallaw.info/statutes/topic/landlord-or-tenant",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "bsl": {
+          "status": "No",
+          "summary": "No statewide BSL preemption and no statewide breed-specific ban; local governments may adopt breed-specific ordinances.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "No",
+          "summary": "No statewide ban on non-therapeutic cat declawing.",
+          "citation": "None",
+          "url": "https://aldf.org/project/laws-banning-cat-declawing/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "retail": {
+          "status": "No",
+          "summary": "No statewide retail pet sale ban and no targeted state preemption of local pet store bans.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-retail-pet-stores",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "telemedicine": {
+          "status": "No",
+          "summary": "In-person physical exam or timely premises visit required to establish VCPR; telemedicine permitted only after VCPR exists.",
+          "citation": "State Veterinary Practice Act (in-person VCPR rule)",
+          "url": "https://pawfectnotes.com/resources/telemedicine-vcpr-rules",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "community_cats": {
+          "status": "No",
+          "summary": "No statewide community cat or TNR authorization statute identified; governed by local ordinances and general stray/cruelty laws.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/statutes/topic/cat-issues-or-feral-cats",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "spay_neuter": {
+          "status": "Partial",
+          "summary": "Specialty 'Spay/Neuter' license plate funds Alabama Veterinary Medical Foundation spay/neuter grants.",
+          "citation": "Ala. Code § 32-6-150 (specialty plate)",
+          "url": "https://www.alvmf.org/spayneuter-program.html",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "insurance": {
+          "status": "No",
+          "summary": "No NAIC Pet Insurance Model Act adoption or pet-insurance-specific statutory activity.",
+          "citation": "None",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "AR": {
+      "name": "Arkansas",
+      "laws": {
+        "housing": {
+          "status": "No",
+          "summary": "No statewide pet-inclusive housing statute identified; federal FHA/HUD elderly & disability rules apply.",
+          "citation": "None (federal 12 U.S.C. § 1701r-1 applies to federally assisted senior/disabled housing)",
+          "url": "https://www.animallaw.info/statutes/topic/landlord-or-tenant",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "bsl": {
+          "status": "No",
+          "summary": "No statewide BSL preemption and no statewide breed-specific ban; local governments may adopt breed-specific ordinances.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "No",
+          "summary": "No statewide ban on non-therapeutic cat declawing.",
+          "citation": "None",
+          "url": "https://aldf.org/project/laws-banning-cat-declawing/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "retail": {
+          "status": "Preempts",
+          "summary": "Preempts local ordinances restricting retail pet store sales of dogs and cats.",
+          "citation": "Ark. Act 730 (HB 1591, 2023)",
+          "url": "https://webftp.blr.arkansas.gov/Home/FTPDocument?path=ACTS%2F2023R%2FPublic%2FSearchable%2FACT730.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        },
+        "telemedicine": {
+          "status": "No",
+          "summary": "In-person physical exam or timely premises visit required to establish VCPR; telemedicine permitted only after VCPR exists.",
+          "citation": "State Veterinary Practice Act (in-person VCPR rule)",
+          "url": "https://pawfectnotes.com/resources/telemedicine-vcpr-rules",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "community_cats": {
+          "status": "No",
+          "summary": "No statewide community cat or TNR authorization statute identified; governed by local ordinances and general stray/cruelty laws.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/statutes/topic/cat-issues-or-feral-cats",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "spay_neuter": {
+          "status": "No",
+          "summary": "No dedicated statewide statutory spay/neuter funding program identified.",
+          "citation": "None",
+          "url": "https://www.unitedspayalliance.org/faq/state-license-plate-programs/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "insurance": {
+          "status": "No",
+          "summary": "No NAIC Pet Insurance Model Act adoption or pet-insurance-specific statutory activity.",
+          "citation": "None",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "AZ": {
+      "name": "Arizona",
+      "laws": {
+        "housing": {
+          "status": "Partial",
+          "summary": "Protects pet ownership for elderly and disabled tenants in public/assisted housing; total deposits (incl. pet) capped at 1.5 months' rent.",
+          "citation": "A.R.S. § 36-1409.01; § 33-1321",
+          "url": "https://www.azleg.gov/ars/36/01409-01.htm",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        },
+        "bsl": {
+          "status": "Preempts",
+          "summary": "Prohibits cities, towns, and counties from adopting or enforcing breed-specific dog regulations.",
+          "citation": "A.R.S. §§ 9-499.04(C), 11-1005(A)(3) (SB 1248, 2016)",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "No",
+          "summary": "No statewide ban on non-therapeutic cat declawing.",
+          "citation": "None",
+          "url": "https://aldf.org/project/laws-banning-cat-declawing/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "retail": {
+          "status": "Preempts",
+          "summary": "Preempts municipalities and counties from banning retail pet store sales of commercially bred dogs/cats.",
+          "citation": "A.R.S. § 44-1799.11 (SB 1248, 2016)",
+          "url": "https://www.azleg.gov/ars/44/01799-11.htm",
+          "checked": "2027-01-01",
+          "verified": "Corrected"
+        },
+        "telemedicine": {
+          "status": "Yes",
+          "summary": "Allows establishing a virtual VCPR via electronic means for companion animals (excludes commercial food production).",
+          "citation": "A.R.S. § 32-2240.03 (2023)",
+          "url": "https://techivet.com/resources/veterinary-telehealth-regulations/us/arizona",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "community_cats": {
+          "status": "No",
+          "summary": "No statewide community cat or TNR authorization statute identified; governed by local ordinances and general stray/cruelty laws.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/statutes/topic/cat-issues-or-feral-cats",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "spay_neuter": {
+          "status": "Yes",
+          "summary": "Pet Friendly / Spay-Neuter specialty license plate funds statewide Companion Animal Spay and Neuter Committee grants.",
+          "citation": "A.R.S. § 28-2422",
+          "url": "https://www.unitedspayalliance.org/faq/state-license-plate-programs/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "insurance": {
+          "status": "No",
+          "summary": "No NAIC Pet Insurance Model Act adoption or pet-insurance-specific statutory activity.",
+          "citation": "None",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "CA": {
+      "name": "California",
+      "laws": {
+        "housing": {
+          "status": "Yes",
+          "summary": "Requires state-funded affordable housing to allow pets without breed/weight bans; caps total security/pet deposit at 1 month's rent; protects HOA/mobile-home pets; bans declaw tenancy conditions; pet policy disclosure law enacted 2026.",
+          "citation": "Cal. Health & Saf. Code § 50466 (SB 971); Civ. Code §§ 1950.5 (AB 12), 1942.7, 4715, 798.33; SB 1296 (Ch. 1025, Stats. of 2026)",
+          "url": "https://leginfo.legislature.ca.gov/faces/billHistoryClient.xhtml?bill_id=202520260SB1296",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        },
+        "bsl": {
+          "status": "Preempts",
+          "summary": "Prohibits local breed-specific dangerous dog declarations, except local mandatory spay/neuter and breeding ordinances.",
+          "citation": "Cal. Food & Agric. Code § 31683; Health & Saf. Code § 122331",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "Yes",
+          "summary": "Prohibits non-therapeutic cat declawing statewide (enacted Oct. 2025, eff. Jan. 1, 2026).",
+          "citation": "Cal. Bus. & Prof. Code § 4826.8 (AB 867, Ch. 479, Stats. of 2025; eff. Jan. 1, 2026)",
+          "url": "https://leginfo.legislature.ca.gov/faces/billNavClient.xhtml?bill_id=202520260AB867",
+          "checked": "2027-01-01",
+          "verified": "Corrected"
+        },
+        "retail": {
+          "status": "Yes",
+          "summary": "Bans retail pet stores from selling dogs, cats, or rabbits; display for shelter/rescue adoption only.",
+          "citation": "Cal. Health & Saf. Code § 122354.5 (AB 485, 2017; eff. 2019)",
+          "url": "https://aldf.org/article/california-becomes-first-state-ban-retail-sale-companion-animals/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "telemedicine": {
+          "status": "Yes",
+          "summary": "Allows establishing a virtual VCPR via synchronous audio-video exam (no audio-only or questionnaire).",
+          "citation": "Cal. Bus. & Prof. Code § 4826.6 (AB 1399, eff. Jan. 1, 2024)",
+          "url": "https://www.getvetwise.com/posts/veterinary-telemedicine-regulations-2026",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "community_cats": {
+          "status": "Yes",
+          "summary": "Statute defines feral cats, exempts them from standard stray holding periods upon verification for release to TNR/spay-neuter groups, and states legislative policy favoring nonlethal control.",
+          "citation": "Cal. Food & Agric. Code §§ 31752.5, 31752",
+          "url": "https://leginfo.legislature.ca.gov/faces/codes_displayText.xhtml?lawCode=FAC&division=14.5.&title=&part=&chapter=1.&article=",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        },
+        "spay_neuter": {
+          "status": "Yes",
+          "summary": "Pet Lovers specialty license plate funds CDFA spay/neuter grants; 2026 SNIP Act (AB 2010) also expands high-volume/mobile spay-neuter clinic access.",
+          "citation": "Cal. Food & Agric. Code § 30503; Veh. Code § 5156; AB 2010 (SNIP Act, 2026)",
+          "url": "https://www.leginfo.legislature.ca.gov/faces/billStatusClient.xhtml?bill_id=202520260AB2010",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        },
+        "insurance": {
+          "status": "Yes",
+          "summary": "Adopted NAIC Pet Insurance Model Act (original 2020 statute updated in 2025).",
+          "citation": "Cal. Ins. Code §§ 12880.0 to 12880.6 (2020/2025)",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "CO": {
+      "name": "Colorado",
+      "laws": {
+        "housing": {
+          "status": "Yes",
+          "summary": "Caps refundable pet deposit at $300 and pet rent at greater of $35/mo or 1.5% of rent; bans breed-based homeowners/renters insurance discrimination; protects pets during evictions.",
+          "citation": "C.R.S. §§ 38-12-106, 10-4-110.8 (HB 23-1068, 2023)",
+          "url": "https://leg.colorado.gov/bills/hb23-1068",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        },
+        "bsl": {
+          "status": "Preempts",
+          "summary": "Prohibits municipalities from regulating dangerous dogs in a manner specific to breed (home-rule cities previously litigated).",
+          "citation": "C.R.S. § 18-9-204.5(5)(a)",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "No",
+          "summary": "No statewide ban on non-therapeutic cat declawing.",
+          "citation": "None",
+          "url": "https://aldf.org/project/laws-banning-cat-declawing/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "retail": {
+          "status": "Yes",
+          "summary": "Enacted statewide ban on pet stores and brokers selling dogs or cats (signed Apr. 29, 2026; eff. Jan. 1, 2028).",
+          "citation": "HB 26-1011 (Ch. 78, 2026 Sess. Laws; eff. Jan. 1, 2028)",
+          "url": "https://leg.colorado.gov/bills/hb26-1011",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        },
+        "telemedicine": {
+          "status": "No",
+          "summary": "In-person physical exam or timely premises visit required to establish VCPR; telemedicine permitted only after VCPR exists.",
+          "citation": "C.R.S. § 12-315-104 (in-person exam required to establish VCPR)",
+          "url": "https://pawfectnotes.com/resources/telemedicine-vcpr-rules",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "community_cats": {
+          "status": "Yes",
+          "summary": "2025 law defines trap-neuter-return in statute and directs the Pet Overpopulation Authority to establish a statewide TNR program funded by the Adopt a Shelter Pet Account.",
+          "citation": "C.R.S. § 35-80-116.5 (HB 25-1137, 2025)",
+          "url": "https://leg.colorado.gov/bills/hb25-1137",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        },
+        "spay_neuter": {
+          "status": "Yes",
+          "summary": "Colorado Pet Overpopulation Fund funded by voluntary state income tax check-off and Adopt a Shelter Pet specialty plate (expanded to TNR by 2025 HB 25-1137).",
+          "citation": "C.R.S. §§ 35-80-116.5, 39-22-2201",
+          "url": "https://www.coloradopetfund.org/grants",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "insurance": {
+          "status": "No",
+          "summary": "No NAIC Pet Insurance Model Act adoption or pet-insurance-specific statutory activity.",
+          "citation": "None",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "CT": {
+      "name": "Connecticut",
+      "laws": {
+        "housing": {
+          "status": "Partial",
+          "summary": "Allows pets in state-assisted elderly/disabled housing; caps total security deposit (incl. pet) at 2 months' rent (1 month for seniors).",
+          "citation": "Conn. Gen. Stat. §§ 8-116b, 47a-21",
+          "url": "https://law.justia.com/codes/connecticut/title-8/chapter-128/section-8-116b/",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        },
+        "bsl": {
+          "status": "Preempts",
+          "summary": "Prohibits municipalities from adopting breed-specific dog ordinances.",
+          "citation": "Conn. Gen. Stat. § 7-148(c)(7)(D)(i) (2013)",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "No",
+          "summary": "No statewide ban on non-therapeutic cat declawing.",
+          "citation": "None",
+          "url": "https://aldf.org/project/laws-banning-cat-declawing/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "retail": {
+          "status": "No",
+          "summary": "No statewide retail pet sale ban and no targeted state preemption of local pet store bans.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-retail-pet-stores",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "telemedicine": {
+          "status": "No",
+          "summary": "In-person physical exam or timely premises visit required to establish VCPR; telemedicine permitted only after VCPR exists.",
+          "citation": "State Veterinary Practice Act (in-person VCPR rule)",
+          "url": "https://pawfectnotes.com/resources/telemedicine-vcpr-rules",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "community_cats": {
+          "status": "Partial",
+          "summary": "Permits municipalities to adopt feral cat keeper registration ordinances requiring sterilization and rabies vaccination; does not create statewide TNR immunity.",
+          "citation": "Conn. Gen. Stat. § 22-339d",
+          "url": "https://www.animallaw.info/statutes/topic/cat-issues-or-feral-cats",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "spay_neuter": {
+          "status": "Yes",
+          "summary": "Animal Population Control Program funded by dog license surcharges ($6 unaltered), specialty plates, and adoption fees.",
+          "citation": "Conn. Gen. Stat. §§ 22-380e to 22-380m",
+          "url": "https://portal.ct.gov/doag/knowledge-base/articles/public-resources/pet-spay-and-neuter-program-in-connecticut",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        },
+        "insurance": {
+          "status": "No",
+          "summary": "No NAIC Pet Insurance Model Act adoption or pet-insurance-specific statutory activity.",
+          "citation": "None",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "DC": {
+      "name": "District of Columbia",
+      "laws": {
+        "housing": {
+          "status": "Yes",
+          "summary": "Pets in Housing Amendment Act (eff. Oct. 1, 2026) caps pet deposits at 15% of 1 month's rent, caps pet rent at 1% of monthly rent, bans breed/weight/size restrictions in rentals; also protects pets in locally assisted elderly/disabled housing.",
+          "citation": "D.C. Law 25-308 (2025, eff. Oct. 1, 2026); D.C. Code §§ 8-2031 to 8-2035",
+          "url": "https://code.dccouncil.gov/us/dc/council/laws/25-308",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        },
+        "bsl": {
+          "status": "No",
+          "summary": "No statewide BSL preemption and no statewide breed-specific ban; local governments may adopt breed-specific ordinances.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "Yes",
+          "summary": "Prohibits non-therapeutic cat declawing in the District of Columbia.",
+          "citation": "D.C. Code § 22-1012.03 (2023)",
+          "url": "https://code.dccouncil.gov/us/dc/council/code/sections/22-1012.03",
+          "checked": "2027-01-01",
+          "verified": "Corrected"
+        },
+        "retail": {
+          "status": "No",
+          "summary": "No statewide retail pet sale ban and no targeted state preemption of local pet store bans.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-retail-pet-stores",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "telemedicine": {
+          "status": "Unclear",
+          "summary": "State veterinary practice act either lacks a statutory VCPR definition or does not specify whether the required exam may be conducted via telemedicine.",
+          "citation": "17 DCMR §§ 2813, 2899 (no VCPR definition)",
+          "url": "https://www.fda.gov/animal-veterinary/development-approval-process/does-state-or-federal-vcpr-definition-apply-lawful-vfd-my-state",
+          "checked": "2027-01-01",
+          "verified": "Unclear"
+        },
+        "community_cats": {
+          "status": "No",
+          "summary": "No statewide community cat or TNR authorization statute identified; governed by local ordinances and general stray/cruelty laws.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/statutes/topic/cat-issues-or-feral-cats",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "spay_neuter": {
+          "status": "No",
+          "summary": "No dedicated statewide statutory spay/neuter funding program identified.",
+          "citation": "None",
+          "url": "https://www.unitedspayalliance.org/faq/state-license-plate-programs/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "insurance": {
+          "status": "No",
+          "summary": "No NAIC Pet Insurance Model Act adoption or pet-insurance-specific statutory activity.",
+          "citation": "None",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "DE": {
+      "name": "Delaware",
+      "laws": {
+        "housing": {
+          "status": "Partial",
+          "summary": "Caps separate pet deposit at 1 month's rent (in addition to general security deposit).",
+          "citation": "25 Del. C. § 5514(i)",
+          "url": "https://law.justia.com/codes/delaware/title-25/chapter-55/section-5514/",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        },
+        "bsl": {
+          "status": "Preempts",
+          "summary": "Prohibits local breed-specific dog ordinances and breed-only dangerous dog declarations.",
+          "citation": "11 Del. C. § 1327; 16 Del. C. § 3042F",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "No",
+          "summary": "No statewide ban on non-therapeutic cat declawing.",
+          "citation": "None",
+          "url": "https://aldf.org/project/laws-banning-cat-declawing/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "retail": {
+          "status": "Yes",
+          "summary": "Enacted statewide ban on pet stores selling dogs or cats (signed July 23, 2026; eff. Jan. 23, 2027).",
+          "citation": "6 Del. C. § 4002A (HB 131, signed July 23, 2026; eff. Jan. 23, 2027)",
+          "url": "https://legis.delaware.gov/BillDetail?legislationId=142170",
+          "checked": "2027-01-01",
+          "verified": "Corrected"
+        },
+        "telemedicine": {
+          "status": "Unclear",
+          "summary": "State veterinary practice act either lacks a statutory VCPR definition or does not specify whether the required exam may be conducted via telemedicine.",
+          "citation": "24 Del. C. § 3302 (no statutory VCPR definition)",
+          "url": "https://www.fda.gov/animal-veterinary/development-approval-process/does-state-or-federal-vcpr-definition-apply-lawful-vfd-my-state",
+          "checked": "2027-01-01",
+          "verified": "Unclear"
+        },
+        "community_cats": {
+          "status": "Yes",
+          "summary": "Statute defines feral/community cats and free-roaming cat caretakers and funds statewide feral/community cat TNR through the Animal Population Control Program (updated eff. Jan. 1, 2027).",
+          "citation": "16 Del. C. §§ 3013F–3015F (updated eff. Jan. 1, 2027)",
+          "url": "https://delcode.delaware.gov/title16/c030f/sc02/",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        },
+        "spay_neuter": {
+          "status": "Yes",
+          "summary": "Delaware Animal Population Control Program and Spay/Neuter Fund funded by rabies vaccination surcharge, specialty plate, and donations (updated eff. Jan. 1, 2027).",
+          "citation": "16 Del. C. §§ 3010F–3021F",
+          "url": "https://www.animallaw.info/statute/de-spay-neuter-and-feral-cat-subchapter-ii-animal-population-control-program-and-spayneuter",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "insurance": {
+          "status": "Yes",
+          "summary": "Adopted NAIC Pet Insurance Model Act in 2023.",
+          "citation": "18 Del. C. §§ 8801 to 8809 (2023)",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "FL": {
+      "name": "Florida",
+      "laws": {
+        "housing": {
+          "status": "Partial",
+          "summary": "Prohibits public housing authorities from imposing breed, size, or weight restrictions on dogs.",
+          "citation": "Fla. Stat. § 767.14 (HB 941, Ch. 2023-253)",
+          "url": "https://www.flsenate.gov/Session/Bill/2023/941/ByVersion",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        },
+        "bsl": {
+          "status": "Preempts",
+          "summary": "Prohibits local governments and public housing authorities from breed-, size-, or weight-specific dog restrictions (repealed 1990 grandfather clause in 2023).",
+          "citation": "Fla. Stat. § 767.14 (HB 941, Ch. 2023-253)",
+          "url": "https://www.flsenate.gov/Session/Bill/2023/941/ByVersion",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        },
+        "declaw": {
+          "status": "No",
+          "summary": "No statewide ban on non-therapeutic cat declawing.",
+          "citation": "None",
+          "url": "https://aldf.org/project/laws-banning-cat-declawing/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "retail": {
+          "status": "No",
+          "summary": "No statewide retail pet sale ban and no targeted state preemption of local pet store bans.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-retail-pet-stores",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "telemedicine": {
+          "status": "Yes",
+          "summary": "Allows establishing a virtual VCPR via synchronous audio-video evaluation (Providing Equity in Telehealth Services Act).",
+          "citation": "Fla. Stat. § 474.2021 (HB 849, eff. July 1, 2024)",
+          "url": "https://www.getvetwise.com/posts/veterinary-telemedicine-regulations-2026",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "community_cats": {
+          "status": "Partial",
+          "summary": "Declares state public policy favoring humane sterilization of dogs and cats; no comprehensive statewide TNR immunity statute (handled locally).",
+          "citation": "Fla. Stat. § 823.15",
+          "url": "https://www.animallaw.info/statutes/topic/spay-or-neuter",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "spay_neuter": {
+          "status": "Partial",
+          "summary": "Animal Friend specialty license plate funds Florida Animal Friend spay/neuter grants.",
+          "citation": "Fla. Stat. § 320.08058",
+          "url": "https://www.unitedspayalliance.org/faq/state-license-plate-programs/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "insurance": {
+          "status": "Yes",
+          "summary": "Adopted NAIC Pet Insurance Model Act in 2025 (eff. 2026).",
+          "citation": "Fla. Stat. § 627.71545 (2025/2026)",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "GA": {
+      "name": "Georgia",
+      "laws": {
+        "housing": {
+          "status": "No",
+          "summary": "No statewide pet-inclusive housing statute identified; federal FHA/HUD elderly & disability rules apply.",
+          "citation": "None (federal 12 U.S.C. § 1701r-1 applies to federally assisted senior/disabled housing)",
+          "url": "https://www.animallaw.info/statutes/topic/landlord-or-tenant",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "bsl": {
+          "status": "No",
+          "summary": "No statewide BSL preemption and no statewide breed-specific ban; local governments may adopt breed-specific ordinances.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "No",
+          "summary": "No statewide ban on non-therapeutic cat declawing.",
+          "citation": "None",
+          "url": "https://aldf.org/project/laws-banning-cat-declawing/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "retail": {
+          "status": "No",
+          "summary": "No statewide retail pet sale ban and no targeted state preemption of local pet store bans.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-retail-pet-stores",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "telemedicine": {
+          "status": "No",
+          "summary": "In-person physical exam or timely premises visit required to establish VCPR; telemedicine permitted only after VCPR exists.",
+          "citation": "State Veterinary Practice Act (in-person VCPR rule)",
+          "url": "https://pawfectnotes.com/resources/telemedicine-vcpr-rules",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "community_cats": {
+          "status": "No",
+          "summary": "No statewide community cat or TNR authorization statute identified; governed by local ordinances and general stray/cruelty laws.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/statutes/topic/cat-issues-or-feral-cats",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "spay_neuter": {
+          "status": "Yes",
+          "summary": "Dog and Cat Sterilization Program funded by specialty license plates and state income tax check-off, administered by GA Dept. of Agriculture.",
+          "citation": "O.C.G.A. § 4-15-1",
+          "url": "https://www.wrdw.com/2026/09/23/ga-state-grants-fund-local-spaying-neutering-programs/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "insurance": {
+          "status": "No",
+          "summary": "No NAIC Pet Insurance Model Act adoption or pet-insurance-specific statutory activity.",
+          "citation": "None",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "HI": {
+      "name": "Hawaii",
+      "laws": {
+        "housing": {
+          "status": "Partial",
+          "summary": "Caps separate pet deposit at 1 month's rent (in addition to 1-month security deposit).",
+          "citation": "Haw. Rev. Stat. § 521-44(b)",
+          "url": "https://law.justia.com/codes/hawaii/title-28/chapter-521/section-521-44/",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        },
+        "bsl": {
+          "status": "No",
+          "summary": "No statewide BSL preemption and no statewide breed-specific ban; local governments may adopt breed-specific ordinances.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "No",
+          "summary": "No statewide ban on non-therapeutic cat declawing.",
+          "citation": "None",
+          "url": "https://aldf.org/project/laws-banning-cat-declawing/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "retail": {
+          "status": "No",
+          "summary": "No statewide retail pet sale ban and no targeted state preemption of local pet store bans.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-retail-pet-stores",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "telemedicine": {
+          "status": "No",
+          "summary": "In-person physical exam or timely premises visit required to establish VCPR; telemedicine permitted only after VCPR exists.",
+          "citation": "State Veterinary Practice Act (in-person VCPR rule)",
+          "url": "https://pawfectnotes.com/resources/telemedicine-vcpr-rules",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "community_cats": {
+          "status": "Unclear",
+          "summary": "No statewide TNR authorization; native bird conservation policies and agency rules restrict or hinder TNR on public/conservation lands.",
+          "citation": "Haw. Rev. Stat. Ch. 183D / DLNR wildlife rules",
+          "url": "https://www.animallaw.info/article/overview-feral-cat-population-control",
+          "checked": "2027-01-01",
+          "verified": "Unclear"
+        },
+        "spay_neuter": {
+          "status": "No",
+          "summary": "No dedicated statewide statutory spay/neuter funding program identified.",
+          "citation": "None",
+          "url": "https://www.unitedspayalliance.org/faq/state-license-plate-programs/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "insurance": {
+          "status": "Yes",
+          "summary": "Adopted NAIC Pet Insurance Model Act in 2025 (Act 79, eff. 2026).",
+          "citation": "Haw. Rev. Stat. §§ 431:33-101 to 431:33-109 (2025/2026)",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "IA": {
+      "name": "Iowa",
+      "laws": {
+        "housing": {
+          "status": "No",
+          "summary": "No statewide pet-inclusive housing statute identified; federal FHA/HUD elderly & disability rules apply.",
+          "citation": "None (federal 12 U.S.C. § 1701r-1 applies to federally assisted senior/disabled housing)",
+          "url": "https://www.animallaw.info/statutes/topic/landlord-or-tenant",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "bsl": {
+          "status": "No",
+          "summary": "No statewide BSL preemption and no statewide breed-specific ban; local governments may adopt breed-specific ordinances.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "No",
+          "summary": "No statewide ban on non-therapeutic cat declawing.",
+          "citation": "None",
+          "url": "https://aldf.org/project/laws-banning-cat-declawing/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "retail": {
+          "status": "No",
+          "summary": "No statewide retail pet sale ban and no targeted state preemption of local pet store bans.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-retail-pet-stores",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "telemedicine": {
+          "status": "No",
+          "summary": "In-person physical exam or timely premises visit required to establish VCPR; telemedicine permitted only after VCPR exists.",
+          "citation": "State Veterinary Practice Act (in-person VCPR rule)",
+          "url": "https://pawfectnotes.com/resources/telemedicine-vcpr-rules",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "community_cats": {
+          "status": "No",
+          "summary": "No statewide community cat or TNR authorization statute identified; governed by local ordinances and general stray/cruelty laws.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/statutes/topic/cat-issues-or-feral-cats",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "spay_neuter": {
+          "status": "No",
+          "summary": "No dedicated statewide statutory spay/neuter funding program identified.",
+          "citation": "None",
+          "url": "https://www.unitedspayalliance.org/faq/state-license-plate-programs/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "insurance": {
+          "status": "No",
+          "summary": "No NAIC Pet Insurance Model Act adoption or pet-insurance-specific statutory activity.",
+          "citation": "None",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "ID": {
+      "name": "Idaho",
+      "laws": {
+        "housing": {
+          "status": "No",
+          "summary": "No statewide pet-inclusive housing statute identified; federal FHA/HUD elderly & disability rules apply.",
+          "citation": "None (federal 12 U.S.C. § 1701r-1 applies to federally assisted senior/disabled housing)",
+          "url": "https://www.animallaw.info/statutes/topic/landlord-or-tenant",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "bsl": {
+          "status": "No",
+          "summary": "No statewide BSL preemption and no statewide breed-specific ban; local governments may adopt breed-specific ordinances.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "No",
+          "summary": "No statewide ban on non-therapeutic cat declawing.",
+          "citation": "None",
+          "url": "https://aldf.org/project/laws-banning-cat-declawing/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "retail": {
+          "status": "No",
+          "summary": "No statewide retail pet sale ban and no targeted state preemption of local pet store bans.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-retail-pet-stores",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "telemedicine": {
+          "status": "Yes",
+          "summary": "Allows establishing a VCPR via telemedicine by an Idaho-licensed veterinarian.",
+          "citation": "Idaho Code § 54-2103; IDAPA 24.38.01",
+          "url": "https://pawfectnotes.com/resources/telemedicine-vcpr-rules",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "community_cats": {
+          "status": "No",
+          "summary": "No statewide community cat or TNR authorization statute identified; governed by local ordinances and general stray/cruelty laws.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/statutes/topic/cat-issues-or-feral-cats",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "spay_neuter": {
+          "status": "No",
+          "summary": "No dedicated statewide statutory spay/neuter funding program identified.",
+          "citation": "None",
+          "url": "https://www.unitedspayalliance.org/faq/state-license-plate-programs/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "insurance": {
+          "status": "Partial",
+          "summary": "Related activity: covers pet insurance under limited lines insurance; has not adopted NAIC Model Act.",
+          "citation": "Idaho Code § 41-1003 (2017)",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "IL": {
+      "name": "Illinois",
+      "laws": {
+        "housing": {
+          "status": "Partial",
+          "summary": "Bans homeowners and renters insurance discrimination (refusal, cancellation, surcharge, exclusion) based solely on dog breed.",
+          "citation": "215 ILCS 5/143.10e (HB 1049, 2023)",
+          "url": "https://www.ilga.gov/legislation/ILCS/details?MajorTopic=REGULATION&Chapter=INSURANCE&ActName=Illinois%2520Insurance%2520Code.&ActID=1249&ChapterID=22&ChapAct=215%2BILCS%2B5%252F&SeqStart=23500000&SeqEnd=27500000",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        },
+        "bsl": {
+          "status": "Preempts",
+          "summary": "Prohibits local governments from regulating dogs in a manner specific to breed, including dangerous dog laws.",
+          "citation": "510 ILCS 5/24; 510 ILCS 5/15",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "No",
+          "summary": "No statewide ban on non-therapeutic cat declawing.",
+          "citation": "None",
+          "url": "https://aldf.org/project/laws-banning-cat-declawing/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "retail": {
+          "status": "Yes",
+          "summary": "Bans pet shops from selling dogs or cats sourced from commercial breeders; shelter/rescue sourcing only.",
+          "citation": "225 ILCS 605/3.8 (HB 1711, eff. Feb. 2022)",
+          "url": "https://ilga.gov/legislation/ilcs/fulltext.asp?DocName=022506050K3.8",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        },
+        "telemedicine": {
+          "status": "No",
+          "summary": "In-person physical exam or timely premises visit required to establish VCPR; telemedicine permitted only after VCPR exists.",
+          "citation": "225 ILCS 115/3 (in-person exam required; not phone/electronic alone)",
+          "url": "https://pawfectnotes.com/resources/telemedicine-vcpr-rules",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "community_cats": {
+          "status": "Yes",
+          "summary": "Animal Control Act explicitly defines 'return' in return-to-field/TNR and recognizes feral cat caretakers distinct from pet owners, authorizing TNR statewide.",
+          "citation": "510 ILCS 5/2.11a, 5/2.19-3",
+          "url": "https://law.justia.com/codes/illinois/chapter-510/act-510-ilcs-5/",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        },
+        "spay_neuter": {
+          "status": "Yes",
+          "summary": "Illinois Animal Population Control Fund funded by specialty Pet Friendly license plates and animal-control fines.",
+          "citation": "510 ILCS 5/35; 625 ILCS 5/3-653",
+          "url": "https://www.unitedspayalliance.org/faq/state-license-plate-programs/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "insurance": {
+          "status": "No",
+          "summary": "No NAIC Pet Insurance Model Act adoption or pet-insurance-specific statutory activity.",
+          "citation": "None",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "IN": {
+      "name": "Indiana",
+      "laws": {
+        "housing": {
+          "status": "No",
+          "summary": "No statewide pet-inclusive housing statute identified; federal FHA/HUD elderly & disability rules apply.",
+          "citation": "None (federal 12 U.S.C. § 1701r-1 applies to federally assisted senior/disabled housing)",
+          "url": "https://www.animallaw.info/statutes/topic/landlord-or-tenant",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "bsl": {
+          "status": "No",
+          "summary": "No statewide BSL preemption and no statewide breed-specific ban; local governments may adopt breed-specific ordinances.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "No",
+          "summary": "No statewide ban on non-therapeutic cat declawing.",
+          "citation": "None",
+          "url": "https://aldf.org/project/laws-banning-cat-declawing/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "retail": {
+          "status": "Preempts",
+          "summary": "Preempts local ordinances banning retail pet store dog sales, voiding prior local bans (e.g., Indianapolis).",
+          "citation": "Ind. Code § 15-21-6 (HB 1412, 2024)",
+          "url": "https://www.wfyi.org/news/articles/governor-signs-bill-to-eliminate-local-ordinances-banning-dog-sales-at-pet-stores",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "telemedicine": {
+          "status": "No",
+          "summary": "In-person physical exam or timely premises visit required under state practice act/board rules to establish VCPR; no virtual VCPR authorization.",
+          "citation": "Ind. Code § 25-38.1-1-14.5; 888 IAC 1.1-5-1",
+          "url": "https://www.fda.gov/animal-veterinary/development-approval-process/does-state-or-federal-vcpr-definition-apply-lawful-vfd-my-state",
+          "checked": "2027-01-01",
+          "verified": "Corrected"
+        },
+        "community_cats": {
+          "status": "No",
+          "summary": "No statewide community cat or TNR authorization statute identified; governed by local ordinances and general stray/cruelty laws.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/statutes/topic/cat-issues-or-feral-cats",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "spay_neuter": {
+          "status": "Partial",
+          "summary": "Pet Friendly specialty license plate funds Pet Friendly Services of Indiana spay/neuter certificates/grants.",
+          "citation": "Ind. Code § 9-18.5-12",
+          "url": "https://www.unitedspayalliance.org/faq/state-license-plate-programs/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "insurance": {
+          "status": "No",
+          "summary": "No NAIC Pet Insurance Model Act adoption or pet-insurance-specific statutory activity.",
+          "citation": "None",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "KS": {
+      "name": "Kansas",
+      "laws": {
+        "housing": {
+          "status": "Partial",
+          "summary": "Caps separate pet deposit at 0.5 month's rent.",
+          "citation": "Kan. Stat. Ann. § 58-2550(a)",
+          "url": "https://pawuncle.com/pet-deposit-laws/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "bsl": {
+          "status": "No",
+          "summary": "No statewide BSL preemption and no statewide breed-specific ban; local governments may adopt breed-specific ordinances.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "No",
+          "summary": "No statewide ban on non-therapeutic cat declawing.",
+          "citation": "None",
+          "url": "https://aldf.org/project/laws-banning-cat-declawing/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "retail": {
+          "status": "No",
+          "summary": "No statewide retail pet sale ban and no targeted state preemption of local pet store bans.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-retail-pet-stores",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "telemedicine": {
+          "status": "No",
+          "summary": "In-person physical exam or timely premises visit required under state practice act/board rules to establish VCPR; no virtual VCPR authorization.",
+          "citation": "K.S.A. §§ 47-816(n), 47-830(r); K.A.R. 70-7-1",
+          "url": "https://www.fda.gov/animal-veterinary/development-approval-process/does-state-or-federal-vcpr-definition-apply-lawful-vfd-my-state",
+          "checked": "2027-01-01",
+          "verified": "Corrected"
+        },
+        "community_cats": {
+          "status": "No",
+          "summary": "No statewide community cat or TNR authorization statute identified; governed by local ordinances and general stray/cruelty laws.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/statutes/topic/cat-issues-or-feral-cats",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "spay_neuter": {
+          "status": "Partial",
+          "summary": "Pet Friendly specialty license plate supports spay/neuter grants via Kansas specialty plate program.",
+          "citation": "K.S.A. § 8-1,141 (specialty plate)",
+          "url": "https://www.unitedspayalliance.org/faq/state-license-plate-programs/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "insurance": {
+          "status": "No",
+          "summary": "No NAIC Pet Insurance Model Act adoption or pet-insurance-specific statutory activity.",
+          "citation": "None",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "KY": {
+      "name": "Kentucky",
+      "laws": {
+        "housing": {
+          "status": "No",
+          "summary": "No statewide pet-inclusive housing statute identified; federal FHA/HUD elderly & disability rules apply.",
+          "citation": "None (federal 12 U.S.C. § 1701r-1 applies to federally assisted senior/disabled housing)",
+          "url": "https://www.animallaw.info/statutes/topic/landlord-or-tenant",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "bsl": {
+          "status": "No",
+          "summary": "No statewide BSL preemption and no statewide breed-specific ban; local governments may adopt breed-specific ordinances.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "No",
+          "summary": "No statewide ban on non-therapeutic cat declawing.",
+          "citation": "None",
+          "url": "https://aldf.org/project/laws-banning-cat-declawing/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "retail": {
+          "status": "No",
+          "summary": "No statewide retail pet sale ban and no targeted state preemption of local pet store bans.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-retail-pet-stores",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "telemedicine": {
+          "status": "No",
+          "summary": "In-person physical exam or timely premises visit required to establish VCPR; telemedicine permitted only after VCPR exists.",
+          "citation": "State Veterinary Practice Act (in-person VCPR rule)",
+          "url": "https://pawfectnotes.com/resources/telemedicine-vcpr-rules",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "community_cats": {
+          "status": "No",
+          "summary": "No statewide community cat or TNR authorization statute identified; governed by local ordinances and general stray/cruelty laws.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/statutes/topic/cat-issues-or-feral-cats",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "spay_neuter": {
+          "status": "Yes",
+          "summary": "Kentucky Animal Control and Care Fund funded by specialty license plates and state income tax check-off; awards county spay/neuter grants.",
+          "citation": "KRS § 258.119",
+          "url": "https://kentuckyagconnection.com/news/kentucky-counties-invited-to-apply-for-spay-and-neuter-grants",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "insurance": {
+          "status": "No",
+          "summary": "No NAIC Pet Insurance Model Act adoption or pet-insurance-specific statutory activity.",
+          "citation": "None",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "LA": {
+      "name": "Louisiana",
+      "laws": {
+        "housing": {
+          "status": "No",
+          "summary": "No statewide pet-inclusive housing statute identified; federal FHA/HUD elderly & disability rules apply.",
+          "citation": "None (federal 12 U.S.C. § 1701r-1 applies to federally assisted senior/disabled housing)",
+          "url": "https://www.animallaw.info/statutes/topic/landlord-or-tenant",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "bsl": {
+          "status": "No",
+          "summary": "No statewide BSL preemption and no statewide breed-specific ban; local governments may adopt breed-specific ordinances.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "No",
+          "summary": "No statewide ban on non-therapeutic cat declawing.",
+          "citation": "None",
+          "url": "https://aldf.org/project/laws-banning-cat-declawing/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "retail": {
+          "status": "No",
+          "summary": "No statewide retail pet sale ban and no targeted state preemption of local pet store bans.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-retail-pet-stores",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "telemedicine": {
+          "status": "No",
+          "summary": "In-person physical exam or timely premises visit required to establish VCPR; telemedicine permitted only after VCPR exists.",
+          "citation": "State Veterinary Practice Act (in-person VCPR rule)",
+          "url": "https://pawfectnotes.com/resources/telemedicine-vcpr-rules",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "community_cats": {
+          "status": "No",
+          "summary": "No statewide community cat or TNR authorization statute identified; governed by local ordinances and general stray/cruelty laws.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/statutes/topic/cat-issues-or-feral-cats",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "spay_neuter": {
+          "status": "No",
+          "summary": "No dedicated statewide statutory spay/neuter funding program identified.",
+          "citation": "None",
+          "url": "https://www.unitedspayalliance.org/faq/state-license-plate-programs/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "insurance": {
+          "status": "Yes",
+          "summary": "Adopted NAIC Pet Insurance Model Act in 2023 (eff. 2024).",
+          "citation": "La. R.S. §§ 22:1371 to 22:1375 (2023/2024)",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "MA": {
+      "name": "Massachusetts",
+      "laws": {
+        "housing": {
+          "status": "Partial",
+          "summary": "Generally bars separate pet deposits/fees beyond statutory security deposit; protects pets in state-aided elderly housing.",
+          "citation": "M.G.L. c. 186 § 15B; 760 C.M.R. 6.07",
+          "url": "https://malegislature.gov/Bills/194/S3333",
+          "checked": "2027-01-01",
+          "verified": "Corrected"
+        },
+        "bsl": {
+          "status": "Preempts",
+          "summary": "Prohibits cities and towns from regulating dogs based on breed.",
+          "citation": "M.G.L. c. 140 § 157 (2012)",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "Yes",
+          "summary": "Prohibits non-therapeutic cat declawing statewide (enacted Jan. 2025).",
+          "citation": "M.G.L. c. 140 § 174H (Acts of 2024, Ch. 345, signed Jan. 2025)",
+          "url": "https://malegislature.gov/Laws/SessionLaws/Acts/2024/Chapter345",
+          "checked": "2027-01-01",
+          "verified": "Corrected"
+        },
+        "retail": {
+          "status": "No",
+          "summary": "No statewide retail pet sale ban and no targeted state preemption of local pet store bans.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-retail-pet-stores",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        },
+        "telemedicine": {
+          "status": "No",
+          "summary": "In-person physical exam or timely premises visit required under state practice act/board rules to establish VCPR; no virtual VCPR authorization.",
+          "citation": "256 CMR 2.01, 5.02, 7.01(2)(e)",
+          "url": "https://www.fda.gov/animal-veterinary/development-approval-process/does-state-or-federal-vcpr-definition-apply-lawful-vfd-my-state",
+          "checked": "2027-01-01",
+          "verified": "Corrected"
+        },
+        "community_cats": {
+          "status": "No",
+          "summary": "No statewide community cat or TNR authorization statute identified; governed by local ordinances and general stray/cruelty laws.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/statutes/topic/cat-issues-or-feral-cats",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "spay_neuter": {
+          "status": "Yes",
+          "summary": "Massachusetts Animal Fund funded by voluntary income tax check-off and specialty 'I'm Animal Friendly' license plates.",
+          "citation": "M.G.L. c. 10 § 35WW",
+          "url": "https://www.mass.gov/info-details/spayneuter-voucher-program",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        },
+        "insurance": {
+          "status": "No",
+          "summary": "No NAIC Pet Insurance Model Act adoption or pet-insurance-specific statutory activity.",
+          "citation": "None",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "MD": {
+      "name": "Maryland",
+      "laws": {
+        "housing": {
+          "status": "Partial",
+          "summary": "Requires law enforcement/officials executing evictions to inspect for pets and deliver them to tenant or shelter/rescue; total deposits (incl. pet) capped at 1 month's rent.",
+          "citation": "Md. Code, Real Prop. §§ 14-801 to 14-806 (2023), § 8-203",
+          "url": "https://www.animallaw.info/statutes/topic/landlord-or-tenant",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "bsl": {
+          "status": "No",
+          "summary": "No statewide BSL preemption and no statewide breed-specific ban; local governments may adopt breed-specific ordinances.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "Yes",
+          "summary": "Prohibits veterinary declawing of cats except for therapeutic purposes.",
+          "citation": "Md. Code, Agric. § 2-313.3 (Ch. 179, Acts of 2022 / SB 67)",
+          "url": "https://mgaleg.maryland.gov/2022RS/chapters_noln/Ch_179_sb0067T.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        },
+        "retail": {
+          "status": "Yes",
+          "summary": "Bans retail pet stores from selling dogs or cats statewide.",
+          "citation": "Md. Code, Bus. Reg. § 19-703 (HB 1662, eff. Jan. 2020)",
+          "url": "https://www.animallaw.info/article/overview-retail-pet-stores",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "telemedicine": {
+          "status": "No",
+          "summary": "In-person physical exam or timely premises visit required to establish VCPR; telemedicine permitted only after VCPR exists.",
+          "citation": "State Veterinary Practice Act (in-person VCPR rule)",
+          "url": "https://pawfectnotes.com/resources/telemedicine-vcpr-rules",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "community_cats": {
+          "status": "Partial",
+          "summary": "State Spay/Neuter Fund explicitly funds feral/community cat TNR grants, but comprehensive statewide TNR abandonment-exemption bill (HB 912) died in April 2026.",
+          "citation": "Md. Code, Agric. § 2-1602 (funding); 2026 HB 912 failed",
+          "url": "https://www.animallaw.info/statute/md-spayneuter-%C2%A7-2-1602-spayneuter-fund",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "spay_neuter": {
+          "status": "Yes",
+          "summary": "Maryland Spay and Neuter Grants Program funded by commercial pet food registration fee ($100/product).",
+          "citation": "Md. Code, Agric. §§ 2-1601 to 2-1605 (extended to 2032)",
+          "url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gag&section=2-1602",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        },
+        "insurance": {
+          "status": "Yes",
+          "summary": "Adopted NAIC Pet Insurance Model Act in 2024 (eff. 2025).",
+          "citation": "Md. Code, Ins. §§ 19-1101 to 19-1107 (2024/2025)",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "ME": {
+      "name": "Maine",
+      "laws": {
+        "housing": {
+          "status": "Partial",
+          "summary": "Establishes emergency landlord access and animal-care handoff procedures for vacated/incapacitated tenants' pets; total deposits capped at 2 months' rent.",
+          "citation": "14 M.R.S. §§ 6025-A (2023), 6032",
+          "url": "https://www.animallaw.info/statutes/topic/landlord-or-tenant",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "bsl": {
+          "status": "Preempts",
+          "summary": "Prohibits municipalities from adopting breed-specific dog ordinances.",
+          "citation": "7 M.R.S. § 3950",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "No",
+          "summary": "No statewide ban on non-therapeutic cat declawing.",
+          "citation": "None",
+          "url": "https://aldf.org/project/laws-banning-cat-declawing/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "retail": {
+          "status": "Yes",
+          "summary": "Prohibits pet shops from selling dogs or cats, with narrow grandfather clause for pre-2019 stores.",
+          "citation": "7 M.R.S. § 3933 (P.L. 2019, c. 544)",
+          "url": "https://www.animallaw.info/article/overview-retail-pet-stores",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "telemedicine": {
+          "status": "No",
+          "summary": "In-person physical exam or timely premises visit required under state practice act/board rules to establish VCPR; no virtual VCPR authorization.",
+          "citation": "32 M.R.S. §§ 4864, 4877",
+          "url": "https://www.fda.gov/animal-veterinary/development-approval-process/does-state-or-federal-vcpr-definition-apply-lawful-vfd-my-state",
+          "checked": "2027-01-01",
+          "verified": "Corrected"
+        },
+        "community_cats": {
+          "status": "Partial",
+          "summary": "Consolidated cat statutes address stray cat holding and rabies; no explicit statewide TNR caretaker immunity statute.",
+          "citation": "7 M.R.S. §§ 3916–3920",
+          "url": "https://www.animallaw.info/statutes/topic/cat-issues-or-feral-cats",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "spay_neuter": {
+          "status": "Yes",
+          "summary": "Help Fix ME program funded by pet food registration fees, dog license surcharges, and specialty plates.",
+          "citation": "7 M.R.S. § 3910-B",
+          "url": "https://www.unitedspayalliance.org/wp-content/uploads/USA-Spay-Neuter-Funding-Guide.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "insurance": {
+          "status": "Yes",
+          "summary": "First state to adopt NAIC Pet Insurance Model Act (2022, eff. 2023).",
+          "citation": "24-A M.R.S. §§ 3151 to 3161 (2022/2023)",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "MI": {
+      "name": "Michigan",
+      "laws": {
+        "housing": {
+          "status": "Partial",
+          "summary": "Total security deposits (including pet deposits) capped at 1.5 months' rent.",
+          "citation": "Mich. Comp. Laws § 554.602",
+          "url": "https://pawuncle.com/pet-deposit-laws/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "bsl": {
+          "status": "No",
+          "summary": "No statewide BSL preemption and no statewide breed-specific ban; local governments may adopt breed-specific ordinances.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "No",
+          "summary": "No statewide ban on non-therapeutic cat declawing.",
+          "citation": "None",
+          "url": "https://aldf.org/project/laws-banning-cat-declawing/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "retail": {
+          "status": "No",
+          "summary": "No statewide retail pet sale ban and no targeted state preemption of local pet store bans.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-retail-pet-stores",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "telemedicine": {
+          "status": "No",
+          "summary": "In-person physical exam or timely premises visit required under state practice act/board rules to establish VCPR; no virtual VCPR authorization.",
+          "citation": "Mich. Admin. Code R. 338.4901a; MCL § 333.18805",
+          "url": "https://www.avma.org/news/vcpr-requirements-fuel-state-legislative-activity",
+          "checked": "2027-01-01",
+          "verified": "Corrected"
+        },
+        "community_cats": {
+          "status": "No",
+          "summary": "No statewide community cat or TNR authorization statute identified; governed by local ordinances and general stray/cruelty laws.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/statutes/topic/cat-issues-or-feral-cats",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "spay_neuter": {
+          "status": "Partial",
+          "summary": "Animal Welfare Fund funded by voluntary state income tax check-off awards grants to registered shelters for spay/neuter and care.",
+          "citation": "Mich. Comp. Laws § 287.991 et seq.",
+          "url": "https://www.themorningsun.com/2024/02/01/gratiot-gets-state-grant-to-spay-neuter-at-animal-shelter/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "insurance": {
+          "status": "No",
+          "summary": "No NAIC Pet Insurance Model Act adoption or pet-insurance-specific statutory activity.",
+          "citation": "None",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "MN": {
+      "name": "Minnesota",
+      "laws": {
+        "housing": {
+          "status": "Partial",
+          "summary": "Bans breed-based homeowners/renters insurance discrimination (eff. Apr. 1, 2024); prohibits landlords from requiring pet declawing/devocalization as tenancy condition (eff. Jan. 1, 2024).",
+          "citation": "Minn. Stat. §§ 65A.303, 504B.114 (2023)",
+          "url": "https://www.animallaw.info/statute/mn-insurance-65a303-homeowners-liability-insurance-dogs",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "bsl": {
+          "status": "Preempts",
+          "summary": "Prohibits statutory and home-rule cities from regulating dangerous/potentially dangerous dogs solely based on breed.",
+          "citation": "Minn. Stat. § 347.51 subd. 8",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "Partial",
+          "summary": "No general veterinary declawing ban, but prohibits landlords from requiring cat declawing as a condition of tenancy.",
+          "citation": "Minn. Stat. § 504B.114 (eff. Jan. 1, 2024)",
+          "url": "https://www.animallaw.info/statutes/topic/cat-issues-or-feral-cats",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "retail": {
+          "status": "No",
+          "summary": "No statewide retail pet sale ban and no targeted state preemption of local pet store bans.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-retail-pet-stores",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "telemedicine": {
+          "status": "No",
+          "summary": "In-person physical exam or timely premises visit required under state practice act/board rules to establish VCPR; no virtual VCPR authorization.",
+          "citation": "Minn. Stat. § 156.16 subd. 12; Minn. R. 9100.0800",
+          "url": "https://www.fda.gov/animal-veterinary/development-approval-process/does-state-or-federal-vcpr-definition-apply-lawful-vfd-my-state",
+          "checked": "2027-01-01",
+          "verified": "Corrected"
+        },
+        "community_cats": {
+          "status": "No",
+          "summary": "No statewide community cat or TNR authorization statute identified; governed by local ordinances and general stray/cruelty laws.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/statutes/topic/cat-issues-or-feral-cats",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "spay_neuter": {
+          "status": "No",
+          "summary": "No dedicated statewide statutory spay/neuter funding program identified.",
+          "citation": "None",
+          "url": "https://www.unitedspayalliance.org/faq/state-license-plate-programs/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "insurance": {
+          "status": "No",
+          "summary": "No NAIC Pet Insurance Model Act adoption or pet-insurance-specific statutory activity.",
+          "citation": "None",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "MO": {
+      "name": "Missouri",
+      "laws": {
+        "housing": {
+          "status": "No",
+          "summary": "No statewide pet-inclusive housing statute identified; federal FHA/HUD elderly & disability rules apply.",
+          "citation": "None (federal 12 U.S.C. § 1701r-1 applies to federally assisted senior/disabled housing)",
+          "url": "https://www.animallaw.info/statutes/topic/landlord-or-tenant",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "bsl": {
+          "status": "No",
+          "summary": "No statewide BSL preemption and no statewide breed-specific ban; local governments may adopt breed-specific ordinances.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "No",
+          "summary": "No statewide ban on non-therapeutic cat declawing.",
+          "citation": "None",
+          "url": "https://aldf.org/project/laws-banning-cat-declawing/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "retail": {
+          "status": "No",
+          "summary": "No statewide retail pet sale ban and no targeted state preemption of local pet store bans.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-retail-pet-stores",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "telemedicine": {
+          "status": "No",
+          "summary": "In-person physical exam or timely premises visit required under state practice act/board rules to establish VCPR; no virtual VCPR authorization.",
+          "citation": "Mo. Rev. Stat. § 340.200(23); 20 CSR 2270-4.031",
+          "url": "https://regulations.justia.com/states/missouri/title-20/division-2270/chapter-4/section-20-csr-2270-4-031/",
+          "checked": "2027-01-01",
+          "verified": "Corrected"
+        },
+        "community_cats": {
+          "status": "No",
+          "summary": "No statewide community cat or TNR authorization statute identified; governed by local ordinances and general stray/cruelty laws.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/statutes/topic/cat-issues-or-feral-cats",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "spay_neuter": {
+          "status": "Yes",
+          "summary": "Missouri Spay/Neuter Fund funded by specialty 'I'm Pet Friendly' license plates, administered by MO Dept. of Agriculture.",
+          "citation": "RSMo § 301.3087",
+          "url": "https://www.morningagclips.com/missouri-department-of-agriculture-awards-funding-for-spay-and-neuter-programs/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "insurance": {
+          "status": "No",
+          "summary": "No NAIC Pet Insurance Model Act adoption or pet-insurance-specific statutory activity.",
+          "citation": "None",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "MS": {
+      "name": "Mississippi",
+      "laws": {
+        "housing": {
+          "status": "No",
+          "summary": "No statewide pet-inclusive housing statute identified; federal FHA/HUD elderly & disability rules apply.",
+          "citation": "None (federal 12 U.S.C. § 1701r-1 applies to federally assisted senior/disabled housing)",
+          "url": "https://www.animallaw.info/statutes/topic/landlord-or-tenant",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "bsl": {
+          "status": "No",
+          "summary": "No statewide BSL preemption and no statewide breed-specific ban; local governments may adopt breed-specific ordinances.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "No",
+          "summary": "No statewide ban on non-therapeutic cat declawing.",
+          "citation": "None",
+          "url": "https://aldf.org/project/laws-banning-cat-declawing/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "retail": {
+          "status": "No",
+          "summary": "No statewide retail pet sale ban and no targeted state preemption of local pet store bans.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-retail-pet-stores",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "telemedicine": {
+          "status": "No",
+          "summary": "In-person physical exam or timely premises visit required under state practice act/board rules to establish VCPR; no virtual VCPR authorization.",
+          "citation": "Miss. Code Ann. § 73-39-53(v); Part 1701 Ch. 3",
+          "url": "https://www.fda.gov/animal-veterinary/development-approval-process/does-state-or-federal-vcpr-definition-apply-lawful-vfd-my-state",
+          "checked": "2027-01-01",
+          "verified": "Corrected"
+        },
+        "community_cats": {
+          "status": "No",
+          "summary": "No statewide community cat or TNR authorization statute identified; governed by local ordinances and general stray/cruelty laws.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/statutes/topic/cat-issues-or-feral-cats",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "spay_neuter": {
+          "status": "No",
+          "summary": "No dedicated statewide statutory spay/neuter funding program identified.",
+          "citation": "None",
+          "url": "https://www.unitedspayalliance.org/faq/state-license-plate-programs/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "insurance": {
+          "status": "Yes",
+          "summary": "Adopted NAIC Pet Insurance Model Act in 2023.",
+          "citation": "Miss. Code Ann. §§ 83-87-1 to 83-87-9 (2023)",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "MT": {
+      "name": "Montana",
+      "laws": {
+        "housing": {
+          "status": "No",
+          "summary": "No statewide pet-inclusive housing statute identified; federal FHA/HUD elderly & disability rules apply.",
+          "citation": "None (federal 12 U.S.C. § 1701r-1 applies to federally assisted senior/disabled housing)",
+          "url": "https://www.animallaw.info/statutes/topic/landlord-or-tenant",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "bsl": {
+          "status": "No",
+          "summary": "No statewide BSL preemption and no statewide breed-specific ban; local governments may adopt breed-specific ordinances.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "No",
+          "summary": "No statewide ban on non-therapeutic cat declawing.",
+          "citation": "None",
+          "url": "https://aldf.org/project/laws-banning-cat-declawing/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "retail": {
+          "status": "No",
+          "summary": "No statewide retail pet sale ban and no targeted state preemption of local pet store bans.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-retail-pet-stores",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "telemedicine": {
+          "status": "No",
+          "summary": "In-person physical exam or timely premises visit required under state practice act/board rules to establish VCPR; no virtual VCPR authorization.",
+          "citation": "Mont. Admin. R. 24.225.301(11)",
+          "url": "https://www.fda.gov/animal-veterinary/development-approval-process/does-state-or-federal-vcpr-definition-apply-lawful-vfd-my-state",
+          "checked": "2027-01-01",
+          "verified": "Corrected"
+        },
+        "community_cats": {
+          "status": "No",
+          "summary": "No statewide community cat or TNR authorization statute identified; governed by local ordinances and general stray/cruelty laws.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/statutes/topic/cat-issues-or-feral-cats",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "spay_neuter": {
+          "status": "Partial",
+          "summary": "Specialty animal welfare license plates support spay/neuter programs via nonprofit sponsors.",
+          "citation": "Mont. Code Ann. § 61-3-479",
+          "url": "https://www.unitedspayalliance.org/faq/state-license-plate-programs/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "insurance": {
+          "status": "Yes",
+          "summary": "Adopted NAIC Pet Insurance Model Act in 2025.",
+          "citation": "Mont. Code Ann. §§ 33-24-401 to 33-24-409 (2025)",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "NC": {
+      "name": "North Carolina",
+      "laws": {
+        "housing": {
+          "status": "No",
+          "summary": "No statewide pet-inclusive housing statute identified; federal FHA/HUD elderly & disability rules apply.",
+          "citation": "None (federal 12 U.S.C. § 1701r-1 applies to federally assisted senior/disabled housing)",
+          "url": "https://www.animallaw.info/statutes/topic/landlord-or-tenant",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "bsl": {
+          "status": "No",
+          "summary": "No statewide BSL preemption and no statewide breed-specific ban; local governments may adopt breed-specific ordinances.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "No",
+          "summary": "No statewide ban on non-therapeutic cat declawing.",
+          "citation": "None",
+          "url": "https://aldf.org/project/laws-banning-cat-declawing/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "retail": {
+          "status": "No",
+          "summary": "No statewide retail pet sale ban and no targeted state preemption of local pet store bans.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-retail-pet-stores",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "telemedicine": {
+          "status": "No",
+          "summary": "In-person physical exam or timely premises visit required to establish VCPR; telemedicine permitted only after VCPR exists.",
+          "citation": "State Veterinary Practice Act (in-person VCPR rule)",
+          "url": "https://pawfectnotes.com/resources/telemedicine-vcpr-rules",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "community_cats": {
+          "status": "No",
+          "summary": "No statewide community cat or TNR authorization statute identified; governed by local ordinances and general stray/cruelty laws.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/statutes/topic/cat-issues-or-feral-cats",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "spay_neuter": {
+          "status": "Yes",
+          "summary": "North Carolina Spay/Neuter Program funded by specialty 'Animal Lovers' license plates and rabies/fee transfers, reimbursing counties and cities.",
+          "citation": "N.C. Gen. Stat. §§ 19A-60 to 19A-66",
+          "url": "https://www.ncagr.gov/divisions/veterinary/aws/Fix/FAQS",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        },
+        "insurance": {
+          "status": "No",
+          "summary": "No NAIC Pet Insurance Model Act adoption or pet-insurance-specific statutory activity.",
+          "citation": "None",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "ND": {
+      "name": "North Dakota",
+      "laws": {
+        "housing": {
+          "status": "No",
+          "summary": "No statewide pet-inclusive housing statute identified; federal FHA/HUD elderly & disability rules apply.",
+          "citation": "None (federal 12 U.S.C. § 1701r-1 applies to federally assisted senior/disabled housing)",
+          "url": "https://www.animallaw.info/statutes/topic/landlord-or-tenant",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "bsl": {
+          "status": "No",
+          "summary": "No statewide BSL preemption and no statewide breed-specific ban; local governments may adopt breed-specific ordinances.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "No",
+          "summary": "No statewide ban on non-therapeutic cat declawing.",
+          "citation": "None",
+          "url": "https://aldf.org/project/laws-banning-cat-declawing/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "retail": {
+          "status": "No",
+          "summary": "No statewide retail pet sale ban and no targeted state preemption of local pet store bans.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-retail-pet-stores",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "telemedicine": {
+          "status": "No",
+          "summary": "In-person physical exam or timely premises visit required to establish VCPR; telemedicine permitted only after VCPR exists.",
+          "citation": "State Veterinary Practice Act (in-person VCPR rule)",
+          "url": "https://pawfectnotes.com/resources/telemedicine-vcpr-rules",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "community_cats": {
+          "status": "No",
+          "summary": "No statewide community cat or TNR authorization statute identified; governed by local ordinances and general stray/cruelty laws.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/statutes/topic/cat-issues-or-feral-cats",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "spay_neuter": {
+          "status": "No",
+          "summary": "No dedicated statewide statutory spay/neuter funding program identified.",
+          "citation": "None",
+          "url": "https://www.unitedspayalliance.org/faq/state-license-plate-programs/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "insurance": {
+          "status": "No",
+          "summary": "No NAIC Pet Insurance Model Act adoption or pet-insurance-specific statutory activity.",
+          "citation": "None",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "NE": {
+      "name": "Nebraska",
+      "laws": {
+        "housing": {
+          "status": "Partial",
+          "summary": "Caps separate pet deposit at 0.25 month's rent.",
+          "citation": "Neb. Rev. Stat. § 76-1416(1)",
+          "url": "https://pawuncle.com/pet-deposit-laws/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "bsl": {
+          "status": "No",
+          "summary": "No statewide BSL preemption and no statewide breed-specific ban; local governments may adopt breed-specific ordinances.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "No",
+          "summary": "No statewide ban on non-therapeutic cat declawing.",
+          "citation": "None",
+          "url": "https://aldf.org/project/laws-banning-cat-declawing/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "retail": {
+          "status": "No",
+          "summary": "No statewide retail pet sale ban and no targeted state preemption of local pet store bans.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-retail-pet-stores",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "telemedicine": {
+          "status": "No",
+          "summary": "In-person physical exam or timely premises visit required under state practice act/board rules to establish VCPR; no virtual VCPR authorization.",
+          "citation": "Neb. Rev. Stat. §§ 38-3316, 38-3312(1)",
+          "url": "https://www.fda.gov/animal-veterinary/development-approval-process/does-state-or-federal-vcpr-definition-apply-lawful-vfd-my-state",
+          "checked": "2027-01-01",
+          "verified": "Corrected"
+        },
+        "community_cats": {
+          "status": "No",
+          "summary": "No statewide community cat or TNR authorization statute identified; governed by local ordinances and general stray/cruelty laws.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/statutes/topic/cat-issues-or-feral-cats",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "spay_neuter": {
+          "status": "No",
+          "summary": "No dedicated statewide statutory spay/neuter funding program identified.",
+          "citation": "None",
+          "url": "https://www.unitedspayalliance.org/faq/state-license-plate-programs/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "insurance": {
+          "status": "Yes",
+          "summary": "Adopted NAIC Pet Insurance Model Act in 2023 (eff. 2024).",
+          "citation": "Neb. Rev. Stat. §§ 44-6501 to 44-6510 (2023/2024)",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "NH": {
+      "name": "New Hampshire",
+      "laws": {
+        "housing": {
+          "status": "Partial",
+          "summary": "Allows tenants in state elderly housing to petition for right to keep common household pets; total deposits capped at 1 month's rent.",
+          "citation": "N.H. Rev. Stat. §§ 161-F:30 to 33; § 540-A:6",
+          "url": "https://www.animallaw.info/statutes/topic/landlord-or-tenant",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "bsl": {
+          "status": "No",
+          "summary": "No statewide BSL preemption and no statewide breed-specific ban; local governments may adopt breed-specific ordinances.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "No",
+          "summary": "No statewide ban on non-therapeutic cat declawing.",
+          "citation": "None",
+          "url": "https://aldf.org/project/laws-banning-cat-declawing/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "retail": {
+          "status": "No",
+          "summary": "No statewide retail pet sale ban and no targeted state preemption of local pet store bans.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-retail-pet-stores",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "telemedicine": {
+          "status": "No",
+          "summary": "In-person physical exam or timely premises visit required to establish VCPR; telemedicine permitted only after VCPR exists.",
+          "citation": "State Veterinary Practice Act (in-person VCPR rule)",
+          "url": "https://pawfectnotes.com/resources/telemedicine-vcpr-rules",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "community_cats": {
+          "status": "No",
+          "summary": "No statewide community cat or TNR authorization statute identified; governed by local ordinances and general stray/cruelty laws.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/statutes/topic/cat-issues-or-feral-cats",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "spay_neuter": {
+          "status": "Yes",
+          "summary": "Animal Population Control Program funded by $2 surcharge on every dog license sold statewide.",
+          "citation": "N.H. Rev. Stat. §§ 437-A:1 to 437-A:10",
+          "url": "https://ncpetproject.org/states-that-got-it-right/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "insurance": {
+          "status": "Yes",
+          "summary": "Adopted NAIC Pet Insurance Model Act in 2023 (eff. 2024).",
+          "citation": "N.H. Rev. Stat. §§ 402-P:1 to 402-P:6 (2023/2024)",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "NJ": {
+      "name": "New Jersey",
+      "laws": {
+        "housing": {
+          "status": "Partial",
+          "summary": "Allows pets in senior citizen housing projects under statutory rules; total deposits capped at 1.5 months' rent.",
+          "citation": "N.J.S.A. §§ 2A:42-103 to 113; § 46:8-21.2",
+          "url": "https://law.justia.com/codes/new-jersey/title-2a/section-2a-42-103/",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        },
+        "bsl": {
+          "status": "Preempts",
+          "summary": "Prohibits municipal ordinances from declaring dogs vicious or potentially dangerous based on breed.",
+          "citation": "N.J.S.A. § 4:19-36",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "No",
+          "summary": "No statewide ban on non-therapeutic cat declawing.",
+          "citation": "None",
+          "url": "https://aldf.org/project/laws-banning-cat-declawing/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "retail": {
+          "status": "No",
+          "summary": "No statewide retail pet sale ban and no targeted state preemption of local pet store bans.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-retail-pet-stores",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "telemedicine": {
+          "status": "Yes",
+          "summary": "Allows establishing a VCPR via electronic means with client identity verification and credential disclosures.",
+          "citation": "N.J.S.A. § 45:16-8.3 (2021)",
+          "url": "https://pawfectnotes.com/resources/telemedicine-vcpr-rules",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "community_cats": {
+          "status": "Partial",
+          "summary": "State Animal Population Control Program and municipal rules widely support TNR, but no comprehensive statewide TNR preemption statute (2026 A4587 pending).",
+          "citation": "N.J.S.A. § 4:19A-1 et seq.",
+          "url": "https://www.animallaw.info/statute/nj-dogs-consolidated-dog-laws",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "spay_neuter": {
+          "status": "Yes",
+          "summary": "Animal Population Control Program funded by unaltered dog license surcharges ($3) and specialty 'Animal Friendly' license plates.",
+          "citation": "N.J.S.A. §§ 4:19A-1 to 4:19A-15",
+          "url": "https://www.animallaw.info/statute/nj-dogs-consolidated-dog-laws",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "insurance": {
+          "status": "Yes",
+          "summary": "Adopted NAIC Pet Insurance Model Act (effective Jan. 1, 2027).",
+          "citation": "N.J.S.A. §§ 17:46D-3 to 17:46D-8 (eff. Jan. 1, 2027)",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "NM": {
+      "name": "New Mexico",
+      "laws": {
+        "housing": {
+          "status": "No",
+          "summary": "No statewide pet-inclusive housing statute identified; federal FHA/HUD elderly & disability rules apply.",
+          "citation": "None (federal 12 U.S.C. § 1701r-1 applies to federally assisted senior/disabled housing)",
+          "url": "https://www.animallaw.info/statutes/topic/landlord-or-tenant",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "bsl": {
+          "status": "No",
+          "summary": "No statewide BSL preemption and no statewide breed-specific ban; local governments may adopt breed-specific ordinances.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "No",
+          "summary": "No statewide ban on non-therapeutic cat declawing.",
+          "citation": "None",
+          "url": "https://aldf.org/project/laws-banning-cat-declawing/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "retail": {
+          "status": "No",
+          "summary": "No statewide retail pet sale ban and no targeted state preemption of local pet store bans.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-retail-pet-stores",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "telemedicine": {
+          "status": "No",
+          "summary": "In-person physical exam or timely premises visit required to establish VCPR; telemedicine permitted only after VCPR exists.",
+          "citation": "State Veterinary Practice Act (in-person VCPR rule)",
+          "url": "https://pawfectnotes.com/resources/telemedicine-vcpr-rules",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "community_cats": {
+          "status": "No",
+          "summary": "No statewide community cat or TNR authorization statute identified; governed by local ordinances and general stray/cruelty laws.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/statutes/topic/cat-issues-or-feral-cats",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "spay_neuter": {
+          "status": "Yes",
+          "summary": "Statewide Spay/Neuter Assistance Program funded by pet food registration fee (SB 57 of 2020; expanded by SB 38 of 2026) and specialty plates.",
+          "citation": "NMSA 1978 § 77-1-20; SB 57 (2020); SB 38 (2026)",
+          "url": "https://bvm.nm.gov/spay-and-neuter/",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        },
+        "insurance": {
+          "status": "Partial",
+          "summary": "Related activity: lists pet insurance under kinds of property insurance; has not adopted NAIC Model Act.",
+          "citation": "N.M. Stat. Ann. § 59A-7-4 (2017)",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "NV": {
+      "name": "Nevada",
+      "laws": {
+        "housing": {
+          "status": "Partial",
+          "summary": "Bans homeowners/renters insurance refusal, cancellation, or surcharge based solely on dog breed (eff. 2022); protects HOA unit owners' right to keep at least one pet (2019).",
+          "citation": "N.R.S. §§ 687B.383 (2021), 116.318 (2019)",
+          "url": "https://www.leg.state.nv.us/NRs/NRS-687B.html",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        },
+        "bsl": {
+          "status": "Preempts",
+          "summary": "Prohibits local governments from declaring a dog dangerous or vicious solely based on breed.",
+          "citation": "N.R.S. § 202.500 (2013)",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "No",
+          "summary": "No statewide ban on non-therapeutic cat declawing.",
+          "citation": "None",
+          "url": "https://aldf.org/project/laws-banning-cat-declawing/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "retail": {
+          "status": "No",
+          "summary": "No statewide retail pet sale ban and no targeted state preemption of local pet store bans.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-retail-pet-stores",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "telemedicine": {
+          "status": "No",
+          "summary": "In-person physical exam or timely premises visit required to establish VCPR; telemedicine permitted only after VCPR exists.",
+          "citation": "State Veterinary Practice Act (in-person VCPR rule)",
+          "url": "https://pawfectnotes.com/resources/telemedicine-vcpr-rules",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "community_cats": {
+          "status": "No",
+          "summary": "No statewide community cat or TNR authorization statute identified; governed by local ordinances and general stray/cruelty laws.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/statutes/topic/cat-issues-or-feral-cats",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "spay_neuter": {
+          "status": "Partial",
+          "summary": "Pet-friendly specialty license plate supports spay/neuter efforts via nonprofit/local grants.",
+          "citation": "N.R.S. § 482.379",
+          "url": "https://www.unitedspayalliance.org/faq/state-license-plate-programs/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "insurance": {
+          "status": "No",
+          "summary": "No NAIC Pet Insurance Model Act adoption or pet-insurance-specific statutory activity.",
+          "citation": "None",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "NY": {
+      "name": "New York",
+      "laws": {
+        "housing": {
+          "status": "Partial",
+          "summary": "Bans breed-based homeowners insurance discrimination (eff. 2022); NYC Pet Law waives no-pet clauses after 3 months open keeping; total deposits capped at 1 month's rent.",
+          "citation": "N.Y. Ins. Law § 3421 (2021); Gen. Oblig. Law § 7-108",
+          "url": "https://www.animallaw.info/statute/ny-breed-%C2%A7-3421-homeowners-liability-insurance-dogs",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "bsl": {
+          "status": "Preempts",
+          "summary": "Prohibits municipalities from regulating dangerous dogs in a manner specific to breed.",
+          "citation": "N.Y. Agric. & Mkts. Law § 107(5)",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "Yes",
+          "summary": "First state to ban non-therapeutic cat declawing statewide.",
+          "citation": "N.Y. Agric. & Mkts. Law § 381 (2019)",
+          "url": "https://newyork.public.law/laws/n.y._agriculture_&_markets_law_section_381",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        },
+        "retail": {
+          "status": "Yes",
+          "summary": "Puppy Mill Pipeline Act bans retail pet stores from selling dogs, cats, and rabbits statewide.",
+          "citation": "N.Y. Gen. Bus. Law § 753-f (S. 1130 / A. 4283, eff. Dec. 15, 2024)",
+          "url": "https://ag.ny.gov/press-release/2024/attorney-general-james-reminds-new-yorkers-selling-pets-retail-stores-will-be",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "telemedicine": {
+          "status": "Unclear",
+          "summary": "State veterinary practice act either lacks a statutory VCPR definition or does not specify whether the required exam may be conducted via telemedicine.",
+          "citation": "N.Y. Educ. Law Art. 135; NYSED Practice Guideline 5.11",
+          "url": "https://www.op.nysed.gov/professions/veterinarian/professional-practice",
+          "checked": "2027-01-01",
+          "verified": "Unclear"
+        },
+        "community_cats": {
+          "status": "No",
+          "summary": "No statewide community cat or TNR authorization statute identified; governed by local ordinances and general stray/cruelty laws.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/statutes/topic/cat-issues-or-feral-cats",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "spay_neuter": {
+          "status": "Yes",
+          "summary": "New York State Animal Population Control Program funded by dog license surcharges ($3 unaltered / $1 altered) and specialty plates, administered via ASPCA/state RFP.",
+          "citation": "N.Y. Agric. & Mkts. Law § 117-a",
+          "url": "https://newyork.public.law/laws/n.y._agriculture_&_markets_law_section_117-a",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        },
+        "insurance": {
+          "status": "No",
+          "summary": "No NAIC Pet Insurance Model Act adoption or pet-insurance-specific statutory activity.",
+          "citation": "None",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "OH": {
+      "name": "Ohio",
+      "laws": {
+        "housing": {
+          "status": "No",
+          "summary": "No statewide pet-inclusive housing statute identified; federal FHA/HUD elderly & disability rules apply.",
+          "citation": "None (federal 12 U.S.C. § 1701r-1 applies to federally assisted senior/disabled housing)",
+          "url": "https://www.animallaw.info/statutes/topic/landlord-or-tenant",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "bsl": {
+          "status": "No",
+          "summary": "No statewide BSL preemption and no statewide breed-specific ban; local governments may adopt breed-specific ordinances.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "No",
+          "summary": "No statewide ban on non-therapeutic cat declawing.",
+          "citation": "None",
+          "url": "https://aldf.org/project/laws-banning-cat-declawing/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "retail": {
+          "status": "Preempts",
+          "summary": "Enacted pet-store preemption in 2016 (SB 331), though Ohio home-rule litigation affected local enforcement.",
+          "citation": "Ohio Rev. Code § 956.23 (SB 331, 2016)",
+          "url": "https://codes.ohio.gov/ohio-revised-code/section-956.23",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        },
+        "telemedicine": {
+          "status": "Yes",
+          "summary": "Allows establishing a virtual VCPR via real-time telehealth (eff. Sept. 30, 2025) with informed consent and 3-year recordkeeping.",
+          "citation": "Ohio Rev. Code § 4741.041 (eff. Sept. 30, 2025)",
+          "url": "https://codes.ohio.gov/ohio-revised-code/section-4741.041",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        },
+        "community_cats": {
+          "status": "No",
+          "summary": "No statewide community cat or TNR authorization statute identified; governed by local ordinances and general stray/cruelty laws.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/statutes/topic/cat-issues-or-feral-cats",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "spay_neuter": {
+          "status": "Partial",
+          "summary": "Ohio Pet Fund specialty license plate funds spay/neuter grants to humane societies and clinics.",
+          "citation": "Ohio Rev. Code § 4503.551",
+          "url": "https://www.unitedspayalliance.org/faq/state-license-plate-programs/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "insurance": {
+          "status": "Yes",
+          "summary": "Adopted NAIC Pet Insurance Model Act in 2025.",
+          "citation": "Ohio Rev. Code §§ 3970.01 to 3970.08 (2025)",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "OK": {
+      "name": "Oklahoma",
+      "laws": {
+        "housing": {
+          "status": "No",
+          "summary": "No statewide pet-inclusive housing statute identified; federal FHA/HUD elderly & disability rules apply.",
+          "citation": "None (federal 12 U.S.C. § 1701r-1 applies to federally assisted senior/disabled housing)",
+          "url": "https://www.animallaw.info/statutes/topic/landlord-or-tenant",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "bsl": {
+          "status": "Preempts",
+          "summary": "Prohibits municipalities from regulating dangerous dogs in a manner specific to breed.",
+          "citation": "4 O.S. § 46(B)",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "No",
+          "summary": "No statewide ban on non-therapeutic cat declawing.",
+          "citation": "None",
+          "url": "https://aldf.org/project/laws-banning-cat-declawing/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "retail": {
+          "status": "No",
+          "summary": "No statewide retail pet sale ban and no targeted state preemption of local pet store bans.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-retail-pet-stores",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "telemedicine": {
+          "status": "Yes",
+          "summary": "Allows establishing a VCPR via two-way, real-time interactive communication (audio-only excluded).",
+          "citation": "59 O.S. § 698.2; OAC 775:10-10",
+          "url": "https://law.justia.com/codes/oklahoma/title-59/section-59-698-2/",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        },
+        "community_cats": {
+          "status": "No",
+          "summary": "No statewide community cat or TNR authorization statute identified; governed by local ordinances and general stray/cruelty laws.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/statutes/topic/cat-issues-or-feral-cats",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "spay_neuter": {
+          "status": "No",
+          "summary": "No dedicated statewide statutory spay/neuter funding program identified.",
+          "citation": "None",
+          "url": "https://www.unitedspayalliance.org/faq/state-license-plate-programs/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "insurance": {
+          "status": "No",
+          "summary": "No NAIC Pet Insurance Model Act adoption or pet-insurance-specific statutory activity.",
+          "citation": "None",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "OR": {
+      "name": "Oregon",
+      "laws": {
+        "housing": {
+          "status": "No",
+          "summary": "No statewide pet-inclusive housing statute identified; federal FHA/HUD elderly & disability rules apply.",
+          "citation": "None (federal 12 U.S.C. § 1701r-1 applies to federally assisted senior/disabled housing)",
+          "url": "https://www.animallaw.info/statutes/topic/landlord-or-tenant",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "bsl": {
+          "status": "No",
+          "summary": "No statewide BSL preemption and no statewide breed-specific ban; local governments may adopt breed-specific ordinances.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "No",
+          "summary": "No statewide ban on non-therapeutic cat declawing.",
+          "citation": "None",
+          "url": "https://aldf.org/project/laws-banning-cat-declawing/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "retail": {
+          "status": "Yes",
+          "summary": "Bans new retail pet stores from selling dogs or cats (eff. Sept. 2023) with 5-year phase-out for existing stores.",
+          "citation": "HB 2915 (2023)",
+          "url": "https://www.animallaw.info/article/overview-retail-pet-stores",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "telemedicine": {
+          "status": "No",
+          "summary": "In-person physical exam or timely premises visit required to establish VCPR; telemedicine permitted only after VCPR exists.",
+          "citation": "State Veterinary Practice Act (in-person VCPR rule)",
+          "url": "https://pawfectnotes.com/resources/telemedicine-vcpr-rules",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "community_cats": {
+          "status": "No",
+          "summary": "No statewide community cat or TNR authorization statute identified; governed by local ordinances and general stray/cruelty laws.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/statutes/topic/cat-issues-or-feral-cats",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "spay_neuter": {
+          "status": "No",
+          "summary": "No dedicated statewide statutory spay/neuter funding program identified.",
+          "citation": "None",
+          "url": "https://www.unitedspayalliance.org/faq/state-license-plate-programs/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "insurance": {
+          "status": "No",
+          "summary": "No NAIC Pet Insurance Model Act adoption or pet-insurance-specific statutory activity.",
+          "citation": "None",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "PA": {
+      "name": "Pennsylvania",
+      "laws": {
+        "housing": {
+          "status": "Partial",
+          "summary": "Bars insurers from cancelling an existing homeowners policy (in force 60+ days) solely due to dog breed; total deposits capped at 2 months' rent (year 1).",
+          "citation": "40 P.S. § 1171.5(a)(9); 68 P.S. § 250.511a",
+          "url": "https://patifyapp.com/en/content/detail/homeowners-insurance-canceled-dog-breed-list-2026",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "bsl": {
+          "status": "Preempts",
+          "summary": "Prohibits local ordinances from regulating dangerous dogs in a manner specific to breed.",
+          "citation": "3 P.S. § 459-507-A(c)",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "No",
+          "summary": "No statewide ban on non-therapeutic cat declawing.",
+          "citation": "None",
+          "url": "https://aldf.org/project/laws-banning-cat-declawing/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "retail": {
+          "status": "No",
+          "summary": "No statewide retail pet sale ban and no targeted state preemption of local pet store bans.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-retail-pet-stores",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "telemedicine": {
+          "status": "No",
+          "summary": "In-person physical exam or timely premises visit required under state practice act/board rules to establish VCPR; no virtual VCPR authorization.",
+          "citation": "63 P.S. § 485.3(15); 49 Pa. Code § 31.21",
+          "url": "https://www.fda.gov/animal-veterinary/development-approval-process/does-state-or-federal-vcpr-definition-apply-lawful-vfd-my-state",
+          "checked": "2027-01-01",
+          "verified": "Corrected"
+        },
+        "community_cats": {
+          "status": "No",
+          "summary": "No statewide community cat or TNR authorization statute identified; governed by local ordinances and general stray/cruelty laws.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/statutes/topic/cat-issues-or-feral-cats",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "spay_neuter": {
+          "status": "Partial",
+          "summary": "Specialty license plate / Animal Friend funding supports spay/neuter efforts; no dedicated pet-food or statewide voucher fund.",
+          "citation": "75 Pa.C.S. § 1355 (specialty plate)",
+          "url": "https://www.unitedspayalliance.org/faq/state-license-plate-programs/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "insurance": {
+          "status": "Yes",
+          "summary": "Adopted NAIC Pet Insurance Model Act in 2024.",
+          "citation": "40 P.S. §§ 4701 to 4711 (2024)",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "RI": {
+      "name": "Rhode Island",
+      "laws": {
+        "housing": {
+          "status": "No",
+          "summary": "No statewide pet-inclusive housing statute identified; federal FHA/HUD elderly & disability rules apply.",
+          "citation": "None (federal 12 U.S.C. § 1701r-1 applies to federally assisted senior/disabled housing)",
+          "url": "https://www.animallaw.info/statutes/topic/landlord-or-tenant",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "bsl": {
+          "status": "Preempts",
+          "summary": "Prohibits cities and towns from enacting breed-specific ordinances (statutory note on Bristol County subsection).",
+          "citation": "R.I. Gen. Laws § 4-13-43 (2013)",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "Yes",
+          "summary": "Prohibits non-therapeutic cat declawing statewide (enacted 2025).",
+          "citation": "R.I. Gen. Laws § 4-1-44 (P.L. 2025, Ch. 192)",
+          "url": "http://webserver.rilegislature.gov/PublicLaws/law25/law25192.htm",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        },
+        "retail": {
+          "status": "No",
+          "summary": "No statewide retail pet sale ban and no targeted state preemption of local pet store bans.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-retail-pet-stores",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "telemedicine": {
+          "status": "Yes",
+          "summary": "Enacted June 2026 law expressly allowing virtual VCPR via synchronous audiovisual electronic means.",
+          "citation": "R.I. Gen. Laws § 5-25-18 (2026 S 3180 / P.L. 2026 Ch. 393, enacted June 23, 2026)",
+          "url": "http://webserver.rilegislature.gov/PublicLaws/law26/law26393.htm",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        },
+        "community_cats": {
+          "status": "Partial",
+          "summary": "Cat Identification Program reduces holding period for unidentified impounded cats; no explicit statewide TNR caretaker immunity statute.",
+          "citation": "R.I. Gen. Laws §§ 4-22-1 to 10",
+          "url": "https://www.animallaw.info/statutes/topic/cat-issues-or-feral-cats",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "spay_neuter": {
+          "status": "No",
+          "summary": "No dedicated statewide statutory spay/neuter funding program identified.",
+          "citation": "None",
+          "url": "https://www.unitedspayalliance.org/faq/state-license-plate-programs/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "insurance": {
+          "status": "Yes",
+          "summary": "Adopted NAIC Pet Insurance Model Act in 2026.",
+          "citation": "R.I. Gen. Laws §§ 27-83-1 to 27-83-7 (2026)",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "SC": {
+      "name": "South Carolina",
+      "laws": {
+        "housing": {
+          "status": "No",
+          "summary": "No statewide pet-inclusive housing statute identified; federal FHA/HUD elderly & disability rules apply.",
+          "citation": "None (federal 12 U.S.C. § 1701r-1 applies to federally assisted senior/disabled housing)",
+          "url": "https://www.animallaw.info/statutes/topic/landlord-or-tenant",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "bsl": {
+          "status": "Preempts",
+          "summary": "States an animal is not a dangerous animal solely by virtue of its breed or species.",
+          "citation": "S.C. Code § 47-3-710",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "No",
+          "summary": "No statewide ban on non-therapeutic cat declawing.",
+          "citation": "None",
+          "url": "https://aldf.org/project/laws-banning-cat-declawing/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "retail": {
+          "status": "No",
+          "summary": "No statewide retail pet sale ban and no targeted state preemption of local pet store bans.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-retail-pet-stores",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "telemedicine": {
+          "status": "No",
+          "summary": "2026 telehealth law explicitly requires in-person physical exam or premises visit to establish VCPR; telemedicine may maintain it for 1 year.",
+          "citation": "S.C. Code §§ 40-69-20(19), 40-69-520 (2026 Act No. 102 / H. 3223)",
+          "url": "https://www.scstatehouse.gov/sess126_2025-2026/bills/3223.htm",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        },
+        "community_cats": {
+          "status": "No",
+          "summary": "No statewide community cat or TNR authorization statute identified; governed by local ordinances and general stray/cruelty laws.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/statutes/topic/cat-issues-or-feral-cats",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "spay_neuter": {
+          "status": "No",
+          "summary": "No dedicated statewide statutory spay/neuter funding program identified.",
+          "citation": "None",
+          "url": "https://www.unitedspayalliance.org/faq/state-license-plate-programs/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "insurance": {
+          "status": "No",
+          "summary": "No NAIC Pet Insurance Model Act adoption or pet-insurance-specific statutory activity.",
+          "citation": "None",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "SD": {
+      "name": "South Dakota",
+      "laws": {
+        "housing": {
+          "status": "No",
+          "summary": "No statewide pet-inclusive housing statute identified; federal FHA/HUD elderly & disability rules apply.",
+          "citation": "None (federal 12 U.S.C. § 1701r-1 applies to federally assisted senior/disabled housing)",
+          "url": "https://www.animallaw.info/statutes/topic/landlord-or-tenant",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "bsl": {
+          "status": "Preempts",
+          "summary": "Prohibits counties and municipalities from enacting breed-specific dog ordinances.",
+          "citation": "S.D. Codified Laws §§ 7-12-29, 9-29-12 (2014)",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "No",
+          "summary": "No statewide ban on non-therapeutic cat declawing.",
+          "citation": "None",
+          "url": "https://aldf.org/project/laws-banning-cat-declawing/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "retail": {
+          "status": "No",
+          "summary": "No statewide retail pet sale ban and no targeted state preemption of local pet store bans.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-retail-pet-stores",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "telemedicine": {
+          "status": "No",
+          "summary": "In-person physical exam or timely premises visit required under state practice act/board rules to establish VCPR; no virtual VCPR authorization.",
+          "citation": "S.D. Codified Laws §§ 39-18-34.1, 36-12-22",
+          "url": "https://www.fda.gov/animal-veterinary/development-approval-process/does-state-or-federal-vcpr-definition-apply-lawful-vfd-my-state",
+          "checked": "2027-01-01",
+          "verified": "Corrected"
+        },
+        "community_cats": {
+          "status": "No",
+          "summary": "No statewide community cat or TNR authorization statute identified; governed by local ordinances and general stray/cruelty laws.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/statutes/topic/cat-issues-or-feral-cats",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "spay_neuter": {
+          "status": "No",
+          "summary": "No dedicated statewide statutory spay/neuter funding program identified.",
+          "citation": "None",
+          "url": "https://www.unitedspayalliance.org/faq/state-license-plate-programs/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "insurance": {
+          "status": "No",
+          "summary": "No NAIC Pet Insurance Model Act adoption or pet-insurance-specific statutory activity.",
+          "citation": "None",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "TN": {
+      "name": "Tennessee",
+      "laws": {
+        "housing": {
+          "status": "No",
+          "summary": "No statewide pet-inclusive housing statute identified; federal FHA/HUD elderly & disability rules apply.",
+          "citation": "None (federal 12 U.S.C. § 1701r-1 applies to federally assisted senior/disabled housing)",
+          "url": "https://www.animallaw.info/statutes/topic/landlord-or-tenant",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "bsl": {
+          "status": "No",
+          "summary": "No statewide BSL preemption and no statewide breed-specific ban; local governments may adopt breed-specific ordinances.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "No",
+          "summary": "No statewide ban on non-therapeutic cat declawing.",
+          "citation": "None",
+          "url": "https://aldf.org/project/laws-banning-cat-declawing/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "retail": {
+          "status": "No",
+          "summary": "No statewide retail pet sale ban and no targeted state preemption of local pet store bans.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-retail-pet-stores",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "telemedicine": {
+          "status": "No",
+          "summary": "In-person physical exam or timely premises visit required to establish VCPR; telemedicine permitted only after VCPR exists.",
+          "citation": "State Veterinary Practice Act (in-person VCPR rule)",
+          "url": "https://pawfectnotes.com/resources/telemedicine-vcpr-rules",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "community_cats": {
+          "status": "No",
+          "summary": "No statewide community cat or TNR authorization statute identified; governed by local ordinances and general stray/cruelty laws.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/statutes/topic/cat-issues-or-feral-cats",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "spay_neuter": {
+          "status": "Partial",
+          "summary": "Animal Friendly specialty license plate funds Tennessee Animal Friendly Grants administered by Dept. of Agriculture.",
+          "citation": "Tenn. Code Ann. § 55-4-292",
+          "url": "https://www.unitedspayalliance.org/faq/state-license-plate-programs/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "insurance": {
+          "status": "Partial",
+          "summary": "Related activity: older statutory provisions on pet insurance; has not adopted NAIC Model Act.",
+          "citation": "Tenn. Code Ann. §§ 56-7-2101 to 56-7-2103 (2008)",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "TX": {
+      "name": "Texas",
+      "laws": {
+        "housing": {
+          "status": "No",
+          "summary": "No statewide pet-inclusive housing statute identified; federal FHA/HUD elderly & disability rules apply.",
+          "citation": "None (federal 12 U.S.C. § 1701r-1 applies to federally assisted senior/disabled housing)",
+          "url": "https://www.animallaw.info/statutes/topic/landlord-or-tenant",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "bsl": {
+          "status": "Preempts",
+          "summary": "Prohibits local governments from placing requirements or restrictions on dogs based on breed.",
+          "citation": "Tex. Health & Saf. Code § 822.047",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "No",
+          "summary": "No statewide ban on non-therapeutic cat declawing.",
+          "citation": "None",
+          "url": "https://aldf.org/project/laws-banning-cat-declawing/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "retail": {
+          "status": "No",
+          "summary": "No statewide retail pet sale ban and no targeted state preemption of local pet store bans.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-retail-pet-stores",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "telemedicine": {
+          "status": "No",
+          "summary": "In-person physical exam or timely premises visit required to establish VCPR; telemedicine permitted only after VCPR exists.",
+          "citation": "State Veterinary Practice Act (in-person VCPR rule)",
+          "url": "https://pawfectnotes.com/resources/telemedicine-vcpr-rules",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "community_cats": {
+          "status": "Partial",
+          "summary": "Exempts TNR/releasing agencies from certain adoption sterilization paperwork in specific contexts, but no comprehensive statewide community cat protection statute.",
+          "citation": "Tex. Health & Saf. Code Ch. 828",
+          "url": "https://www.animallaw.info/statutes/topic/spay-or-neuter",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "spay_neuter": {
+          "status": "Yes",
+          "summary": "Texas Spay and Neuter Program (TXSNP) launched by Texas DSHS with $13M two-year legislative appropriation (38 provider grants awarded in 2025–2026), plus specialty plates.",
+          "citation": "89th Leg. Reg. Sess., SB 1 (General Appropriations Act), Rider 32 (eff. Sept. 1, 2025); Tex. Transp. Code § 504.661",
+          "url": "https://www.dshs.texas.gov/spay-neuter",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        },
+        "insurance": {
+          "status": "Partial",
+          "summary": "Related activity: administrative rule classifies pet insurance as inland marine; has not adopted NAIC Model Act.",
+          "citation": "28 Tex. Admin. Code § 5.5008 (2023)",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "UT": {
+      "name": "Utah",
+      "laws": {
+        "housing": {
+          "status": "No",
+          "summary": "No statewide pet-inclusive housing statute identified; federal FHA/HUD elderly & disability rules apply.",
+          "citation": "None (federal 12 U.S.C. § 1701r-1 applies to federally assisted senior/disabled housing)",
+          "url": "https://www.animallaw.info/statutes/topic/landlord-or-tenant",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "bsl": {
+          "status": "Preempts",
+          "summary": "Prohibits municipalities and counties from adopting breed-specific dog ordinances.",
+          "citation": "Utah Code §§ 10-8-65, 17-50-336 (2014)",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "No",
+          "summary": "No statewide ban on non-therapeutic cat declawing.",
+          "citation": "None",
+          "url": "https://aldf.org/project/laws-banning-cat-declawing/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "retail": {
+          "status": "No",
+          "summary": "No statewide retail pet sale ban and no targeted state preemption of local pet store bans.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-retail-pet-stores",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "telemedicine": {
+          "status": "No",
+          "summary": "In-person physical exam or timely premises visit required to establish VCPR; telemedicine permitted only after VCPR exists.",
+          "citation": "Utah Code § 58-28-102 (bars VCPR solely by telephone/electronic means)",
+          "url": "https://pawfectnotes.com/resources/telemedicine-vcpr-rules",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "community_cats": {
+          "status": "Yes",
+          "summary": "Community Cat Act allows shelters to release cats prior to 5-day hold to TNR sponsors, exempts community cats from licensing and feeding bans, and clarifies caretakers do not assume custody/ownership.",
+          "citation": "Utah Code §§ 11-46-301 to 11-46-304",
+          "url": "https://www.animallaw.info/statute/ut-cats-chapter-46-animal-welfare-act-part-3-community-cat-act",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        },
+        "spay_neuter": {
+          "status": "Yes",
+          "summary": "Spay and Neuter Special Group License Plate and income tax check-off fund statewide spay/neuter grants.",
+          "citation": "Utah Code §§ 41-1a-422, 59-10-1310",
+          "url": "https://www.unitedspayalliance.org/faq/state-license-plate-programs/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "insurance": {
+          "status": "Partial",
+          "summary": "Related activity: includes pet insurance under producer license types; has not adopted NAIC Model Act.",
+          "citation": "Utah Code § 31A-23A-106 (2023)",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "VA": {
+      "name": "Virginia",
+      "laws": {
+        "housing": {
+          "status": "No",
+          "summary": "No statewide pet-inclusive housing statute identified; federal FHA/HUD elderly & disability rules apply.",
+          "citation": "None (federal 12 U.S.C. § 1701r-1 applies to federally assisted senior/disabled housing)",
+          "url": "https://www.animallaw.info/statutes/topic/landlord-or-tenant",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "bsl": {
+          "status": "Preempts",
+          "summary": "Prohibits local ordinances from finding a dog dangerous solely because of breed and bars breed-specific local regulations.",
+          "citation": "Va. Code §§ 3.2-6540, 3.2-6543",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "Yes",
+          "summary": "Prohibits cat declawing except when necessary for a therapeutic purpose.",
+          "citation": "Va. Code § 3.2-6570.2 (HB 1354, 2024)",
+          "url": "https://aldf.org/project/laws-banning-cat-declawing/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "retail": {
+          "status": "No",
+          "summary": "No statewide retail pet sale ban and no targeted state preemption of local pet store bans.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-retail-pet-stores",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "telemedicine": {
+          "status": "Yes",
+          "summary": "Allows establishing a VCPR electronically when veterinarian has sufficient knowledge for preliminary diagnosis and follow-up.",
+          "citation": "Va. Code §§ 54.1-3303, 54.1-3800; 18 VAC 150-20-172; Guidance Doc. 150-25",
+          "url": "https://pawfectnotes.com/resources/telemedicine-vcpr-rules",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "community_cats": {
+          "status": "Partial",
+          "summary": "Allows localities to adopt cat licensing/control ordinances and shelter sterilization rules; no comprehensive statewide TNR immunity statute.",
+          "citation": "Va. Code §§ 3.2-6524, 3.2-6543",
+          "url": "https://www.animallaw.info/statutes/topic/cat-issues-or-feral-cats",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "spay_neuter": {
+          "status": "Yes",
+          "summary": "Virginia Spay and Neuter Fund funded by specialty 'Animal Friendly' license plates and voluntary tax check-off, distributed to localities.",
+          "citation": "Va. Code §§ 3.2-6534, 46.2-749.2:7",
+          "url": "https://www.unitedspayalliance.org/faq/state-license-plate-programs/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "insurance": {
+          "status": "No",
+          "summary": "No NAIC Pet Insurance Model Act adoption or pet-insurance-specific statutory activity.",
+          "citation": "None",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "VT": {
+      "name": "Vermont",
+      "laws": {
+        "housing": {
+          "status": "No",
+          "summary": "No statewide pet-inclusive housing statute identified; federal FHA/HUD elderly & disability rules apply.",
+          "citation": "None (federal 12 U.S.C. § 1701r-1 applies to federally assisted senior/disabled housing)",
+          "url": "https://www.animallaw.info/statutes/topic/landlord-or-tenant",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "bsl": {
+          "status": "No",
+          "summary": "No statewide BSL preemption and no statewide breed-specific ban; local governments may adopt breed-specific ordinances.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "No",
+          "summary": "No statewide ban on non-therapeutic cat declawing.",
+          "citation": "None",
+          "url": "https://aldf.org/project/laws-banning-cat-declawing/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "retail": {
+          "status": "Yes",
+          "summary": "Prohibits pet shops from offering dogs, cats, or wolf-hybrids for sale.",
+          "citation": "20 V.S.A. § 3931 (S. 301, eff. July 1, 2024)",
+          "url": "https://legislature.vermont.gov/statutes/section/20/194/03931",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        },
+        "telemedicine": {
+          "status": "Yes",
+          "summary": "Allows establishing a VCPR via telemedicine with informed consent meeting standard of care.",
+          "citation": "26 V.S.A. §§ 2401, 2433; Board Rule 3.7 (Act 112, 2024)",
+          "url": "https://pawfectnotes.com/resources/telemedicine-vcpr-rules",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "community_cats": {
+          "status": "No",
+          "summary": "No statewide community cat or TNR authorization statute identified; governed by local ordinances and general stray/cruelty laws.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/statutes/topic/cat-issues-or-feral-cats",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "spay_neuter": {
+          "status": "Yes",
+          "summary": "Vermont Spay Neuter Incentive Program (VSNIP) funded by $4 dog license surcharge, administered by Dept. for Children and Families.",
+          "citation": "20 V.S.A. §§ 3581a, 3815",
+          "url": "https://outside.vermont.gov/dept/DCF/Shared%20Documents/Benefits/VSNIP-App.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        },
+        "insurance": {
+          "status": "Yes",
+          "summary": "Adopted NAIC Pet Insurance Model Act in 2024 (eff. 2025).",
+          "citation": "8 V.S.A. §§ 7151 to 7159 (2024/2025)",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "WA": {
+      "name": "Washington",
+      "laws": {
+        "housing": {
+          "status": "No",
+          "summary": "No statewide pet-inclusive housing statute identified; federal FHA/HUD elderly & disability rules apply.",
+          "citation": "None (federal 12 U.S.C. § 1701r-1 applies to federally assisted senior/disabled housing)",
+          "url": "https://www.animallaw.info/statutes/topic/landlord-or-tenant",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "bsl": {
+          "status": "Preempts",
+          "summary": "Prohibits cities and counties from banning specific dog breeds unless providing a Canine Good Citizen exemption.",
+          "citation": "RCW 16.08.110 (2019, eff. 2020)",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "No",
+          "summary": "No statewide ban on non-therapeutic cat declawing.",
+          "citation": "None",
+          "url": "https://aldf.org/project/laws-banning-cat-declawing/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "retail": {
+          "status": "Yes",
+          "summary": "Bans retail pet stores from selling dogs or cats, grandfathering pre-July 2021 stores under strict disclosure/sourcing rules.",
+          "citation": "RCW 16.52.360 (2021 c. 76; amended 2023 c. 208)",
+          "url": "https://www.animallaw.info/article/overview-retail-pet-stores",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "telemedicine": {
+          "status": "Partial",
+          "summary": "2026 HB 2247 allows virtual VCPR in limited circumstances (substantial barriers to in-person care or urgent condition); rulemaking underway.",
+          "citation": "ESHB 2247 (Laws of 2026, ch. 202; amending RCW 18.92.015)",
+          "url": "https://doh.wa.gov/licenses-permits-and-certificates/professions-new-renew-or-update/veterinarian/veterinary-client-patient-relationship-vcpr",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        },
+        "community_cats": {
+          "status": "No",
+          "summary": "No statewide community cat or TNR authorization statute identified; governed by local ordinances and general stray/cruelty laws.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/statutes/topic/cat-issues-or-feral-cats",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "spay_neuter": {
+          "status": "Partial",
+          "summary": "We Love Our Pets specialty license plate funds Washington Federation of Animal Care and Control Agencies spay/neuter grants.",
+          "citation": "RCW 46.18.200",
+          "url": "https://www.unitedspayalliance.org/faq/state-license-plate-programs/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "insurance": {
+          "status": "Yes",
+          "summary": "Adopted NAIC Pet Insurance Model Act in 2023 (eff. 2024).",
+          "citation": "RCW 48.205.010 to 48.205.080 (2023/2024)",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "WI": {
+      "name": "Wisconsin",
+      "laws": {
+        "housing": {
+          "status": "No",
+          "summary": "No statewide pet-inclusive housing statute identified; federal FHA/HUD elderly & disability rules apply.",
+          "citation": "None (federal 12 U.S.C. § 1701r-1 applies to federally assisted senior/disabled housing)",
+          "url": "https://www.animallaw.info/statutes/topic/landlord-or-tenant",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "bsl": {
+          "status": "No",
+          "summary": "No statewide BSL preemption and no statewide breed-specific ban; local governments may adopt breed-specific ordinances.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "No",
+          "summary": "No statewide ban on non-therapeutic cat declawing.",
+          "citation": "None",
+          "url": "https://aldf.org/project/laws-banning-cat-declawing/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "retail": {
+          "status": "No",
+          "summary": "No statewide retail pet sale ban and no targeted state preemption of local pet store bans.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-retail-pet-stores",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "telemedicine": {
+          "status": "No",
+          "summary": "In-person physical exam or timely premises visit required to establish VCPR; telemedicine permitted only after VCPR exists.",
+          "citation": "State Veterinary Practice Act (in-person VCPR rule)",
+          "url": "https://pawfectnotes.com/resources/telemedicine-vcpr-rules",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "community_cats": {
+          "status": "No",
+          "summary": "No statewide community cat or TNR authorization statute identified; governed by local ordinances and general stray/cruelty laws.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/statutes/topic/cat-issues-or-feral-cats",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "spay_neuter": {
+          "status": "No",
+          "summary": "No dedicated statewide statutory spay/neuter funding program identified.",
+          "citation": "None",
+          "url": "https://www.unitedspayalliance.org/faq/state-license-plate-programs/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "insurance": {
+          "status": "No",
+          "summary": "No NAIC Pet Insurance Model Act adoption or pet-insurance-specific statutory activity.",
+          "citation": "None",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "WV": {
+      "name": "West Virginia",
+      "laws": {
+        "housing": {
+          "status": "No",
+          "summary": "No statewide pet-inclusive housing statute identified; federal FHA/HUD elderly & disability rules apply.",
+          "citation": "None (federal 12 U.S.C. § 1701r-1 applies to federally assisted senior/disabled housing)",
+          "url": "https://www.animallaw.info/statutes/topic/landlord-or-tenant",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "bsl": {
+          "status": "No",
+          "summary": "No statewide BSL preemption and no statewide breed-specific ban; local governments may adopt breed-specific ordinances.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "No",
+          "summary": "No statewide ban on non-therapeutic cat declawing.",
+          "citation": "None",
+          "url": "https://aldf.org/project/laws-banning-cat-declawing/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "retail": {
+          "status": "No",
+          "summary": "No statewide retail pet sale ban and no targeted state preemption of local pet store bans.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-retail-pet-stores",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "telemedicine": {
+          "status": "No",
+          "summary": "In-person physical exam or timely premises visit required to establish VCPR; telemedicine permitted only after VCPR exists.",
+          "citation": "State Veterinary Practice Act (in-person VCPR rule)",
+          "url": "https://pawfectnotes.com/resources/telemedicine-vcpr-rules",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "community_cats": {
+          "status": "No",
+          "summary": "No statewide community cat or TNR authorization statute identified; governed by local ordinances and general stray/cruelty laws.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/statutes/topic/cat-issues-or-feral-cats",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "spay_neuter": {
+          "status": "Yes",
+          "summary": "West Virginia Spay Neuter Assistance Program funded by commercial pet food registration fee.",
+          "citation": "W. Va. Code §§ 19-20B-1 to 19-20B-5",
+          "url": "https://code.wvlegislature.gov/pdf/19-20B/",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        },
+        "insurance": {
+          "status": "No",
+          "summary": "No NAIC Pet Insurance Model Act adoption or pet-insurance-specific statutory activity.",
+          "citation": "None",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    },
+    "WY": {
+      "name": "Wyoming",
+      "laws": {
+        "housing": {
+          "status": "No",
+          "summary": "No statewide pet-inclusive housing statute identified; federal FHA/HUD elderly & disability rules apply.",
+          "citation": "None (federal 12 U.S.C. § 1701r-1 applies to federally assisted senior/disabled housing)",
+          "url": "https://www.animallaw.info/statutes/topic/landlord-or-tenant",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "bsl": {
+          "status": "No",
+          "summary": "No statewide BSL preemption and no statewide breed-specific ban; local governments may adopt breed-specific ordinances.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-states-prohibit-bsl",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "declaw": {
+          "status": "No",
+          "summary": "No statewide ban on non-therapeutic cat declawing.",
+          "citation": "None",
+          "url": "https://aldf.org/project/laws-banning-cat-declawing/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "retail": {
+          "status": "No",
+          "summary": "No statewide retail pet sale ban and no targeted state preemption of local pet store bans.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/article/overview-retail-pet-stores",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "telemedicine": {
+          "status": "No",
+          "summary": "In-person physical exam or timely premises visit required under state practice act/board rules to establish VCPR; no virtual VCPR authorization.",
+          "citation": "Wyo. Admin. Code 024-251-004 Ch. 9 § 3",
+          "url": "https://www.fda.gov/animal-veterinary/development-approval-process/does-state-or-federal-vcpr-definition-apply-lawful-vfd-my-state",
+          "checked": "2027-01-01",
+          "verified": "Corrected"
+        },
+        "community_cats": {
+          "status": "No",
+          "summary": "No statewide community cat or TNR authorization statute identified; governed by local ordinances and general stray/cruelty laws.",
+          "citation": "None",
+          "url": "https://www.animallaw.info/statutes/topic/cat-issues-or-feral-cats",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "spay_neuter": {
+          "status": "No",
+          "summary": "No dedicated statewide statutory spay/neuter funding program identified.",
+          "citation": "None",
+          "url": "https://www.unitedspayalliance.org/faq/state-license-plate-programs/",
+          "checked": "2027-01-01",
+          "verified": "Verified-secondary"
+        },
+        "insurance": {
+          "status": "No",
+          "summary": "No NAIC Pet Insurance Model Act adoption or pet-insurance-specific statutory activity.",
+          "citation": "None",
+          "url": "https://content.naic.org/sites/default/files/model-law-state-page-633_1.pdf",
+          "checked": "2027-01-01",
+          "verified": "Verified-primary"
+        }
+      }
+    }
+  }
+}

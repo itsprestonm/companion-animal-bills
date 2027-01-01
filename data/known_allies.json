@@ -1,0 +1,4 @@
+{
+  "_comment": "Known allies placeholder. Store contacts that should remain private in the encrypted payload (config.referenceData.knownAllies). Entry format: {\"state\":\"MN\",\"topic\":\"Cat Declawing\",\"people\":[{\"name\":\"\",\"organization\":\"\",\"url\":\"\"}]}. Use * for any state or any topic.",
+  "entries": []
+}

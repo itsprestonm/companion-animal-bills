@@ -1,0 +1,208 @@
+{
+  "_comment": "Maps tracker topics to the 50-state law landscape and the polling bank. An empty issues list means the topic as a whole has no landscape issue; keyword rules can still match individual bills by title and summary. Polling topics are ordered by preference.",
+  "topics": {
+    "Pet-Inclusive Housing": {
+      "issues": [
+        "housing"
+      ],
+      "polls": [
+        "Pet-Inclusive Housing & Pet Fees"
+      ]
+    },
+    "Vet Access to Care": {
+      "issues": [
+        "telemedicine"
+      ],
+      "polls": [
+        "Veterinary Care Access & Affordability"
+      ],
+      "note": "Maps to Vet Telemedicine / VCPR only when the bill's title or summary addresses telemedicine or the veterinarian-client-patient relationship.",
+      "issues_require_keyword": true
+    },
+    "Spay/Neuter": {
+      "issues": [
+        "spay_neuter"
+      ],
+      "polls": [
+        "Spay / Neuter"
+      ]
+    },
+    "Community Cats": {
+      "issues": [
+        "community_cats"
+      ],
+      "polls": [
+        "Community Cats / TNR"
+      ]
+    },
+    "Cat Declawing": {
+      "issues": [
+        "declaw"
+      ],
+      "polls": [
+        "Cat Declawing"
+      ]
+    },
+    "BSL / Breed Laws": {
+      "issues": [
+        "bsl"
+      ],
+      "polls": [
+        "Breed-Specific Legislation (BSL)"
+      ]
+    },
+    "Dog Bite & Dangerous Dog": {
+      "issues": [],
+      "polls": [],
+      "note": "No landscape issue covers dangerous-dog or dog-bite law generally. Bills mentioning breeds match BSL by keyword."
+    },
+    "Companion Animals": {
+      "issues": [],
+      "polls": [],
+      "note": "General topic; individual bills are matched by keyword."
+    },
+    "State Animal Agencies": {
+      "issues": [],
+      "polls": [],
+      "note": "No landscape issue covers state animal agencies."
+    },
+    "Misc": {
+      "issues": [],
+      "polls": [],
+      "note": "General topic; individual bills are matched by keyword."
+    },
+    "Retail Pet Sales": {
+      "issues": [
+        "retail"
+      ],
+      "polls": [
+        "Retail Pet Sales / Puppy Mills"
+      ]
+    },
+    "Pet Insurance": {
+      "issues": [
+        "insurance"
+      ],
+      "polls": [
+        "Pet Insurance"
+      ]
+    },
+    "Veterinary Telemedicine": {
+      "issues": [
+        "telemedicine"
+      ],
+      "polls": [
+        "Veterinary Telemedicine / VCPR"
+      ]
+    }
+  },
+  "rules": [
+    {
+      "id": "declaw",
+      "issues": [
+        "declaw"
+      ],
+      "polls": [
+        "Cat Declawing"
+      ],
+      "pattern": "\\bde-?claw(?:ing|ed)?\\b|\\bonych\\w*|\\bclaws?\\s+from\\s+cats\\b|\\bcat\\s+claw|\\bremoval\\s+of\\s+(?:cats?.{0,12})?claws\\b"
+    },
+    {
+      "id": "housing",
+      "issues": [
+        "housing"
+      ],
+      "polls": [
+        "Pet-Inclusive Housing & Pet Fees"
+      ],
+      "pattern": "\\bpet[- ]inclusive\\b|\\bpet[- ]friendly\\s+housing\\b|\\bpet\\s+(?:deposits?|rent|fees?)\\b|\\blandlords?\\b|\\bresidential\\s+rental|\\brental\\s+(?:property|properties|housing|units?)\\b|\\b(?:pets?|animals?)\\s+in\\s+(?:rental\\s+)?housing\\b|\\bhousing\\s+people\\s+and\\s+animals\\b|\\bco[- ]shelter\\w*"
+    },
+    {
+      "id": "bsl",
+      "issues": [
+        "bsl"
+      ],
+      "polls": [
+        "Breed-Specific Legislation (BSL)"
+      ],
+      "pattern": "\\bbreed[- ]specific\\b|\\bbreed\\s+(?:bans?|restrictions?|laws?|discrimination)\\b|\\b(?:ban|banning|prohibit\\w*)\\s+(?:certain\\s+|specific\\s+)?breeds\\b|\\bpit\\s?bulls?\\b|\\bbreed\\s+of\\s+(?:any\\s+|a\\s+)?dog\\b|\\bBSL\\b"
+    },
+    {
+      "id": "retail",
+      "issues": [
+        "retail"
+      ],
+      "polls": [
+        "Retail Pet Sales / Puppy Mills"
+      ],
+      "pattern": "\\bpet\\s+(?:stores?|shops?)\\b|\\bretail\\s+(?:pet\\s+)?sales?\\b|\\bpuppy\\s+mills?\\b"
+    },
+    {
+      "id": "telemedicine",
+      "issues": [
+        "telemedicine"
+      ],
+      "polls": [
+        "Veterinary Telemedicine / VCPR"
+      ],
+      "pattern": "\\btele(?:medicine|health|triage|veterinary)\\w*|\\bVCPR\\b|\\bveterinar\\w*[- ]client[- ]patient\\b|\\bvirtual\\s+(?:veterinary|exams?|examinations?)\\b"
+    },
+    {
+      "id": "community_cats",
+      "issues": [
+        "community_cats"
+      ],
+      "polls": [
+        "Community Cats / TNR"
+      ],
+      "pattern": "\\bcommunity\\s+cats?\\b|\\bferal\\s+cats?\\b|\\btrap[- ]neuter|\\bTN(?:R|VR)\\b|\\bfree[- ]roaming\\s+cats?\\b"
+    },
+    {
+      "id": "spay_neuter",
+      "issues": [
+        "spay_neuter"
+      ],
+      "polls": [
+        "Spay / Neuter"
+      ],
+      "pattern": "\\bspay(?:s|ed|ing)?\\b|\\bneuter(?:s|ed|ing)?\\b|\\bsteriliz(?:e|ed|es|ing|ation)\\b"
+    },
+    {
+      "id": "insurance",
+      "issues": [
+        "insurance"
+      ],
+      "polls": [
+        "Pet Insurance"
+      ],
+      "pattern": "\\bpet\\s+insurance\\b|\\binsur\\w*\\s+(?:for\\s+)?(?:dogs|cats|pets|companion\\s+animals)\\b"
+    },
+    {
+      "id": "cruelty",
+      "issues": [],
+      "polls": [
+        "Animal Cruelty Laws & Voter Accountability"
+      ],
+      "pattern": "\\bcruelty\\b|\\banimal\\s+(?:abuse|neglect|torture)\\b|\\babus(?:e|ing)\\s+(?:of\\s+)?animals\\b|\\bdog\\s?fighting\\b|\\banimal\\s+fighting\\b"
+    },
+    {
+      "id": "shelter",
+      "issues": [],
+      "polls": [
+        "Shelter Standards / No-Kill"
+      ],
+      "pattern": "\\banimal\\s+shelters?\\b|\\bshelter\\s+standards\\b|\\bno[- ]kill\\b|\\bgas\\s+chambers?\\b"
+    }
+  ],
+  "issue_polls": {
+    "housing": "Pet-Inclusive Housing & Pet Fees",
+    "bsl": "Breed-Specific Legislation (BSL)",
+    "declaw": "Cat Declawing",
+    "retail": "Retail Pet Sales / Puppy Mills",
+    "telemedicine": "Veterinary Telemedicine / VCPR",
+    "community_cats": "Community Cats / TNR",
+    "spay_neuter": "Spay / Neuter",
+    "insurance": "Pet Insurance"
+  },
+  "general_poll": "General / Voter Care & Ownership"
+}
