@@ -28,6 +28,7 @@
 
   var data = null;
   var news = null;
+  var bulkMode = false, bulkSelected = {};
   var syncWebhookUrl = "";
   var syncToken = "";
   var sheetUrl = DEFAULT_SHEET_URL;
@@ -2871,8 +2872,7 @@
     );
 
     // Global click handlers for Brief, Snooze, Compare, Sponsor Profile, Snoozed chip
-    var bulkMode = false, bulkSelected = {};
-    function updateBulkBar() {
+        function updateBulkBar() {
       var bar = document.getElementById("bulk-action-bar");
       var cnt = Object.keys(bulkSelected).filter(function (k) { return bulkSelected[k]; }).length;
       if (bar) bar.hidden = !bulkMode || cnt === 0;
