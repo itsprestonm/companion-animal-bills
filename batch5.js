@@ -721,15 +721,15 @@
   function exportRows() {
     var c = ctx();
     return bills().map(function (b) {
-      var rec = c && c.getRecord ? (c.getRecord(b.id) || {}) : {};
+      var rec = c && c.getExportFields ? c.getExportFields(b) : {};
       var cb = bc(b.id);
       return {
         bill_id: b.id, state: b.jurisdiction || "", bill: b.number || "", companion_bills: companions(b).join("; "),
         title: b.title || "", topic: b.issue || "", stage: b.stage || "", status: b.status || "",
         last_action: b.last_action || "", last_action_date: b.last_action_date || "", filed_date: b.filed_date || "",
         official_url: b.official_url || "",
-        triage: c && c.triageLabel ? c.triageLabel(triage(b)) : triage(b),
-        position: rec.position || "", notes: rec.notes || (c && c.getNotes ? c.getNotes(b.id) : ""),
+        triage: c && c.triageLabel ? c.triageLabel(rec.triage) : (rec.triage || "inbox"),
+        position: rec.position || "", notes: rec.notes || "",
         tags: rec.tags || "", follow_up: rec.followup || "", partners: rec.partners || "", opponents: rec.opponents || "",
         discuss_monday: rec.discussMonday ? "Yes" : "", important: rec.important ? "Yes" : "", snoozed_until: rec.snoozed || "",
         progress: (cb.progress && cb.progress.label) || "",
@@ -740,7 +740,33 @@
     });
   }
   function csvCell(v) { var s = String(v == null ? "" : v); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+  var exportChain = Promise.resolve();
+  var exportsQueued = 0;
   function exportAll(kind) {
+    var c = ctx();
+    if (!c || !c.getData()) return;
+    exportsQueued++;
+    var syncPromise = c.prepareExport();
+    syncPromise.catch(function () {});
+    exportChain = exportChain.then(async function () {
+      try {
+        if (exportsQueued && c.toast) c.toast("Syncing before export…");
+        var status = await syncPromise;
+        if (!document.getElementById("b5-export-csv") || !c.getData()) return;
+        if (!status.synced && !status.local) {
+          c.toast(status.timeout ? "Sheet sync timed out; export cancelled. Try again once synced." : "Could not sync with the Google Sheet; export cancelled. Try again once synced.");
+          return;
+        }
+        writeExport(kind, status);
+      } catch (err) {
+        if (c.toast) c.toast("Export failed: " + String(err && err.message || err));
+      } finally {
+        exportsQueued--;
+      }
+    });
+    return exportChain;
+  }
+  function writeExport(kind, status) {
     var rows = exportRows();
     var stamp = todayIso();
     if (kind === "csv") {
@@ -750,7 +776,7 @@
     } else {
       var c = ctx();
       var backup = { exported_at: new Date().toISOString(), source: "National Companion Animal Bill Action Tracker", bills: rows,
-        saved_views: savedViews(), command_center_layout: loadLayout(), news_state: c && c.getNewsStore ? c.getNewsStore() : undefined };
+        saved_views: savedViews(), command_center_layout: loadLayout(), synced_at: c && c.getSyncedAt ? c.getSyncedAt() : "", news_state: c && c.getNewsStore ? c.getNewsStore() : undefined };
       download("companion-animal-bills-backup-" + stamp + ".json", JSON.stringify(backup, null, 2), "application/json");
     }
     if (ctx() && ctx().toast) ctx().toast("Export downloaded");

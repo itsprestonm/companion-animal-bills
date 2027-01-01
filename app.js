@@ -156,7 +156,12 @@
       important: !!r.important,
       notes: notes,
       notesAt: r.notesAt || "",
-      position: normalizePosition(r.position)
+      position: normalizePosition(r.position),
+      tags: String(r.tags || ""),
+      followup: String(r.followup || ""),
+      partners: String(r.partners || ""),
+      opponents: String(r.opponents || ""),
+      snoozed: String(r.snoozed || "")
     };
   }
   function normalizeNewsRec(articleId, r) {
@@ -356,6 +361,15 @@
         if (lp) ensureBillRec(id).position = normalizePosition(lp);
       });
     }
+    ["tags", "followup", "partners", "opponents", "snoozed"].forEach(function (field) {
+      Object.keys(remote.bills || {}).forEach(function (id) {
+        var rr = remote.bills[id];
+        var lp = localBillsBefore[id];
+        if (rr && typeof rr === "object" && rr[field] === undefined && lp && lp[field] && store.bills[id]) {
+          store.bills[id][field] = lp[field];
+        }
+      });
+    });
     store.news = merge(remote.news, store.news, "news:", normalizeNewsRec);
     store.syncedAt = remote.syncedAt || nowCT();
     loadPending().forEach(function (p) { applyOpLocally(p); });
@@ -2546,6 +2560,7 @@
   }
 
 
+  var exportSyncPromise = null;
   window.TrackerBatch5Ctx = {
     getData: function () { return data; },
     getNews: function () { return news; },
@@ -2555,6 +2570,52 @@
     getPosition: function (b) { return getPosition(b); },
     getNotes: function (id) { return getBillNotes(id); },
     getRecord: function (id) { return store.bills[id] || {}; },
+    getExportFields: function (b) {
+      var rec = store.bills[b.id] || {};
+      var notes = getBillNotes(b.id);
+      Object.keys(noteTimers).forEach(function (k) {
+        var el = noteTimers[k] && noteTimers[k].el;
+        if (el && el.dataset.notesKind === "bill" && el.dataset.notesId === b.id) notes = el.value;
+      });
+      return {
+        triage: getTriage(b),
+        position: getPosition(b),
+        notes: notes,
+        tags: getBillTags(b.id),
+        followup: getBillFollowup(b.id),
+        partners: getBillPartners(b.id),
+        opponents: getBillOpponents(b.id),
+        discussMonday: isDiscussMonday(b),
+        important: isFlagged(b),
+        snoozed: rec.snoozed || getSnoozeToken(b) || ""
+      };
+    },
+    prepareExport: function () {
+      if (!exportSyncPromise) {
+        exportSyncPromise = (async function () {
+      if (!getActiveSyncUrl()) return { synced: false, local: true };
+      var timer;
+      var timeout = new Promise(function (resolve) { timer = setTimeout(function () { resolve("timeout"); }, 20000); });
+      try {
+        var sync = (async function () {
+          await syncChain.catch(function () {});
+          await pullFromGoogle(true);
+          await syncChain.catch(function () {});
+        })();
+        var result = await Promise.race([sync, timeout]);
+        var badge = document.getElementById("sync-status-text");
+        return { synced: result !== "timeout" && !!badge && badge.textContent === "Synced", timeout: result === "timeout" };
+      } catch (e) {
+        return { synced: false };
+      } finally {
+        clearTimeout(timer);
+      }
+
+        })().then(function (res) { exportSyncPromise = null; return res; }, function (err) { exportSyncPromise = null; throw err; });
+      }
+      return exportSyncPromise;
+    },
+    getSyncedAt: function () { return store.syncedAt || ""; },
     todayCT: function () { return todayCT(); },
     readableDate: function (d) { return readableDate(d); },
     toast: function (m) { toast(m); },
