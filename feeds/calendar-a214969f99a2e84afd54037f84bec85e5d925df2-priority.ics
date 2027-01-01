@@ -25,7 +25,7 @@ END:STANDARD
 END:VTIMEZONE
 BEGIN:VEVENT
 UID:convene-f1348d9a94b455f9@companion-animal-bills.local
-DTSTAMP:20270101T124731Z
+DTSTAMP:20270101T201240Z
 DTSTART;VALUE=DATE:20270111
 DTEND;VALUE=DATE:20270112
 SUMMARY:Arkansas — 2027 Legislative Session Convenes
@@ -35,7 +35,7 @@ URL:https://www.multistate.us/resources/2027-legislative-session-dates
 END:VEVENT
 BEGIN:VEVENT
 UID:adjourn-0b3b0967c5f38fca@companion-animal-bills.local
-DTSTAMP:20270101T124731Z
+DTSTAMP:20270101T201240Z
 DTSTART;VALUE=DATE:20270428
 DTEND;VALUE=DATE:20270429
 SUMMARY:Arkansas — 2027 Session Adjournment Target
@@ -45,7 +45,7 @@ URL:https://www.multistate.us/resources/2027-legislative-session-dates
 END:VEVENT
 BEGIN:VEVENT
 UID:convene-816d985a7dac78d2@companion-animal-bills.local
-DTSTAMP:20270101T124731Z
+DTSTAMP:20270101T201240Z
 DTSTART;VALUE=DATE:20270111
 DTEND;VALUE=DATE:20270112
 SUMMARY:Indiana — 2027 Legislative Session Convenes
@@ -56,7 +56,7 @@ URL:https://www.multistate.us/resources/2027-legislative-session-dates
 END:VEVENT
 BEGIN:VEVENT
 UID:adjourn-884d12f265d2d77d@companion-animal-bills.local
-DTSTAMP:20270101T124731Z
+DTSTAMP:20270101T201240Z
 DTSTART;VALUE=DATE:20270429
 DTEND;VALUE=DATE:20270430
 SUMMARY:Indiana — 2027 Session Adjournment Target
@@ -67,7 +67,7 @@ URL:https://www.multistate.us/resources/2027-legislative-session-dates
 END:VEVENT
 BEGIN:VEVENT
 UID:convene-5625cdfb00624df9@companion-animal-bills.local
-DTSTAMP:20270101T124731Z
+DTSTAMP:20270101T201240Z
 DTSTART;VALUE=DATE:20270106
 DTEND;VALUE=DATE:20270107
 SUMMARY:Missouri — 2027 Legislative Session Convenes
@@ -77,7 +77,7 @@ URL:https://www.multistate.us/resources/2027-legislative-session-dates
 END:VEVENT
 BEGIN:VEVENT
 UID:adjourn-0b95876237c81bad@companion-animal-bills.local
-DTSTAMP:20270101T124731Z
+DTSTAMP:20270101T201240Z
 DTSTART;VALUE=DATE:20270514
 DTEND;VALUE=DATE:20270515
 SUMMARY:Missouri — 2027 Session Adjournment Target
@@ -87,7 +87,7 @@ URL:https://www.multistate.us/resources/2027-legislative-session-dates
 END:VEVENT
 BEGIN:VEVENT
 UID:convene-cd3b5a871e3f6eb8@companion-animal-bills.local
-DTSTAMP:20270101T124731Z
+DTSTAMP:20270101T201240Z
 DTSTART;VALUE=DATE:20270104
 DTEND;VALUE=DATE:20270105
 SUMMARY:Montana — 2027 Legislative Session Convenes
@@ -97,7 +97,7 @@ URL:https://www.multistate.us/resources/2027-legislative-session-dates
 END:VEVENT
 BEGIN:VEVENT
 UID:adjourn-4b659958b1741040@companion-animal-bills.local
-DTSTAMP:20270101T124731Z
+DTSTAMP:20270101T201240Z
 DTSTART;VALUE=DATE:20270430
 DTEND;VALUE=DATE:20270501
 SUMMARY:Montana — 2027 Session Adjournment Target
@@ -107,7 +107,7 @@ URL:https://www.multistate.us/resources/2027-legislative-session-dates
 END:VEVENT
 BEGIN:VEVENT
 UID:convene-191646320a931dac@companion-animal-bills.local
-DTSTAMP:20270101T124731Z
+DTSTAMP:20270101T201240Z
 DTSTART;VALUE=DATE:20270106
 DTEND;VALUE=DATE:20270107
 SUMMARY:New Hampshire — 2027 Legislative Session Convenes
@@ -117,7 +117,7 @@ URL:https://www.multistate.us/resources/2027-legislative-session-dates
 END:VEVENT
 BEGIN:VEVENT
 UID:hintro-e03d8a74242c3a14@companion-animal-bills.local
-DTSTAMP:20270101T124731Z
+DTSTAMP:20270101T201240Z
 DTSTART;VALUE=DATE:20270115
 DTEND;VALUE=DATE:20270116
 SUMMARY:New Hampshire — House Bill Intro Deadline
@@ -127,7 +127,7 @@ URL:https://www.multistate.us/resources/2027-legislative-session-dates
 END:VEVENT
 BEGIN:VEVENT
 UID:adjourn-1ffbbbe72f26249c@companion-animal-bills.local
-DTSTAMP:20270101T124731Z
+DTSTAMP:20270101T201240Z
 DTSTART;VALUE=DATE:20270630
 DTEND;VALUE=DATE:20270701
 SUMMARY:New Hampshire — 2027 Session Adjournment Target
@@ -137,7 +137,7 @@ URL:https://www.multistate.us/resources/2027-legislative-session-dates
 END:VEVENT
 BEGIN:VEVENT
 UID:convene-19b18a88253b8191@companion-animal-bills.local
-DTSTAMP:20270101T124731Z
+DTSTAMP:20270101T201240Z
 DTSTART;VALUE=DATE:20270112
 DTEND;VALUE=DATE:20270113
 SUMMARY:New Jersey — 2027 Legislative Session Convenes
@@ -148,7 +148,7 @@ URL:https://www.multistate.us/resources/2027-legislative-session-dates
 END:VEVENT
 BEGIN:VEVENT
 UID:adjourn-797564184e31d4dd@companion-animal-bills.local
-DTSTAMP:20270101T124731Z
+DTSTAMP:20270101T201240Z
 DTSTART;VALUE=DATE:20280111
 DTEND;VALUE=DATE:20280112
 SUMMARY:New Jersey — 2027 Session Adjournment Target
@@ -159,7 +159,7 @@ URL:https://www.multistate.us/resources/2027-legislative-session-dates
 END:VEVENT
 BEGIN:VEVENT
 UID:convene-9b62a4f7e9cdacc9@companion-animal-bills.local
-DTSTAMP:20270101T124731Z
+DTSTAMP:20270101T201240Z
 DTSTART;VALUE=DATE:20270106
 DTEND;VALUE=DATE:20270107
 SUMMARY:New York — 2027 Legislative Session Convenes
@@ -169,7 +169,7 @@ URL:https://www.multistate.us/resources/2027-legislative-session-dates
 END:VEVENT
 BEGIN:VEVENT
 UID:adjourn-3f91978246c3b5bf@companion-animal-bills.local
-DTSTAMP:20270101T124731Z
+DTSTAMP:20270101T201240Z
 DTSTART;VALUE=DATE:20270609
 DTEND;VALUE=DATE:20270610
 SUMMARY:New York — 2027 Session Adjournment Target
@@ -179,7 +179,7 @@ URL:https://www.multistate.us/resources/2027-legislative-session-dates
 END:VEVENT
 BEGIN:VEVENT
 UID:convene-da9dfb5707437330@companion-animal-bills.local
-DTSTAMP:20270101T124731Z
+DTSTAMP:20270101T201240Z
 DTSTART;VALUE=DATE:20270112
 DTEND;VALUE=DATE:20270113
 SUMMARY:South Carolina — 2027 Legislative Session Convenes
@@ -189,7 +189,7 @@ URL:https://www.multistate.us/resources/2027-legislative-session-dates
 END:VEVENT
 BEGIN:VEVENT
 UID:adjourn-876e0ad6f6da9163@companion-animal-bills.local
-DTSTAMP:20270101T124731Z
+DTSTAMP:20270101T201240Z
 DTSTART;VALUE=DATE:20270513
 DTEND;VALUE=DATE:20270514
 SUMMARY:South Carolina — 2027 Session Adjournment Target
@@ -199,7 +199,7 @@ URL:https://www.multistate.us/resources/2027-legislative-session-dates
 END:VEVENT
 BEGIN:VEVENT
 UID:convene-14a42c294f65c3eb@companion-animal-bills.local
-DTSTAMP:20270101T124731Z
+DTSTAMP:20270101T201240Z
 DTSTART;VALUE=DATE:20270112
 DTEND;VALUE=DATE:20270113
 SUMMARY:Tennessee — 2027 Legislative Session Convenes
@@ -209,7 +209,7 @@ URL:https://www.multistate.us/resources/2027-legislative-session-dates
 END:VEVENT
 BEGIN:VEVENT
 UID:adjourn-1fbf0461bf57b0ac@companion-animal-bills.local
-DTSTAMP:20270101T124731Z
+DTSTAMP:20270101T201240Z
 DTSTART;VALUE=DATE:20270422
 DTEND;VALUE=DATE:20270423
 SUMMARY:Tennessee — 2027 Session Adjournment Target
@@ -219,7 +219,7 @@ URL:https://www.multistate.us/resources/2027-legislative-session-dates
 END:VEVENT
 BEGIN:VEVENT
 UID:convene-07749d8067900508@companion-animal-bills.local
-DTSTAMP:20270101T124731Z
+DTSTAMP:20270101T201240Z
 DTSTART;VALUE=DATE:20270112
 DTEND;VALUE=DATE:20270113
 SUMMARY:Texas — 2027 Legislative Session Convenes
@@ -229,7 +229,7 @@ URL:https://www.multistate.us/resources/2027-legislative-session-dates
 END:VEVENT
 BEGIN:VEVENT
 UID:hintro-ddcaa7944fb7db14@companion-animal-bills.local
-DTSTAMP:20270101T124731Z
+DTSTAMP:20270101T201240Z
 DTSTART;VALUE=DATE:20270312
 DTEND;VALUE=DATE:20270313
 SUMMARY:Texas — House Bill Intro Deadline
@@ -239,7 +239,7 @@ URL:https://www.multistate.us/resources/2027-legislative-session-dates
 END:VEVENT
 BEGIN:VEVENT
 UID:sintro-ddcaa7944fb7db14@companion-animal-bills.local
-DTSTAMP:20270101T124731Z
+DTSTAMP:20270101T201240Z
 DTSTART;VALUE=DATE:20270312
 DTEND;VALUE=DATE:20270313
 SUMMARY:Texas — Senate Bill Intro Deadline
@@ -249,7 +249,7 @@ URL:https://www.multistate.us/resources/2027-legislative-session-dates
 END:VEVENT
 BEGIN:VEVENT
 UID:crossover-6fcc21b1355b4164@companion-animal-bills.local
-DTSTAMP:20270101T124731Z
+DTSTAMP:20270101T201240Z
 DTSTART;VALUE=DATE:20270514
 DTEND;VALUE=DATE:20270515
 SUMMARY:Texas — Crossover Deadline
@@ -259,7 +259,7 @@ URL:https://www.multistate.us/resources/2027-legislative-session-dates
 END:VEVENT
 BEGIN:VEVENT
 UID:adjourn-2374524aa52fc9d5@companion-animal-bills.local
-DTSTAMP:20270101T124731Z
+DTSTAMP:20270101T201240Z
 DTSTART;VALUE=DATE:20270531
 DTEND;VALUE=DATE:20270601
 SUMMARY:Texas — 2027 Session Adjournment Target
@@ -269,7 +269,7 @@ URL:https://www.multistate.us/resources/2027-legislative-session-dates
 END:VEVENT
 BEGIN:VEVENT
 UID:convene-86cd4d04eea0edea@companion-animal-bills.local
-DTSTAMP:20270101T124731Z
+DTSTAMP:20270101T201240Z
 DTSTART;VALUE=DATE:20270113
 DTEND;VALUE=DATE:20270114
 SUMMARY:Virginia — 2027 Legislative Session Convenes
@@ -280,7 +280,7 @@ URL:https://www.multistate.us/resources/2027-legislative-session-dates
 END:VEVENT
 BEGIN:VEVENT
 UID:adjourn-0e286a44141f8e40@companion-animal-bills.local
-DTSTAMP:20270101T124731Z
+DTSTAMP:20270101T201240Z
 DTSTART;VALUE=DATE:20270227
 DTEND;VALUE=DATE:20270228
 SUMMARY:Virginia — 2027 Session Adjournment Target
@@ -291,7 +291,7 @@ URL:https://www.multistate.us/resources/2027-legislative-session-dates
 END:VEVENT
 BEGIN:VEVENT
 UID:convene-219f27bcf12988ab@companion-animal-bills.local
-DTSTAMP:20270101T124731Z
+DTSTAMP:20270101T201240Z
 DTSTART;VALUE=DATE:20270111
 DTEND;VALUE=DATE:20270112
 SUMMARY:Washington — 2027 Legislative Session Convenes
@@ -301,7 +301,7 @@ URL:https://www.multistate.us/resources/2027-legislative-session-dates
 END:VEVENT
 BEGIN:VEVENT
 UID:adjourn-04374710d2ab8d48@companion-animal-bills.local
-DTSTAMP:20270101T124731Z
+DTSTAMP:20270101T201240Z
 DTSTART;VALUE=DATE:20270426
 DTEND;VALUE=DATE:20270427
 SUMMARY:Washington — 2027 Session Adjournment Target
