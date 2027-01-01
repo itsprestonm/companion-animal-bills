@@ -46,7 +46,7 @@ jobs:
           with open(os.path.join(d, "news.json"), encoding="utf-8") as f:
               news = json.load(f)
           with open(os.path.join(d, "news_items_before.json"), "w", encoding="utf-8") as f:
-              json.dump(news.get("items", []), f, sort_keys=True)
+              json.dump({k: news.get(k, []) for k in ("items", "local_ordinances", "interim_studies", "ballot_measures")}, f, sort_keys=True)
           PY
 
       - name: Refresh news candidates
@@ -65,7 +65,8 @@ jobs:
           with open(os.path.join(d, "news_items_before.json"), encoding="utf-8") as f:
               before = json.load(f)
           with open(os.path.join(d, "news.json"), encoding="utf-8") as f:
-              after = json.load(f).get("items", [])
+              raw = json.load(f)
+              after = {k: raw.get(k, []) for k in ("items", "local_ordinances", "interim_studies", "ballot_measures")}
           print("yes" if json.dumps(before, sort_keys=True) != json.dumps(after, sort_keys=True) else "no")
           PY
           )
