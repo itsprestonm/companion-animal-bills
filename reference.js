@@ -210,13 +210,47 @@
   }
 
   function normTopic(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); }
-  function knownAllies(b) {
+  var ALLY_STRENGTHS = ["authored bill", "voted yes committee", "testified", "public statement", "policy only"];
+  function allyRank(p) {
+    var i = ALLY_STRENGTHS.indexOf(normTopic(p.strength));
+    return i < 0 ? ALLY_STRENGTHS.length : i;
+  }
+  function sortAllies(list) {
+    return list.map(function (p, i) { return { p: p, i: i }; }).sort(function (a, b) {
+      return (a.p.needs_confirmation ? 1 : 0) - (b.p.needs_confirmation ? 1 : 0) ||
+        allyRank(a.p) - allyRank(b.p) || a.i - b.i;
+    }).map(function (x) { return x.p; });
+  }
+  function flattenAllies(entries) {
+    var out = [], seen = {};
+    entries.forEach(function (e) {
+      (e.people || []).forEach(function (p) {
+        var person = typeof p === "string" ? { name: p } : p;
+        if (!person) return;
+        var key = normTopic((person.name || "") + " " + (person.organization || ""));
+        var item = {
+          _key: key, name: person.name || "", organization: person.organization || "",
+          url: person.url || "", relation: person.relation || e.relation || "",
+          role: person.role || "", category: person.category || "", strength: person.strength || "",
+          summary: person.summary || "", needs_confirmation: !!person.needs_confirmation
+        };
+        if (Object.prototype.hasOwnProperty.call(seen, key)) {
+          var idx = seen[key];
+          if (out[idx].needs_confirmation && !item.needs_confirmation) out[idx] = item;
+          return;
+        }
+        seen[key] = out.length;
+        out.push(item);
+      });
+    });
+    return sortAllies(out);
+  }
+  function allyEntries(b) {
     if (!ready() || !b) return [];
     var c = classify(b);
     var topics = [b.issue].concat(c.laws.map(function (l) { return l.label; }), c.issues, c.pollTopics).map(normTopic);
-    var out = [];
-    alliesPublic.concat(privateData.knownAllies || []).forEach(function (e) {
-      if (!e) return;
+    return alliesPublic.concat(privateData.knownAllies || []).filter(function (e) {
+      if (!e) return false;
       var stateOk = e.state === "*" || e.state === b.jurisdiction || (c.state && e.state === c.state);
       var t = normTopic(e.topic);
       var topicOk = e.topic === "*" || topics.indexOf(t) !== -1;
@@ -226,21 +260,71 @@
           return tm && (tm.issues || []).indexOf(id) !== -1;
         });
       }
-      if (stateOk && topicOk) {
-        (e.people || []).forEach(function (p) {
-          var person = typeof p === "string" ? { name: p } : p;
-          if (!person) return;
-          var key = normTopic((person.name || "") + " " + (person.organization || ""));
-          if (!out.some(function (x) { return x._key === key; })) {
-            out.push({ _key: key, name: person.name || "", organization: person.organization || "", url: person.url || "", relation: person.relation || e.relation || "" });
-          }
-        });
-      }
+      return !!(stateOk && topicOk);
     });
-    return out;
   }
+  function knownAllies(b) { return flattenAllies(allyEntries(b)); }
   function allyName(p) {
     return [p.name, p.organization].filter(Boolean).join(", ") + (p.relation ? " (" + p.relation + ")" : "");
+  }
+  function allyMeta(p) {
+    return [p.role, p.category].filter(Boolean).join(" · ");
+  }
+  function allyList(list) {
+    return '<ul class="ref-allies">' + list.map(function (p) {
+      var hasDetails = p.role || p.category || p.strength || p.summary;
+      if (!hasDetails) return "<li>" + link(p.url, allyName(p)) + "</li>";
+      return '<li class="ref-ally" data-ally-strength="' + esc(p.strength) + '">' +
+        '<div><strong>' + esc(allyName(p)) + "</strong>" +
+        (p.strength ? ' <span class="ref-geo">' + esc(p.strength) + "</span>" : "") +
+        (safeUrl(p.url) ? " " + link(p.url, "Source") : "") + "</div>" +
+        (allyMeta(p) ? '<div class="ref-sub">' + esc(allyMeta(p)) + "</div>" : "") +
+        (p.summary ? "<div>" + esc(p.summary) + "</div>" : "") + "</li>";
+    }).join("") + "</ul>";
+  }
+  function alliesHtml(list, compact) {
+    var confirmed = list.filter(function (p) { return !p.needs_confirmation; });
+    var possible = list.filter(function (p) { return p.needs_confirmation; });
+    var h = '<div class="ref-allies-wrap">';
+    if (compact && confirmed.length > 5) {
+      h += allyList(confirmed.slice(0, 5)) + '<details class="ref-ally-more"><summary>Show ' +
+        (confirmed.length - 5) + " more known allies (" + confirmed.length + " total)</summary>" +
+        allyList(confirmed.slice(5)) + "</details>";
+    } else if (confirmed.length) {
+      h += allyList(confirmed);
+    }
+    if (possible.length) {
+      h += '<details class="ref-ally-possible"><summary>Needs confirmation (' + possible.length + ")</summary>" +
+        allyList(possible) + "</details>";
+    }
+    return h + "</div>";
+  }
+  function allyDocText(p) {
+    return allyName(p) +
+      (p.strength ? " [" + p.strength + "]" : "") +
+      (allyMeta(p) ? " — " + allyMeta(p) : "") +
+      (p.summary ? " — " + p.summary : "") +
+      (safeUrl(p.url) ? " Source: " + safeUrl(p.url) : "");
+  }
+  function stateAlliesHtml(ab) {
+    var st = landscape.states[ab];
+    var entries = alliesPublic.concat(privateData.knownAllies || []).filter(function (e) {
+      return e && (e.state === "*" || e.state === ab || e.state === st.name);
+    });
+    return entries.map(function (e) {
+      var list = flattenAllies([e]);
+      if (!list.length) return "";
+      var confirmed = list.filter(function (p) { return !p.needs_confirmation; }).length;
+      var matched = Object.keys(billIndex).map(function (id) { return billIndex[id]; }).filter(function (b) {
+        return abbr(b.jurisdiction) === ab && allyEntries(b).indexOf(e) !== -1;
+      });
+      return '<div class="ref-state-allies"><h4>Known allies — ' + esc(e.topic) + " (" + confirmed + ")</h4>" +
+        '<p class="ref-sub">' + (matched.length ? "Matches " + matched.length + " tracked bill" + (matched.length === 1 ? "" : "s") + " in " + esc(st.name) + "." :
+          "No current tracked bills in " + esc(st.name) + " match this topic.") +
+        (e.source ? " " + link(e.source, "Allies Sheet") : "") +
+        (e.as_of ? " · as of " + esc(dateLabel(e.as_of)) : "") + "</p>" +
+        alliesHtml(list, false) + "</div>";
+    }).join("");
   }
 
   function lawHtml(b, c, detail) {
@@ -284,7 +368,7 @@
     var c = classify(b);
     var g = gapsHtml(c);
     var allies = knownAllies(b);
-    var alliesH = allies.map(function (p) { return link(p.url, allyName(p)); }).join("; ");
+    var alliesH = allies.length ? alliesHtml(allies, view === "card" || view === "compare-law") : "";
     var allyAttrs = ' data-known-allies="' + esc(b.id || "") + '"';
 
     if (view === "card") {
@@ -302,7 +386,7 @@
     return '<div class="brief-sec"><h4>Current state law</h4>' + lawHtml(b, c, true) +
         (g.length ? '<p class="ref-gap"><strong>Gaps:</strong> ' + esc(g.join("; ")) + "</p>" : "") + "</div>" +
       '<div class="brief-sec"><h4>Polling</h4>' + pollHtml(c.poll, true, c.general) + "</div>" +
-      (allies.length ? '<div class="brief-sec"><h4>Known allies</h4><p>' + alliesH + "</p></div>" : "") +
+      (allies.length ? '<div class="brief-sec"><h4>Known allies</h4>' + alliesH + "</div>" : "") +
       '<p class="ref-asof">' + noteHtml() + "</p>";
   }
 
@@ -342,7 +426,10 @@
       { heading: "Polling", text: pollText }
     ];
     var allies = knownAllies(b);
-    if (allies.length) out.push({ heading: "Known allies", items: allies.map(function (a) { return allyName(a) + (safeUrl(a.url) ? " " + safeUrl(a.url) : ""); }) });
+    var confirmedAllies = allies.filter(function (a) { return !a.needs_confirmation; });
+    var possibleAllies = allies.filter(function (a) { return a.needs_confirmation; });
+    if (confirmedAllies.length) out.push({ heading: "Known allies", items: confirmedAllies.map(allyDocText) });
+    if (possibleAllies.length) out.push({ heading: "Known allies — Needs confirmation", items: possibleAllies.map(allyDocText) });
     out.push({ heading: "Reference data", text: dateText + " — 50-state law landscape: " + (landscape.source || LS) + "; Polling bank: " + ((privateData.polling && privateData.polling.source) || PS) });
     return out;
   }
@@ -373,7 +460,7 @@
       (hasBills ? '<button type="button" class="btn secondary" data-ref-show-bills="' + esc(st.name) + '">Show ' + esc(st.name) + " bills</button> " : '<span class="detail-muted">No tracked bills from this state.</span> ') +
       '<button type="button" class="btn secondary" data-ref-close aria-label="Close state profile">Close</button></div></div>' +
       '<div class="ref-table-wrap"><table class="ref-table"><thead><tr><th>Issue</th><th>Status</th><th>Current law and citation</th></tr></thead><tbody>' +
-      rows + "</tbody></table></div><h4>State polls</h4>" + pollList + '<p class="ref-asof">' + noteHtml() + "</p>";
+      rows + "</tbody></table></div>" + stateAlliesHtml(ab) + "<h4>State polls</h4>" + pollList + '<p class="ref-asof">' + noteHtml() + "</p>";
   }
 
   function openState(name) {

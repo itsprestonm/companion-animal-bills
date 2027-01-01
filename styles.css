@@ -1686,3 +1686,15 @@ main.wrap { padding-top: 20px; padding-bottom: 48px; }
   .ref-chip { border: 1px solid #64748b; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .ref-entry { break-inside: avoid; }
 }
+
+.ref-line > .ref-allies-wrap { flex: 1 1 22rem; min-width: 0; }
+.ref-allies { list-style: none; margin: .25rem 0; padding: 0; }
+.ref-allies > li { margin: 0; padding: .35rem 0; border-bottom: 1px solid #e2e8f0; overflow-wrap: anywhere; }
+.ref-allies > li:last-child { border-bottom: 0; }
+.ref-ally-more, .ref-ally-possible { margin-top: .4rem; }
+.ref-ally-more > summary, .ref-ally-possible > summary { cursor: pointer; font-weight: 600; color: #334155; }
+.ref-ally-possible { padding: .4rem .55rem; border: 1px dashed #cbd5e1; border-radius: 6px; }
+@media print {
+  .ref-ally { break-inside: avoid; }
+  details.ref-ally-more:not([open]) > :not(summary) { display: block; }
+}

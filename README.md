@@ -48,7 +48,7 @@ OPENSTATES_API_KEY=... LEGISCAN_API_KEY=... python3 scripts/monitor.py
 
 - `data/law_landscape.json`: public state-law information for 50 states and DC across eight issues.
 - `data/reference_mapping.json`: editable mapping from tracker topics and bill keywords to landscape issues and polling topics.
-- `data/known_allies.json`: empty placeholder for known allies by state and topic. Private contacts can be imported into the encrypted payload with `--allies-file`.
+- `data/known_allies.json`: public known-allies list, currently empty. Minnesota declawing allies are stored only in the encrypted payload.
 - Polling and landscape research notes are stored only in the encrypted `data/tracker.enc.json`, under `config.referenceData`. Existing daily workflows preserve this data.
 
 To refresh manually, download both Google Sheets as Excel workbooks and run:
@@ -58,3 +58,11 @@ python3 scripts/import_reference_data.py --landscape-file landscape.xlsx --polli
 ```
 
 The script also supports CSV directories and the Google Sheets API; see `python3 scripts/import_reference_data.py --help`. Use `--dry-run` to validate first. Commit `data/law_landscape.json` and `data/tracker.enc.json` after importing. There is no scheduled refresh.
+
+To refresh the Minnesota allies manually, download that Sheet as an Excel workbook and run:
+
+```bash
+python3 scripts/import_allies.py --file minnesota-allies.xlsx
+```
+
+Refreshing the law landscape and polling data keeps the existing encrypted allies.
