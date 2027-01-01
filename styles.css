@@ -1525,3 +1525,61 @@ main.wrap { padding-top: 20px; padding-bottom: 48px; }
 .tc-date { color: #64748b; }
 .cc-mover-tc { font-size: 0.8rem; color: #92400e; background: #fffbeb; border-left: 3px solid #f59e0b; padding: 0.25rem 0.5rem; margin-top: 0.3rem; border-radius: 4px; }
 .also-covered-line { color: #475569; }
+
+/* Ten+ Free Features UI Styles */
+.us-svg-map { width: 100%; height: auto; display: block; max-width: 660px; margin: 0 auto; }
+.us-svg-map .svg-state { cursor: pointer; transition: opacity 0.15s ease; }
+.us-svg-map .svg-state:hover, .us-svg-map .svg-state:focus { opacity: 0.84; outline: none; }
+.badge.stale-badge { background: #fee2e2; color: #991b1b; border: 1px solid #f87171; font-weight: 700; }
+.badge.govdesk-badge { background: #ede9fe; color: #5b21b6; border: 1px solid #a78bfa; font-weight: 700; }
+.badge.passage-odds-pill { font-weight: 600; cursor: help; }
+.badge.odds-high { background: #dcfce7; color: #166534; border: 1px solid #4ade80; }
+.badge.odds-medium { background: #fef9c3; color: #854d0e; border: 1px solid #facc15; }
+.badge.odds-low { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+.badge.news-hit-badge { background: #e0f2fe; color: #075985; border: 1px solid #38bdf8; font-weight: 600; }
+.badge.sim-match-badge { background: #f3e8ff; color: #6b21a8; border: 1px solid #c084fc; cursor: pointer; font-weight: 600; }
+.contact-mini { font-size: 0.78rem; margin-left: 0.35rem; color: #1d4ed8; text-decoration: underline; }
+.meta-toggle-btn.is-snooze-on { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+.meta-toggle-btn.is-cmp-on { background: #dbeafe; border-color: #2563eb; color: #1e40af; }
+.compare-bar { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 900; background: #1b365d; color: #fff; padding: 0.65rem 1rem; border-radius: 999px; box-shadow: 0 10px 30px rgba(15,23,42,0.28); display: flex; align-items: center; gap: 1rem; font-size: 0.88rem; }
+.compare-bar[hidden] { display: none; }
+.tf-modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+.tf-modal { background: #fff; border-radius: 14px; max-width: 680px; width: 100%; max-height: 88vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 50px rgba(15,23,42,0.3); }
+.tf-modal-wide .tf-modal { max-width: 1060px; }
+.tf-modal-head { display: flex; justify-content: space-between; align-items: center; padding: 0.9rem 1.2rem; border-bottom: 1px solid #e2e8f0; background: #f8fafc; }
+.tf-modal-head h3 { margin: 0; font-size: 1.05rem; color: #102a43; }
+.tf-modal-close { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #475569; line-height: 1; }
+.tf-modal-body { padding: 1.1rem 1.2rem; overflow-y: auto; font-size: 0.9rem; }
+.tf-section { margin-top: 0.85rem; }
+.tf-section h4 { margin: 0 0 0.35rem; font-size: 0.9rem; color: #1b365d; }
+.tf-table-wrap { overflow-x: auto; }
+.tf-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+.tf-table th, .tf-table td { text-align: left; padding: 0.45rem 0.6rem; border-bottom: 1px solid #e2e8f0; }
+.tf-table th { background: #f1f5f9; color: #102a43; font-weight: 700; }
+.tf-table tr.heat-high { background: #eff6ff; }
+.tf-table tr.heat-med { background: #f8fafc; }
+.cmp-sim-banner { background: #f1f5f9; padding: 0.55rem 0.8rem; border-radius: 8px; margin-top: 0; font-size: 0.85rem; }
+.cmp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.9rem; }
+.cmp-col { border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.8rem; background: #fafcff; }
+.cmp-col h4 { margin: 0 0 0.25rem; color: #1b365d; }
+.cmp-title { font-size: 0.85rem; font-weight: 600; margin: 0 0 0.6rem; }
+.cmp-dl { margin: 0; }
+.cmp-dl dt { font-size: 0.75rem; font-weight: 700; color: #64748b; text-transform: uppercase; margin-top: 0.45rem; }
+.cmp-dl dd { margin: 0.1rem 0 0; font-size: 0.84rem; }
+.brief-toolbar { margin-bottom: 0.8rem; display: flex; justify-content: flex-end; }
+.bill-brief-sheet { border: 1px solid #cbd5e1; border-radius: 8px; padding: 1.1rem; background: #fff; }
+.brief-kicker { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: #475569; font-weight: 700; }
+.brief-head h2 { margin: 0.25rem 0 0.2rem; font-size: 1.15rem; color: #102a43; }
+.brief-url { font-size: 0.76rem; color: #64748b; word-break: break-all; margin: 0 0 0.65rem; }
+.brief-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.45rem 0.9rem; background: #f8fafc; padding: 0.65rem; border-radius: 6px; font-size: 0.84rem; margin-bottom: 0.75rem; }
+.brief-sec { margin-top: 0.65rem; }
+.brief-sec h4 { margin: 0 0 0.25rem; font-size: 0.86rem; color: #1b365d; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.15rem; }
+.brief-sec p, .brief-sec ul { margin: 0.25rem 0 0; font-size: 0.84rem; }
+@media print {
+  body > *:not(#tf-modal-backdrop) { display: none !important; }
+  #tf-modal-backdrop { position: static; background: none; padding: 0; }
+  .tf-modal { box-shadow: none; max-width: none; max-height: none; border-radius: 0; }
+  .tf-modal-head, .no-print { display: none !important; }
+  .tf-modal-body { padding: 0; overflow: visible; }
+  .bill-brief-sheet { border: none; padding: 0; }
+}

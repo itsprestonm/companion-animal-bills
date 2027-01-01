@@ -1,0 +1,366 @@
+{
+  "_meta": {
+    "description": "Static reference of state governor sign/veto action windows (calendar days unless noted) for Governor Desk Watch.",
+    "sources": "NCSL 'Gubernatorial Veto Authority' & state constitutions (verified reference table; verify exact holiday/business-day rules per state when a bill lands on the desk).",
+    "last_verified": "2027-01-01"
+  },
+  "states": {
+    "Alabama": {
+      "in_session_days": 6,
+      "after_adjourn_days": 10,
+      "pocket_veto": true,
+      "default_action": "becomes_law_in_session",
+      "notes": "6 days in session (excl. Sunday); 10 days after adjournment (pocket veto)."
+    },
+    "Alaska": {
+      "in_session_days": 15,
+      "after_adjourn_days": 20,
+      "pocket_veto": false,
+      "default_action": "becomes_law",
+      "notes": "15 days in session, 20 days after adjournment (excl. Sundays)."
+    },
+    "Arizona": {
+      "in_session_days": 5,
+      "after_adjourn_days": 10,
+      "pocket_veto": false,
+      "default_action": "becomes_law",
+      "notes": "5 days in session, 10 days after adjournment (excl. Sundays)."
+    },
+    "Arkansas": {
+      "in_session_days": 5,
+      "after_adjourn_days": 20,
+      "pocket_veto": false,
+      "default_action": "becomes_law",
+      "notes": "5 days in session, 20 days after adjournment."
+    },
+    "California": {
+      "in_session_days": 12,
+      "after_adjourn_days": 30,
+      "pocket_veto": false,
+      "default_action": "becomes_law",
+      "notes": "12 days in session; 30 days after end-of-session recess."
+    },
+    "Colorado": {
+      "in_session_days": 10,
+      "after_adjourn_days": 30,
+      "pocket_veto": false,
+      "default_action": "becomes_law",
+      "notes": "10 days in session; 30 days after sine die."
+    },
+    "Connecticut": {
+      "in_session_days": 5,
+      "after_adjourn_days": 15,
+      "pocket_veto": false,
+      "default_action": "becomes_law",
+      "notes": "5 days in session (excl. Sundays/holidays); 15 days after adjournment."
+    },
+    "Delaware": {
+      "in_session_days": 10,
+      "after_adjourn_days": 30,
+      "pocket_veto": true,
+      "default_action": "becomes_law_in_session",
+      "notes": "10 days in session; 30 days after adjournment (pocket veto)."
+    },
+    "Florida": {
+      "in_session_days": 7,
+      "after_adjourn_days": 15,
+      "pocket_veto": false,
+      "default_action": "becomes_law",
+      "notes": "7 consecutive days in session; 15 days after adjournment."
+    },
+    "Georgia": {
+      "in_session_days": 6,
+      "after_adjourn_days": 40,
+      "pocket_veto": false,
+      "default_action": "becomes_law",
+      "notes": "6 days in session; 40 calendar days after sine die."
+    },
+    "Hawaii": {
+      "in_session_days": 10,
+      "after_adjourn_days": 45,
+      "pocket_veto": false,
+      "default_action": "becomes_law",
+      "notes": "10 days in session; 45 days after adjournment (notice of intent to veto at 35 days)."
+    },
+    "Idaho": {
+      "in_session_days": 5,
+      "after_adjourn_days": 10,
+      "pocket_veto": false,
+      "default_action": "becomes_law",
+      "notes": "5 days in session; 10 days after adjournment (excl. Sundays)."
+    },
+    "Illinois": {
+      "in_session_days": 60,
+      "after_adjourn_days": 60,
+      "pocket_veto": false,
+      "default_action": "becomes_law",
+      "notes": "60 calendar days after presentation to governor."
+    },
+    "Indiana": {
+      "in_session_days": 7,
+      "after_adjourn_days": 7,
+      "pocket_veto": false,
+      "default_action": "becomes_law",
+      "notes": "7 calendar days after presentation to governor."
+    },
+    "Iowa": {
+      "in_session_days": 3,
+      "after_adjourn_days": 30,
+      "pocket_veto": true,
+      "default_action": "becomes_law_in_session",
+      "notes": "3 days in session; 30 days after adjournment (pocket veto)."
+    },
+    "Kansas": {
+      "in_session_days": 10,
+      "after_adjourn_days": 10,
+      "pocket_veto": false,
+      "default_action": "becomes_law",
+      "notes": "10 calendar days after presentation."
+    },
+    "Kentucky": {
+      "in_session_days": 10,
+      "after_adjourn_days": 10,
+      "pocket_veto": false,
+      "default_action": "becomes_law",
+      "notes": "10 days (excl. Sundays) after presentation."
+    },
+    "Louisiana": {
+      "in_session_days": 10,
+      "after_adjourn_days": 20,
+      "pocket_veto": false,
+      "default_action": "becomes_law",
+      "notes": "10 days in session; 20 days after adjournment."
+    },
+    "Maine": {
+      "in_session_days": 10,
+      "after_adjourn_days": 10,
+      "pocket_veto": false,
+      "default_action": "becomes_law",
+      "notes": "10 days (excl. Sundays); held until next session if adjourned."
+    },
+    "Maryland": {
+      "in_session_days": 6,
+      "after_adjourn_days": 30,
+      "pocket_veto": false,
+      "default_action": "becomes_law",
+      "notes": "6 days in session; 30 days after presentation post-session."
+    },
+    "Massachusetts": {
+      "in_session_days": 10,
+      "after_adjourn_days": 10,
+      "pocket_veto": true,
+      "default_action": "becomes_law_in_session",
+      "notes": "10 days in session; pocket veto if legislature prorogues within 10 days."
+    },
+    "Michigan": {
+      "in_session_days": 14,
+      "after_adjourn_days": 14,
+      "pocket_veto": true,
+      "default_action": "becomes_law_in_session",
+      "notes": "14 calendar days; pocket veto after adjournment."
+    },
+    "Minnesota": {
+      "in_session_days": 3,
+      "after_adjourn_days": 14,
+      "pocket_veto": true,
+      "default_action": "becomes_law_in_session",
+      "notes": "3 days in session; 14 days after adjournment (pocket veto)."
+    },
+    "Mississippi": {
+      "in_session_days": 5,
+      "after_adjourn_days": 15,
+      "pocket_veto": false,
+      "default_action": "becomes_law",
+      "notes": "5 days in session; 15 days after adjournment."
+    },
+    "Missouri": {
+      "in_session_days": 15,
+      "after_adjourn_days": 45,
+      "pocket_veto": false,
+      "default_action": "becomes_law",
+      "notes": "15 days in session; 45 days after adjournment."
+    },
+    "Montana": {
+      "in_session_days": 10,
+      "after_adjourn_days": 25,
+      "pocket_veto": false,
+      "default_action": "becomes_law",
+      "notes": "10 days in session; 25 days after adjournment."
+    },
+    "Nebraska": {
+      "in_session_days": 5,
+      "after_adjourn_days": 5,
+      "pocket_veto": false,
+      "default_action": "becomes_law",
+      "notes": "5 calendar days (excl. Sundays)."
+    },
+    "Nevada": {
+      "in_session_days": 5,
+      "after_adjourn_days": 10,
+      "pocket_veto": false,
+      "default_action": "becomes_law",
+      "notes": "5 days in session; 10 days after adjournment."
+    },
+    "New Hampshire": {
+      "in_session_days": 5,
+      "after_adjourn_days": 5,
+      "pocket_veto": true,
+      "default_action": "becomes_law_in_session",
+      "notes": "5 days (excl. Sundays); pocket veto after adjournment."
+    },
+    "New Jersey": {
+      "in_session_days": 45,
+      "after_adjourn_days": 45,
+      "pocket_veto": true,
+      "default_action": "becomes_law_in_session",
+      "notes": "45 days in session; pocket veto at end of 2-year legislative session."
+    },
+    "New Mexico": {
+      "in_session_days": 3,
+      "after_adjourn_days": 20,
+      "pocket_veto": true,
+      "default_action": "becomes_law_in_session",
+      "notes": "3 days in session; 20 days after adjournment (pocket veto)."
+    },
+    "New York": {
+      "in_session_days": 10,
+      "after_adjourn_days": 30,
+      "pocket_veto": true,
+      "default_action": "becomes_law_in_session",
+      "notes": "10 days in session; 30 days after adjournment (pocket veto)."
+    },
+    "North Carolina": {
+      "in_session_days": 10,
+      "after_adjourn_days": 30,
+      "pocket_veto": false,
+      "default_action": "becomes_law",
+      "notes": "10 days in session; 30 days after adjournment."
+    },
+    "North Dakota": {
+      "in_session_days": 3,
+      "after_adjourn_days": 15,
+      "pocket_veto": false,
+      "default_action": "becomes_law",
+      "notes": "3 working days in session; 15 working days after adjournment."
+    },
+    "Ohio": {
+      "in_session_days": 10,
+      "after_adjourn_days": 10,
+      "pocket_veto": false,
+      "default_action": "becomes_law",
+      "notes": "10 days (excl. Sundays) after presentation."
+    },
+    "Oklahoma": {
+      "in_session_days": 5,
+      "after_adjourn_days": 15,
+      "pocket_veto": true,
+      "default_action": "becomes_law_in_session",
+      "notes": "5 days in session; 15 days after adjournment (pocket veto)."
+    },
+    "Oregon": {
+      "in_session_days": 5,
+      "after_adjourn_days": 30,
+      "pocket_veto": false,
+      "default_action": "becomes_law",
+      "notes": "5 business days in session; 30 business days after adjournment."
+    },
+    "Pennsylvania": {
+      "in_session_days": 10,
+      "after_adjourn_days": 30,
+      "pocket_veto": false,
+      "default_action": "becomes_law",
+      "notes": "10 days in session; 30 days after adjournment."
+    },
+    "Rhode Island": {
+      "in_session_days": 6,
+      "after_adjourn_days": 10,
+      "pocket_veto": false,
+      "default_action": "becomes_law",
+      "notes": "6 days in session; 10 days after adjournment."
+    },
+    "South Carolina": {
+      "in_session_days": 5,
+      "after_adjourn_days": 5,
+      "pocket_veto": false,
+      "default_action": "becomes_law",
+      "notes": "5 days (excl. Sundays); held to next session if adjourned."
+    },
+    "South Dakota": {
+      "in_session_days": 5,
+      "after_adjourn_days": 15,
+      "pocket_veto": false,
+      "default_action": "becomes_law",
+      "notes": "5 days in session; 15 days after adjournment."
+    },
+    "Tennessee": {
+      "in_session_days": 10,
+      "after_adjourn_days": 10,
+      "pocket_veto": false,
+      "default_action": "becomes_law",
+      "notes": "10 days (excl. Sundays) after presentation."
+    },
+    "Texas": {
+      "in_session_days": 10,
+      "after_adjourn_days": 20,
+      "pocket_veto": false,
+      "default_action": "becomes_law",
+      "notes": "10 days in session; 20 days after sine die."
+    },
+    "Utah": {
+      "in_session_days": 10,
+      "after_adjourn_days": 20,
+      "pocket_veto": false,
+      "default_action": "becomes_law",
+      "notes": "10 days in session; 20 days after adjournment."
+    },
+    "Vermont": {
+      "in_session_days": 5,
+      "after_adjourn_days": 5,
+      "pocket_veto": true,
+      "default_action": "becomes_law_in_session",
+      "notes": "5 days (excl. Sundays); pocket veto if adjourned within 3 days."
+    },
+    "Virginia": {
+      "in_session_days": 7,
+      "after_adjourn_days": 30,
+      "pocket_veto": false,
+      "default_action": "becomes_law",
+      "notes": "7 days in session; 30 days after adjournment."
+    },
+    "Washington": {
+      "in_session_days": 5,
+      "after_adjourn_days": 20,
+      "pocket_veto": false,
+      "default_action": "becomes_law",
+      "notes": "5 days in session; 20 days after adjournment (excl. Sundays)."
+    },
+    "West Virginia": {
+      "in_session_days": 5,
+      "after_adjourn_days": 15,
+      "pocket_veto": false,
+      "default_action": "becomes_law",
+      "notes": "5 days in session; 15 days after adjournment."
+    },
+    "Wisconsin": {
+      "in_session_days": 6,
+      "after_adjourn_days": 6,
+      "pocket_veto": true,
+      "default_action": "becomes_law_in_session",
+      "notes": "6 days (excl. Sundays); pocket veto if legislature adjourns."
+    },
+    "Wyoming": {
+      "in_session_days": 3,
+      "after_adjourn_days": 15,
+      "pocket_veto": false,
+      "default_action": "becomes_law",
+      "notes": "3 days in session; 15 days after adjournment."
+    },
+    "Federal": {
+      "in_session_days": 10,
+      "after_adjourn_days": 10,
+      "pocket_veto": true,
+      "default_action": "becomes_law_in_session",
+      "notes": "10 days (excl. Sundays); pocket veto if Congress adjourns."
+    }
+  }
+}

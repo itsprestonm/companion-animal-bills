@@ -35,6 +35,7 @@ if HERE not in sys.path:
 import api_sweep  # noqa: E402
 import bill_text_diff  # noqa: E402
 import generate_ics  # noqa: E402
+import tracker_features  # noqa: E402
 import session_filter  # noqa: E402
 
 CT = ZoneInfo("America/Chicago")
@@ -1236,7 +1237,7 @@ def enrich_tracker(data, private_dir, log, backfill=False):
             deadlines = {}
 
     # 5: Cross-state similar bills (0 API calls)
-    similar_map = _compute_similar_bills(bills)
+    similar_map = tracker_features.compute_model_bill_matches(bills, enrich_cache, state.get('text_doc_cache') or {})
 
     # Merge Open States events + committee rosters + fallback sponsors into per-bill view
     campaign_bills = {}
@@ -1318,6 +1319,11 @@ def enrich_tracker(data, private_dir, log, backfill=False):
                 "records": v.get("records") or [],
             })
 
+        _today = now_ct().date()
+        _tr = triage_map.get(bid, "inbox")
+        _odds = tracker_features.compute_passage_odds(b, ec, deadlines, _today)
+        _dls = tracker_features.compute_bill_deadlines(b, deadlines, _today)
+        _days_since, _is_stale, _gov_desk = tracker_features.compute_stale_and_governor(b, ec, _tr, _today)
         campaign_bills[bid] = {
             "hearings": hearings,
             "sponsors": sponsors,
@@ -1332,16 +1338,59 @@ def enrich_tracker(data, private_dir, log, backfill=False):
             "amendments_count": len(ec.get("amendments") or []),
             "latest_text": (ec.get("texts") or [None])[-1],
             "text_changes": (state.get("text_changes_log") or {}).get(bid) or [],
+            "change_hash": ec.get("change_hash") or "",
+            "passage_odds": _odds,
+            "deadlines": _dls,
+            "days_since_action": _days_since,
+            "is_stale_priority": _is_stale,
+            "governor_desk": _gov_desk,
         }
 
     # 6: News tied to each bill (0 API calls)
-    news_map = _match_news_to_bills(bills, campaign_bills, private_dir)
+    news_map = tracker_features.match_news_to_bills_v2(bills, campaign_bills, private_dir)
     for bid, nlist in news_map.items():
         if bid in campaign_bills:
             campaign_bills[bid]["related_news"] = nlist
 
-    # 8: Legislator scorecard index
+    # 8: Legislator scorecard index + Open States official contacts + committee links
     legislators = _build_legislator_scorecard(bills, campaign_bills, people_cache)
+    contacts_map = tracker_features.enrich_openstates_contacts(
+        bills, enrich_cache, matched_committees, triage_map, state, log, api_sweep
+    )
+    # Build (state, member_name) -> committees list from matched_committees
+    _member_comms = {}
+    for _ck, _cm in matched_committees.items():
+        _st = (_cm.get("state") or "").lower()
+        for _m in (_cm.get("members") or []):
+            _mk = "%s::%s" % (_st, (_m.get("name") or "").strip().lower())
+            _member_comms.setdefault(_mk, []).append(_cm.get("name") or "")
+            _ct = contacts_map.get(_mk)
+            if _ct:
+                _m["email"] = _ct.get("email") or ""
+                _m["phone"] = _ct.get("phone") or ""
+                _m["office"] = _ct.get("office") or ""
+    for _lrec in (legislators.values() if isinstance(legislators, dict) else legislators):
+        _lk = "%s::%s" % ((_lrec.get("state") or "").lower(), (_lrec.get("name") or "").strip().lower())
+        _lrec["committees"] = sorted(set(_member_comms.get(_lk) or []))
+        _ct = contacts_map.get(_lk)
+        if _ct:
+            _lrec["email"] = _ct.get("email") or ""
+            _lrec["phone"] = _ct.get("phone") or ""
+            _lrec["office"] = _ct.get("office") or ""
+    for _bid, _bc in campaign_bills.items():
+        _bobj = next((x for x in bills if x["id"] == _bid), None)
+        _st = ((_bobj or {}).get("jurisdiction") or "").lower()
+        for _sp in (_bc.get("sponsors") or []):
+            _sk = "%s::%s" % (_st, (_sp.get("name") or "").strip().lower())
+            _sp["committees"] = sorted(set(_member_comms.get(_sk) or []))
+            _ct = contacts_map.get(_sk)
+            if _ct:
+                _sp["email"] = _ct.get("email") or ""
+                _sp["phone"] = _ct.get("phone") or ""
+                _sp["office"] = _ct.get("office") or ""
+    committee_heatmap = tracker_features.build_committee_heatmap(bills, campaign_bills, matched_committees, triage_map)
+    state_scorecard = tracker_features.build_state_scorecard(bills, campaign_bills, triage_map)
+    tracker_features.sync_priority_hearings_to_sheet(bills, campaign_bills, triage_map, cfg, log)
 
     # 7: Status-change alerts
     alert_meta = _detect_and_send_alerts(bills, campaign_bills, triage_map, state, cfg, data, log)
@@ -1360,6 +1409,8 @@ def enrich_tracker(data, private_dir, log, backfill=False):
         "legislators": legislators,
         "session_deadlines": deadlines,
         "alerts": alert_meta,
+        "committee_heatmap": committee_heatmap,
+        "state_scorecard": state_scorecard,
     }
 
     # Generate public unguessable-token ICS calendar feeds

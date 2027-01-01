@@ -6,8 +6,10 @@
   <meta name="description" content="Password-protected page.">
   <meta name="robots" content="noindex, nofollow">
   <title>Protected Access</title>
-  <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="styles.css?v=20270101-upgrades">
+  <link rel="icon" href="icons/icon-192.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#1b365d">
+  <link rel="stylesheet" href="styles.css?v=20270101-features">
 </head>
 <body class="locked">
   <div id="lock-screen" class="lock-screen">
@@ -25,7 +27,8 @@
         <p id="lock-error" class="lock-error" role="alert" aria-live="assertive"></p>
       </form>
       <noscript><p>Please turn on JavaScript to unlock this page.</p></noscript>
-    </main>
+      <div id="compare-bar" class="compare-bar" hidden><span id="compare-bar-text">0 bills selected</span><div><button type="button" class="btn primary" id="compare-open-btn">Compare side-by-side</button> <button type="button" class="btn secondary" id="compare-clear-btn">Clear</button></div></div>
+  </main>
   </div>
 
   <template id="app-template">
@@ -124,6 +127,26 @@
           </div>
           <div id="cc-movers"></div>
         </section>
+        <section class="cc-card" aria-labelledby="cc-deadlines-title">
+          <div class="cc-card-head"><h3 class="cc-card-title" id="cc-deadlines-title">Upcoming deadlines (Priority &amp; Watch)</h3></div>
+          <div id="cc-deadlines"></div>
+        </section>
+        <section class="cc-card" aria-labelledby="cc-stale-title">
+          <div class="cc-card-head"><h3 class="cc-card-title" id="cc-stale-title">Stale Priority bills (30+ days)</h3></div>
+          <div id="cc-stale"></div>
+        </section>
+        <section class="cc-card" aria-labelledby="cc-govdesk-title">
+          <div class="cc-card-head"><h3 class="cc-card-title" id="cc-govdesk-title">Governor&rsquo;s desk watch</h3></div>
+          <div id="cc-govdesk"></div>
+        </section>
+        <section class="cc-card cc-ops-card" aria-labelledby="cc-heatmap-title">
+          <div class="cc-card-head"><h3 class="cc-card-title" id="cc-heatmap-title">Committee heat map</h3><span class="cc-card-meta">Tracked bills by committee &amp; chair (Open States)</span></div>
+          <div id="cc-committee-heatmap"></div>
+        </section>
+        <section class="cc-card cc-ops-card" aria-labelledby="cc-scorecard-title">
+          <div class="cc-card-head"><h3 class="cc-card-title" id="cc-scorecard-title">State session scorecard</h3><span class="cc-card-meta">Introduced, active, passed, and failed by topic</span></div>
+          <div id="cc-state-scorecard"></div>
+        </section>
         <section class="cc-card cc-ops-card" aria-labelledby="cc-usage-title">
           <div class="cc-card-head">
             <h3 class="cc-card-title" id="cc-usage-title">API usage &amp; calendar feeds</h3>
@@ -192,6 +215,7 @@
           <div class="chips" role="group" aria-labelledby="team-filter-label" id="team-filter-chips">
             <button type="button" class="chip chip-monday" id="discuss-chip" aria-pressed="false">&#128197; Discuss Monday (0)</button>
             <button type="button" class="chip" id="flagged-chip" aria-pressed="false">&#9734; Important (0)</button>
+            <button type="button" class="chip" id="snoozed-chip" aria-pressed="false">&#128164; Snoozed (0)</button>
           </div>
         </div>
         <div class="filter-group filter-wide">
@@ -378,6 +402,8 @@
   </template>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=20270101-upgrades"></script>
+  <script src="features.js?v=20270101-features"></script>
+  <script src="app.js?v=20270101-features"></script>
+  <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(function(){});}</script>
 </body>
 </html>

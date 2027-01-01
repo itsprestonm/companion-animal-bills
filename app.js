@@ -685,6 +685,47 @@
     return map;
   }
 
+  var SNOOZE_LOCAL_KEY = "tracker.snooze.v1";
+  var compareIds = [];
+  var snoozeFilterOnly = false;
+  function loadLocalSnooze() { try { return JSON.parse(localStorage.getItem(SNOOZE_LOCAL_KEY) || "{}"); } catch (e) { return {}; } }
+  function saveLocalSnooze(m) { try { localStorage.setItem(SNOOZE_LOCAL_KEY, JSON.stringify(m)); } catch (e) {} }
+  function currentBillActionToken(bill) {
+    var bc = getBillCampaign(bill.id) || {};
+    return (bc.last_action_date || bill.last_action_date_iso || bill.last_action_date || "") + "|" + (bc.change_hash || "");
+  }
+  function getSnoozeToken(bill) {
+    var remote = (store && store.bills && store.bills[bill.id] && store.bills[bill.id].snoozed) || "";
+    var local = loadLocalSnooze()[bill.id] || "";
+    return remote || local || "";
+  }
+  function isBillSnoozed(bill) {
+    var tok = getSnoozeToken(bill);
+    if (!tok) return false;
+    // Auto-wake if last_action_date or change_hash has changed since snooze!
+    return tok === currentBillActionToken(bill);
+  }
+  function toggleBillSnooze(bill) {
+    var local = loadLocalSnooze();
+    var currently = isBillSnoozed(bill);
+    var nextVal = currently ? "" : currentBillActionToken(bill);
+    if (nextVal) local[bill.id] = nextVal; else delete local[bill.id];
+    saveLocalSnooze(local);
+    if (store && store.bills) {
+      store.bills[bill.id] = Object.assign({}, store.bills[bill.id] || { billId: bill.id }, { snoozed: nextVal });
+    }
+    pushAction(Object.assign({ op: "bill_snooze", snoozed: nextVal }, billPayload(bill)));
+    toast(nextVal ? "Snoozed until next action" : "Unsnoozed bill");
+    renderBills();
+  }
+  function updateCompareBar() {
+    var bar = document.getElementById("compare-bar");
+    var txt = document.getElementById("compare-bar-text");
+    if (!bar || !txt) return;
+    bar.hidden = compareIds.length < 2;
+    txt.textContent = compareIds.length + " bill" + (compareIds.length === 1 ? "" : "s") + " selected to compare (max 3)";
+  }
+
   function campaignStripHtml(bill) {
     var bc = getBillCampaign(bill.id);
     var parts = [];
@@ -749,9 +790,9 @@
       body += '<div class="detail-section"><h4>Sponsors (' + sponsors.length + ')</h4><ul class="detail-list">';
       sponsors.forEach(function (sp) {
         var meta = [sp.party, sp.chamber_role, sp.district ? "Dist. " + sp.district : ""].filter(Boolean).join(" &middot; ");
-        var nameHtml = sp.url
-          ? '<a href="' + esc(sp.url) + '" target="_blank" rel="noopener">' + esc(sp.name) + " &#8599;</a>"
-          : "<strong>" + esc(sp.name) + "</strong>";
+        var nameHtml = '<button type="button" class="cc-linkbtn sponsor-profile-btn" data-sponsor-modal="' + esc(sp.id || sp.name) + '" data-sponsor-bill="' + esc(bill.id) + '">' + esc(sp.name) + "</button>" +
+          (sp.email ? ' <a class="contact-mini" href="mailto:' + esc(sp.email) + '" title="Email ' + esc(sp.name) + '">Email</a>' : "") +
+          (sp.phone ? ' <a class="contact-mini" href="tel:' + esc(sp.phone) + '" title="Call ' + esc(sp.name) + '">' + esc(sp.phone) + '</a>' : "");
         var others = (otherMap[sp.id] || []).filter(function (ob) { return ob.bill_id !== bill.id; });
         var othersHtml = "";
         if (others.length) {
@@ -1195,6 +1236,25 @@
     if (campB && campB.text_changes && campB.text_changes.length) {
       html += '<span class="badge text-changed-badge">Text changed</span>';
     }
+    if (campB && campB.is_stale_priority && tr === "priority") {
+      html += '<span class="badge stale-badge" title="No recorded action in ' + esc(campB.days_since_action) + ' days">Stale (' + esc(campB.days_since_action) + 'd)</span>';
+    }
+    if (campB && campB.governor_desk) {
+      html += '<span class="badge govdesk-badge" title="' + esc(campB.governor_desk.notes || "Awaiting governor action") + '">Governor&rsquo;s desk (' + esc(campB.governor_desk.days_left) + 'd)</span>';
+    }
+    if (campB && campB.passage_odds) {
+      var po = campB.passage_odds;
+      var tip = "Passage likelihood heuristic (" + po.score + "%): " + (po.factors || []).join(" · ");
+      html += '<span class="badge passage-odds-pill odds-' + esc(po.tier) + '" title="' + esc(tip) + '">Odds: ' + esc(po.tier) + ' (' + esc(po.score) + '%)</span>';
+    }
+    if (campB && campB.related_news && campB.related_news.length) {
+      html += '<span class="badge news-hit-badge">In the news (' + campB.related_news.length + ')</span>';
+    }
+    if (campB && campB.similar_bills && campB.similar_bills.length) {
+      var topSim = campB.similar_bills[0];
+      var pct = topSim.pct || Math.round((topSim.score || 0) * 100);
+      html += '<button type="button" class="badge sim-match-badge" data-jump-bill="' + esc(topSim.id) + '" title="' + esc("Model/similar bill match: " + topSim.title) + '">Similar to ' + esc(topSim.jurisdiction + " " + topSim.number) + ' (' + pct + '%)</button>';
+    }
     html += "</div>";
     html += '<h3 class="title">' + esc(bill.title) + "</h3>";
     html += '<p class="summary">' + esc(bill.summary) + "</p>";
@@ -1232,6 +1292,9 @@
     html += '<div class="rail-meta-controls"><div class="toggle-row">' +
       '<button type="button" class="meta-toggle-btn' + (monday ? " is-monday-on" : "") + '" data-bill-monday="' + esc(bill.id) + '" aria-pressed="' + monday + '">&#128197; ' + (monday ? "Monday &#10003;" : "Discuss Monday") + "</button>" +
       '<button type="button" class="meta-toggle-btn' + (flagged ? " is-flag-on" : "") + '" data-bill-flag="' + esc(bill.id) + '" aria-pressed="' + flagged + '">' + (flagged ? "&#9733; Important" : "&#9734; Important") + "</button>" +
+      '<button type="button" class="meta-toggle-btn' + (isBillSnoozed(bill) ? " is-snooze-on" : "") + '" data-bill-snooze="' + esc(bill.id) + '">' + (isBillSnoozed(bill) ? "&#128164; Unsnooze" : "&#128164; Snooze") + "</button>" +
+      '<button type="button" class="meta-toggle-btn" data-bill-brief="' + esc(bill.id) + '">&#128424; Brief</button>' +
+      '<button type="button" class="meta-toggle-btn' + (compareIds.indexOf(bill.id) !== -1 ? " is-cmp-on" : "") + '" data-bill-compare="' + esc(bill.id) + '">' + (compareIds.indexOf(bill.id) !== -1 ? "&#10003; Comparing" : "+ Compare") + "</button>" +
       "</div></div>";
     html += "</aside></div></article></div>";
     return html;
@@ -1923,7 +1986,11 @@
       return ccTileHtml(name, ab, CC_TILES[ab][0], CC_TILES[ab][1], counts, max);
     }).join("");
     html += ccTileHtml("Federal", "US", 7, 10, counts, max).replace('class="cc-tile', 'class="cc-tile cc-tile-federal');
-    el.innerHTML = html;
+    if (window.TrackerFeatures && window.TrackerFeatures.renderSvgUsMap) {
+      window.TrackerFeatures.renderSvgUsMap(el, counts);
+    } else {
+      el.innerHTML = html;
+    }
     var lg = document.getElementById("cc-map-legend");
     if (lg) {
       var steps = [0, 1, Math.ceil(max / 3), Math.ceil(max * 2 / 3), max].filter(function (v, i, a) { return a.indexOf(v) === i; });
@@ -2069,6 +2136,9 @@
     ccRenderMovers();
     ccRenderApiUsage();
     ccRenderIcsFeeds();
+    if (window.TrackerFeatures && window.TrackerFeatures.renderCommandCenterExtras) {
+      window.TrackerFeatures.renderCommandCenterExtras({ data: data, getTriage: getTriage, readableDate: readableDate });
+    }
   }
 
   function ccShiftMonth(delta) {
@@ -2743,10 +2813,86 @@
       function (id) { moveNewsTriage(findNewsById(id), "skipped", true); }
     );
 
+    // Global click handlers for Brief, Snooze, Compare, Sponsor Profile, Snoozed chip
+    document.addEventListener("click", function (e) {
+      var t = e.target;
+      var snChip = t.closest("#snoozed-chip");
+      if (snChip) { snoozeFilterOnly = !snoozeFilterOnly; renderBills(); return; }
+      var snBtn = t.closest("[data-bill-snooze]");
+      if (snBtn) { var sb = findBillById(snBtn.dataset.billSnooze); if (sb) toggleBillSnooze(sb); return; }
+      var brBtn = t.closest("[data-bill-brief]");
+      if (brBtn && window.TrackerFeatures) {
+        var bb = findBillById(brBtn.dataset.billBrief);
+        if (bb) {
+          var tr = getTriage(bb), pos = getPosition(bb);
+          window.TrackerFeatures.openBillBrief(bb, getBillCampaign(bb.id) || {}, BILL_LABELS[tr] || "Needs Triage", POSITION_LABELS[pos] || "", getBillNotes(bb.id), readableDate);
+        }
+        return;
+      }
+      var cmpBtn = t.closest("[data-bill-compare]");
+      if (cmpBtn) {
+        var cid = cmpBtn.dataset.billCompare;
+        var ci = compareIds.indexOf(cid);
+        if (ci !== -1) compareIds.splice(ci, 1);
+        else if (compareIds.length < 3) compareIds.push(cid);
+        else toast("Select up to 3 bills to compare");
+        updateCompareBar();
+        renderBills();
+        return;
+      }
+      if (t.closest("#compare-open-btn") && window.TrackerFeatures) {
+        var blist = compareIds.map(findBillById).filter(Boolean);
+        if (blist.length >= 2) {
+          window.TrackerFeatures.openCompareModal(blist, getBillCampaign, function (b) { return BILL_LABELS[getTriage(b)] || "Needs Triage"; });
+        }
+        return;
+      }
+      if (t.closest("#compare-clear-btn")) { compareIds = []; updateCompareBar(); renderBills(); return; }
+      var spBtn = t.closest("[data-sponsor-modal]");
+      if (spBtn && window.TrackerFeatures) {
+        var sid = spBtn.dataset.sponsorModal;
+        var sbid = spBtn.dataset.sponsorBill;
+        var bc = getBillCampaign(sbid) || {};
+        var sp = (bc.sponsors || []).find(function (x) { return (x.id || x.name) === sid; }) || { name: sid };
+        var camp = getCampaign();
+        var legs = Array.isArray(camp.legislators) ? camp.legislators : Object.values(camp.legislators || {});
+        var fullLeg = legs.find(function (l) { return l.id === sp.id || (l.name === sp.name && (!sp.state || l.state === sp.state)); }) || {};
+        var merged = Object.assign({}, fullLeg, sp, {
+          state: fullLeg.state || (findBillById(sbid) || {}).jurisdiction || "",
+          committees: (sp.committees && sp.committees.length) ? sp.committees : (fullLeg.committees || []),
+          email: sp.email || fullLeg.email || "",
+          phone: sp.phone || fullLeg.phone || "",
+          office: sp.office || fullLeg.office || ""
+        });
+        window.TrackerFeatures.openSponsorModal(merged, fullLeg.sponsored || [], function (jumpId) {
+          setTab("bills");
+          setTimeout(function () {
+            var cardEl = document.getElementById("bill-" + jumpId) || document.querySelector('[data-card-id="' + jumpId + '"]');
+            if (cardEl) cardEl.scrollIntoView({ behavior: "smooth", block: "center" });
+          }, 80);
+        });
+        return;
+      }
+    });
+
     // Keyboard shortcuts
     document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && window.TrackerFeatures) { window.TrackerFeatures.closeModal(); return; }
       if (e.target && e.target.closest("input, textarea, select, [contenteditable], dialog")) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === "?" && window.TrackerFeatures) {
+        e.preventDefault();
+        if (document.getElementById("tf-modal-backdrop")) window.TrackerFeatures.closeModal();
+        else window.TrackerFeatures.openShortcutsModal();
+        return;
+      }
+      if (e.key === "/") {
+        e.preventDefault();
+        if (currentTab !== "bills") setTab("bills");
+        var s = document.getElementById("search");
+        if (s) { s.focus(); s.select(); }
+        return;
+      }
       if (currentTab !== "bills" && currentTab !== "news") return;
       var container = document.getElementById(currentTab === "bills" ? "bill-list" : "news-buzz-list");
       if (!container) return;
