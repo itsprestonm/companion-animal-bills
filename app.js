@@ -1232,7 +1232,7 @@
     if (monday) html += '<span class="badge monday-badge">&#128197; Discuss Monday</span>';
     html += positionBadgeHtml(bill);
     if (bill.manual_added) html += '<span class="badge manual-badge">Manually added</span>';
-    var campB = getCampaignBill(bill.id);
+    var campB = getBillCampaign(bill.id);
     if (campB && campB.text_changes && campB.text_changes.length) {
       html += '<span class="badge text-changed-badge">Text changed</span>';
     }
@@ -2035,7 +2035,7 @@
       var tr = getTriage(b);
       var d = isoDate(b, "last_action_date_iso", "last_action_date");
       var isNew = ccInWindow(d, 7, today);
-      var cb = getCampaignBill(b.id);
+      var cb = getBillCampaign(b.id);
       var tcs = (cb && cb.text_changes) || [];
       var latestTc = tcs.length ? tcs[tcs.length - 1] : null;
       return '<li class="cc-mover cc-mover-' + tr + '"><div class="cc-mover-top">' +
