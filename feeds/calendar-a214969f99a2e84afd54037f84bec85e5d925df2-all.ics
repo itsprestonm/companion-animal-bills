@@ -1,0 +1,1497 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Companion Animal Policy Tracker//Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Companion Animal Bills — Priority + Watch & 2027 Deadlines
+X-WR-TIMEZONE:America/Chicago
+BEGIN:VTIMEZONE
+TZID:America/Chicago
+X-LIC-LOCATION:America/Chicago
+BEGIN:DAYLIGHT
+TZOFFSETFROM:-0600
+TZOFFSETTO:-0500
+TZNAME:CDT
+DTSTART:19700308T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:-0500
+TZOFFSETTO:-0600
+TZNAME:CST
+DTSTART:19701101T020000
+RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:convene-5bd6de6e9b60de6a@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Alabama — 2027 Legislative Session Convenes
+DESCRIPTION:Alabama — 2027 Legislative Session Convenes\nNotes: Organizat
+ ional session 2027-01-12\nSource: https://www.multistate.us/resources/2027
+ -legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-4d3cc5042ebe9106@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270513
+DTEND;VALUE=DATE:20270514
+SUMMARY:Alabama — 2027 Session Adjournment Target
+DESCRIPTION:Alabama — 2027 Session Adjournment Target\nNotes: Organizatio
+ nal session 2027-01-12\nSource: https://www.multistate.us/resources/2027-l
+ egislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:convene-736a555e49b56082@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270119
+DTEND;VALUE=DATE:20270120
+SUMMARY:Alaska — 2027 Legislative Session Convenes
+DESCRIPTION:Alaska — 2027 Legislative Session Convenes\nSource: https://w
+ ww.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-c8e475ae8135896c@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270519
+DTEND;VALUE=DATE:20270520
+SUMMARY:Alaska — 2027 Session Adjournment Target
+DESCRIPTION:Alaska — 2027 Session Adjournment Target\nSource: https://www
+ .multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:convene-d0bcf2e645025ef2@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270111
+DTEND;VALUE=DATE:20270112
+SUMMARY:Arizona — 2027 Legislative Session Convenes
+DESCRIPTION:Arizona — 2027 Legislative Session Convenes\nNotes: 100-day s
+ tatutory adjournment 2027-04-20\, typically extended for budget negotiatio
+ ns\nSource: https://www.multistate.us/resources/2027-legislative-session-d
+ ates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-73de80a2559218a0@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270521
+DTEND;VALUE=DATE:20270522
+SUMMARY:Arizona — 2027 Session Adjournment Target
+DESCRIPTION:Arizona — 2027 Session Adjournment Target\nNotes: 100-day sta
+ tutory adjournment 2027-04-20\, typically extended for budget negotiations
+ \nSource: https://www.multistate.us/resources/2027-legislative-session-dat
+ es
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:convene-f1348d9a94b455f9@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270111
+DTEND;VALUE=DATE:20270112
+SUMMARY:Arkansas — 2027 Legislative Session Convenes
+DESCRIPTION:Arkansas — 2027 Legislative Session Convenes\nSource: https:/
+ /www.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-0b3b0967c5f38fca@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270428
+DTEND;VALUE=DATE:20270429
+SUMMARY:Arkansas — 2027 Session Adjournment Target
+DESCRIPTION:Arkansas — 2027 Session Adjournment Target\nSource: https://w
+ ww.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:hintro-9ef2f557dccaa945@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270219
+DTEND;VALUE=DATE:20270220
+SUMMARY:California — House Bill Intro Deadline
+DESCRIPTION:California — House Bill Intro Deadline\nSource: https://www.m
+ ultistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:sintro-9ef2f557dccaa945@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270219
+DTEND;VALUE=DATE:20270220
+SUMMARY:California — Senate Bill Intro Deadline
+DESCRIPTION:California — Senate Bill Intro Deadline\nSource: https://www.
+ multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:crossover-c5d7f0ead4f092e0@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270604
+DTEND;VALUE=DATE:20270605
+SUMMARY:California — Crossover Deadline
+DESCRIPTION:California — Crossover Deadline\nSource: https://www.multista
+ te.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-fc86788347240836@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270910
+DTEND;VALUE=DATE:20270911
+SUMMARY:California — 2027 Session Adjournment Target
+DESCRIPTION:California — 2027 Session Adjournment Target\nSource: https:/
+ /www.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:convene-d2b6f247cc664a0a@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270111
+DTEND;VALUE=DATE:20270112
+SUMMARY:Colorado — 2027 Legislative Session Convenes
+DESCRIPTION:Colorado — 2027 Legislative Session Convenes\nSource: https:/
+ /www.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-1b4c4691724ca360@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270510
+DTEND;VALUE=DATE:20270511
+SUMMARY:Colorado — 2027 Session Adjournment Target
+DESCRIPTION:Colorado — 2027 Session Adjournment Target\nSource: https://w
+ ww.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:convene-5222c3e2b5b71b81@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270106
+DTEND;VALUE=DATE:20270107
+SUMMARY:Connecticut — 2027 Legislative Session Convenes
+DESCRIPTION:Connecticut — 2027 Legislative Session Convenes\nSource: http
+ s://www.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-5ff7d6cb349f993b@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270609
+DTEND;VALUE=DATE:20270610
+SUMMARY:Connecticut — 2027 Session Adjournment Target
+DESCRIPTION:Connecticut — 2027 Session Adjournment Target\nSource: https:
+ //www.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:convene-87f74e7c40644816@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270112
+DTEND;VALUE=DATE:20270113
+SUMMARY:Delaware — 2027 Legislative Session Convenes
+DESCRIPTION:Delaware — 2027 Legislative Session Convenes\nSource: https:/
+ /www.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-776545dfb2b50d90@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270630
+DTEND;VALUE=DATE:20270701
+SUMMARY:Delaware — 2027 Session Adjournment Target
+DESCRIPTION:Delaware — 2027 Session Adjournment Target\nSource: https://w
+ ww.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:convene-3c439c52829c2e73@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270103
+DTEND;VALUE=DATE:20270104
+SUMMARY:Federal — 2027 Legislative Session Convenes
+DESCRIPTION:Federal — 2027 Legislative Session Convenes\nNotes: 120th Con
+ gress (2027-2028)\nSource: https://www.multistate.us/resources/2027-legisl
+ ative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-b222bf5f84048f59@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20290103
+DTEND;VALUE=DATE:20290104
+SUMMARY:Federal — 2027 Session Adjournment Target
+DESCRIPTION:Federal — 2027 Session Adjournment Target\nNotes: 120th Congr
+ ess (2027-2028)\nSource: https://www.multistate.us/resources/2027-legislat
+ ive-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:convene-477d12ba57000a49@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270302
+DTEND;VALUE=DATE:20270303
+SUMMARY:Florida — 2027 Legislative Session Convenes
+DESCRIPTION:Florida — 2027 Legislative Session Convenes\nSource: https://
+ www.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:hintro-477d12ba57000a49@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270302
+DTEND;VALUE=DATE:20270303
+SUMMARY:Florida — House Bill Intro Deadline
+DESCRIPTION:Florida — House Bill Intro Deadline\nSource: https://www.mult
+ istate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:sintro-477d12ba57000a49@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270302
+DTEND;VALUE=DATE:20270303
+SUMMARY:Florida — Senate Bill Intro Deadline
+DESCRIPTION:Florida — Senate Bill Intro Deadline\nSource: https://www.mul
+ tistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-5964240226f7dc02@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270430
+DTEND;VALUE=DATE:20270501
+SUMMARY:Florida — 2027 Session Adjournment Target
+DESCRIPTION:Florida — 2027 Session Adjournment Target\nSource: https://ww
+ w.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:convene-6996bfe0f31cad23@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270111
+DTEND;VALUE=DATE:20270112
+SUMMARY:Georgia — 2027 Legislative Session Convenes
+DESCRIPTION:Georgia — 2027 Legislative Session Convenes\nSource: https://
+ www.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-88f42f0c4c77d696@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270331
+DTEND;VALUE=DATE:20270401
+SUMMARY:Georgia — 2027 Session Adjournment Target
+DESCRIPTION:Georgia — 2027 Session Adjournment Target\nSource: https://ww
+ w.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:convene-c56d6c454ca74abc@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270120
+DTEND;VALUE=DATE:20270121
+SUMMARY:Hawaii — 2027 Legislative Session Convenes
+DESCRIPTION:Hawaii — 2027 Legislative Session Convenes\nSource: https://w
+ ww.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:hintro-5b2efd0676e5d248@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270127
+DTEND;VALUE=DATE:20270128
+SUMMARY:Hawaii — House Bill Intro Deadline
+DESCRIPTION:Hawaii — House Bill Intro Deadline\nSource: https://www.multi
+ state.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:sintro-5b2efd0676e5d248@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270127
+DTEND;VALUE=DATE:20270128
+SUMMARY:Hawaii — Senate Bill Intro Deadline
+DESCRIPTION:Hawaii — Senate Bill Intro Deadline\nSource: https://www.mult
+ istate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:crossover-65de467d4380a754@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270311
+DTEND;VALUE=DATE:20270312
+SUMMARY:Hawaii — Crossover Deadline
+DESCRIPTION:Hawaii — Crossover Deadline\nSource: https://www.multistate.u
+ s/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-c13ac7de06b0593b@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270507
+DTEND;VALUE=DATE:20270508
+SUMMARY:Hawaii — 2027 Session Adjournment Target
+DESCRIPTION:Hawaii — 2027 Session Adjournment Target\nSource: https://www
+ .multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:convene-d519dd779922f65e@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270111
+DTEND;VALUE=DATE:20270112
+SUMMARY:Idaho — 2027 Legislative Session Convenes
+DESCRIPTION:Idaho — 2027 Legislative Session Convenes\nSource: https://ww
+ w.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-95689cf405fe5ba6@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270326
+DTEND;VALUE=DATE:20270327
+SUMMARY:Idaho — 2027 Session Adjournment Target
+DESCRIPTION:Idaho — 2027 Session Adjournment Target\nSource: https://www.
+ multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:convene-7c13c09223b06833@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270113
+DTEND;VALUE=DATE:20270114
+SUMMARY:Illinois — 2027 Legislative Session Convenes
+DESCRIPTION:Illinois — 2027 Legislative Session Convenes\nNotes: Committe
+ e deadline 2027-03-19\nSource: https://www.multistate.us/resources/2027-le
+ gislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:hintro-7e8749f166045d5b@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270226
+DTEND;VALUE=DATE:20270227
+SUMMARY:Illinois — House Bill Intro Deadline
+DESCRIPTION:Illinois — House Bill Intro Deadline\nNotes: Committee deadli
+ ne 2027-03-19\nSource: https://www.multistate.us/resources/2027-legislativ
+ e-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:sintro-6623522d8f3537c5@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270205
+DTEND;VALUE=DATE:20270206
+SUMMARY:Illinois — Senate Bill Intro Deadline
+DESCRIPTION:Illinois — Senate Bill Intro Deadline\nNotes: Committee deadl
+ ine 2027-03-19\nSource: https://www.multistate.us/resources/2027-legislati
+ ve-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:crossover-6807e0090473640d@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270416
+DTEND;VALUE=DATE:20270417
+SUMMARY:Illinois — Crossover Deadline
+DESCRIPTION:Illinois — Crossover Deadline\nNotes: Committee deadline 2027
+ -03-19\nSource: https://www.multistate.us/resources/2027-legislative-sessi
+ on-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-54367e003c0f26e8@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270528
+DTEND;VALUE=DATE:20270529
+SUMMARY:Illinois — 2027 Session Adjournment Target
+DESCRIPTION:Illinois — 2027 Session Adjournment Target\nNotes: Committee 
+ deadline 2027-03-19\nSource: https://www.multistate.us/resources/2027-legi
+ slative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:convene-816d985a7dac78d2@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270111
+DTEND;VALUE=DATE:20270112
+SUMMARY:Indiana — 2027 Legislative Session Convenes
+DESCRIPTION:Indiana — 2027 Legislative Session Convenes\nNotes: Organizat
+ ion Day 2026-11-17\nSource: https://www.multistate.us/resources/2027-legis
+ lative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-884d12f265d2d77d@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270429
+DTEND;VALUE=DATE:20270430
+SUMMARY:Indiana — 2027 Session Adjournment Target
+DESCRIPTION:Indiana — 2027 Session Adjournment Target\nNotes: Organizatio
+ n Day 2026-11-17\nSource: https://www.multistate.us/resources/2027-legisla
+ tive-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:convene-73c19ddf60e9095a@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270111
+DTEND;VALUE=DATE:20270112
+SUMMARY:Iowa — 2027 Legislative Session Convenes
+DESCRIPTION:Iowa — 2027 Legislative Session Convenes\nSource: https://www
+ .multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:hintro-8b05afd4eef5cf82@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270212
+DTEND;VALUE=DATE:20270213
+SUMMARY:Iowa — House Bill Intro Deadline
+DESCRIPTION:Iowa — House Bill Intro Deadline\nSource: https://www.multist
+ ate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:sintro-8b05afd4eef5cf82@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270212
+DTEND;VALUE=DATE:20270213
+SUMMARY:Iowa — Senate Bill Intro Deadline
+DESCRIPTION:Iowa — Senate Bill Intro Deadline\nSource: https://www.multis
+ tate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:crossover-65dc3115c9c07e3a@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270319
+DTEND;VALUE=DATE:20270320
+SUMMARY:Iowa — Crossover Deadline
+DESCRIPTION:Iowa — Crossover Deadline\nSource: https://www.multistate.us/
+ resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-57fd96bd9a66f1d5@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270430
+DTEND;VALUE=DATE:20270501
+SUMMARY:Iowa — 2027 Session Adjournment Target
+DESCRIPTION:Iowa — 2027 Session Adjournment Target\nSource: https://www.m
+ ultistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:convene-8bfcdb46eeb8de0c@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270111
+DTEND;VALUE=DATE:20270112
+SUMMARY:Kansas — 2027 Legislative Session Convenes
+DESCRIPTION:Kansas — 2027 Legislative Session Convenes\nSource: https://w
+ ww.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-3f7521ed3f863470@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270507
+DTEND;VALUE=DATE:20270508
+SUMMARY:Kansas — 2027 Session Adjournment Target
+DESCRIPTION:Kansas — 2027 Session Adjournment Target\nSource: https://www
+ .multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:convene-08a1fea59308e41c@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270105
+DTEND;VALUE=DATE:20270106
+SUMMARY:Kentucky — 2027 Legislative Session Convenes
+DESCRIPTION:Kentucky — 2027 Legislative Session Convenes\nSource: https:/
+ /www.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-970f588d20531fc8@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270330
+DTEND;VALUE=DATE:20270331
+SUMMARY:Kentucky — 2027 Session Adjournment Target
+DESCRIPTION:Kentucky — 2027 Session Adjournment Target\nSource: https://w
+ ww.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:convene-0c37f882daa67abc@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270412
+DTEND;VALUE=DATE:20270413
+SUMMARY:Louisiana — 2027 Legislative Session Convenes
+DESCRIPTION:Louisiana — 2027 Legislative Session Convenes\nSource: https:
+ //www.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:hintro-7a115ff9f06c4f56@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270421
+DTEND;VALUE=DATE:20270422
+SUMMARY:Louisiana — House Bill Intro Deadline
+DESCRIPTION:Louisiana — House Bill Intro Deadline\nSource: https://www.mu
+ ltistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:sintro-7a115ff9f06c4f56@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270421
+DTEND;VALUE=DATE:20270422
+SUMMARY:Louisiana — Senate Bill Intro Deadline
+DESCRIPTION:Louisiana — Senate Bill Intro Deadline\nSource: https://www.m
+ ultistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:crossover-ae2b6c90a9439ae8@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270607
+DTEND;VALUE=DATE:20270608
+SUMMARY:Louisiana — Crossover Deadline
+DESCRIPTION:Louisiana — Crossover Deadline\nSource: https://www.multistat
+ e.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-9367f4f0d62abf0a@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270610
+DTEND;VALUE=DATE:20270611
+SUMMARY:Louisiana — 2027 Session Adjournment Target
+DESCRIPTION:Louisiana — 2027 Session Adjournment Target\nSource: https://
+ www.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-c4acaa505c46058a@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270616
+DTEND;VALUE=DATE:20270617
+SUMMARY:Maine — 2027 Session Adjournment Target
+DESCRIPTION:Maine — 2027 Session Adjournment Target\nSource: https://www.
+ multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:convene-d46ee8051a6a11bf@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270113
+DTEND;VALUE=DATE:20270114
+SUMMARY:Maryland — 2027 Legislative Session Convenes
+DESCRIPTION:Maryland — 2027 Legislative Session Convenes\nSource: https:/
+ /www.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-f06008b3aa808984@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270412
+DTEND;VALUE=DATE:20270413
+SUMMARY:Maryland — 2027 Session Adjournment Target
+DESCRIPTION:Maryland — 2027 Session Adjournment Target\nSource: https://w
+ ww.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:convene-a8471d04526c7730@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270106
+DTEND;VALUE=DATE:20270107
+SUMMARY:Massachusetts — 2027 Legislative Session Convenes
+DESCRIPTION:Massachusetts — 2027 Legislative Session Convenes\nSource: ht
+ tps://www.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-8214de5d7353d5ab@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20271117
+DTEND;VALUE=DATE:20271118
+SUMMARY:Massachusetts — 2027 Session Adjournment Target
+DESCRIPTION:Massachusetts — 2027 Session Adjournment Target\nSource: http
+ s://www.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:convene-485e53b8ce55de60@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270113
+DTEND;VALUE=DATE:20270114
+SUMMARY:Michigan — 2027 Legislative Session Convenes
+DESCRIPTION:Michigan — 2027 Legislative Session Convenes\nSource: https:/
+ /www.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-8823b9f7463f0203@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20271231
+DTEND;VALUE=DATE:20280101
+SUMMARY:Michigan — 2027 Session Adjournment Target
+DESCRIPTION:Michigan — 2027 Session Adjournment Target\nSource: https://w
+ ww.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:convene-4dd2e22b1bf6c094@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270112
+DTEND;VALUE=DATE:20270113
+SUMMARY:Minnesota — 2027 Legislative Session Convenes
+DESCRIPTION:Minnesota — 2027 Legislative Session Convenes\nSource: https:
+ //www.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-926ba9fa709d9d9f@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270517
+DTEND;VALUE=DATE:20270518
+SUMMARY:Minnesota — 2027 Session Adjournment Target
+DESCRIPTION:Minnesota — 2027 Session Adjournment Target\nSource: https://
+ www.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:convene-164740c746705425@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270105
+DTEND;VALUE=DATE:20270106
+SUMMARY:Mississippi — 2027 Legislative Session Convenes
+DESCRIPTION:Mississippi — 2027 Legislative Session Convenes\nSource: http
+ s://www.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-977c9f5bd53d5ca9@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270510
+DTEND;VALUE=DATE:20270511
+SUMMARY:Mississippi — 2027 Session Adjournment Target
+DESCRIPTION:Mississippi — 2027 Session Adjournment Target\nSource: https:
+ //www.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:convene-5625cdfb00624df9@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270106
+DTEND;VALUE=DATE:20270107
+SUMMARY:Missouri — 2027 Legislative Session Convenes
+DESCRIPTION:Missouri — 2027 Legislative Session Convenes\nSource: https:/
+ /www.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-0b95876237c81bad@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270514
+DTEND;VALUE=DATE:20270515
+SUMMARY:Missouri — 2027 Session Adjournment Target
+DESCRIPTION:Missouri — 2027 Session Adjournment Target\nSource: https://w
+ ww.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:convene-cd3b5a871e3f6eb8@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270105
+SUMMARY:Montana — 2027 Legislative Session Convenes
+DESCRIPTION:Montana — 2027 Legislative Session Convenes\nSource: https://
+ www.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-4b659958b1741040@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270430
+DTEND;VALUE=DATE:20270501
+SUMMARY:Montana — 2027 Session Adjournment Target
+DESCRIPTION:Montana — 2027 Session Adjournment Target\nSource: https://ww
+ w.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:convene-ed276c33c6241458@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270106
+DTEND;VALUE=DATE:20270107
+SUMMARY:Nebraska — 2027 Legislative Session Convenes
+DESCRIPTION:Nebraska — 2027 Legislative Session Convenes\nSource: https:/
+ /www.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-b0bd045869c817a0@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270604
+DTEND;VALUE=DATE:20270605
+SUMMARY:Nebraska — 2027 Session Adjournment Target
+DESCRIPTION:Nebraska — 2027 Session Adjournment Target\nSource: https://w
+ ww.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:convene-379a0eb6877b17ef@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+SUMMARY:Nevada — 2027 Legislative Session Convenes
+DESCRIPTION:Nevada — 2027 Legislative Session Convenes\nSource: https://w
+ ww.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:hintro-6eaf91a525bc428a@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270315
+DTEND;VALUE=DATE:20270316
+SUMMARY:Nevada — House Bill Intro Deadline
+DESCRIPTION:Nevada — House Bill Intro Deadline\nSource: https://www.multi
+ state.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:sintro-6eaf91a525bc428a@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270315
+DTEND;VALUE=DATE:20270316
+SUMMARY:Nevada — Senate Bill Intro Deadline
+DESCRIPTION:Nevada — Senate Bill Intro Deadline\nSource: https://www.mult
+ istate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:crossover-3fdfb06435199099@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270420
+DTEND;VALUE=DATE:20270421
+SUMMARY:Nevada — Crossover Deadline
+DESCRIPTION:Nevada — Crossover Deadline\nSource: https://www.multistate.u
+ s/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-1ada6b184c6930d0@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270531
+DTEND;VALUE=DATE:20270601
+SUMMARY:Nevada — 2027 Session Adjournment Target
+DESCRIPTION:Nevada — 2027 Session Adjournment Target\nSource: https://www
+ .multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:convene-191646320a931dac@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270106
+DTEND;VALUE=DATE:20270107
+SUMMARY:New Hampshire — 2027 Legislative Session Convenes
+DESCRIPTION:New Hampshire — 2027 Legislative Session Convenes\nSource: ht
+ tps://www.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:hintro-e03d8a74242c3a14@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270115
+DTEND;VALUE=DATE:20270116
+SUMMARY:New Hampshire — House Bill Intro Deadline
+DESCRIPTION:New Hampshire — House Bill Intro Deadline\nSource: https://ww
+ w.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-1ffbbbe72f26249c@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270630
+DTEND;VALUE=DATE:20270701
+SUMMARY:New Hampshire — 2027 Session Adjournment Target
+DESCRIPTION:New Hampshire — 2027 Session Adjournment Target\nSource: http
+ s://www.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:convene-19b18a88253b8191@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270112
+DTEND;VALUE=DATE:20270113
+SUMMARY:New Jersey — 2027 Legislative Session Convenes
+DESCRIPTION:New Jersey — 2027 Legislative Session Convenes\nNotes: 2026-2
+ 027 biennial session\; bills carry over from 2026\nSource: https://www.mul
+ tistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-797564184e31d4dd@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20280111
+DTEND;VALUE=DATE:20280112
+SUMMARY:New Jersey — 2027 Session Adjournment Target
+DESCRIPTION:New Jersey — 2027 Session Adjournment Target\nNotes: 2026-202
+ 7 biennial session\; bills carry over from 2026\nSource: https://www.multi
+ state.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:convene-a1d0a000272f063d@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270119
+DTEND;VALUE=DATE:20270120
+SUMMARY:New Mexico — 2027 Legislative Session Convenes
+DESCRIPTION:New Mexico — 2027 Legislative Session Convenes\nSource: https
+ ://www.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:hintro-93c59ee43b75aff6@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270218
+DTEND;VALUE=DATE:20270219
+SUMMARY:New Mexico — House Bill Intro Deadline
+DESCRIPTION:New Mexico — House Bill Intro Deadline\nSource: https://www.m
+ ultistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:sintro-93c59ee43b75aff6@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270218
+DTEND;VALUE=DATE:20270219
+SUMMARY:New Mexico — Senate Bill Intro Deadline
+DESCRIPTION:New Mexico — Senate Bill Intro Deadline\nSource: https://www.
+ multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-ac57ca4caccc0925@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270320
+DTEND;VALUE=DATE:20270321
+SUMMARY:New Mexico — 2027 Session Adjournment Target
+DESCRIPTION:New Mexico — 2027 Session Adjournment Target\nSource: https:/
+ /www.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:convene-9b62a4f7e9cdacc9@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270106
+DTEND;VALUE=DATE:20270107
+SUMMARY:New York — 2027 Legislative Session Convenes
+DESCRIPTION:New York — 2027 Legislative Session Convenes\nSource: https:/
+ /www.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-3f91978246c3b5bf@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270609
+DTEND;VALUE=DATE:20270610
+SUMMARY:New York — 2027 Session Adjournment Target
+DESCRIPTION:New York — 2027 Session Adjournment Target\nSource: https://w
+ ww.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:convene-a3be3b1b187de473@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270113
+DTEND;VALUE=DATE:20270114
+SUMMARY:North Carolina — 2027 Legislative Session Convenes
+DESCRIPTION:North Carolina — 2027 Legislative Session Convenes\nNotes: Or
+ ganizational day 2027-01-13\; first floor session 2027-01-27\nSource: http
+ s://www.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-56e64e44c6c30c8e@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270730
+DTEND;VALUE=DATE:20270731
+SUMMARY:North Carolina — 2027 Session Adjournment Target
+DESCRIPTION:North Carolina — 2027 Session Adjournment Target\nNotes: Orga
+ nizational day 2027-01-13\; first floor session 2027-01-27\nSource: https:
+ //www.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:convene-04d8b5522ba8c81e@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270105
+DTEND;VALUE=DATE:20270106
+SUMMARY:North Dakota — 2027 Legislative Session Convenes
+DESCRIPTION:North Dakota — 2027 Legislative Session Convenes\nSource: htt
+ ps://www.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:hintro-5d1bfc34676fc082@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270118
+DTEND;VALUE=DATE:20270119
+SUMMARY:North Dakota — House Bill Intro Deadline
+DESCRIPTION:North Dakota — House Bill Intro Deadline\nSource: https://www
+ .multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:sintro-4b4bd1416db6373a@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270125
+DTEND;VALUE=DATE:20270126
+SUMMARY:North Dakota — Senate Bill Intro Deadline
+DESCRIPTION:North Dakota — Senate Bill Intro Deadline\nSource: https://ww
+ w.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:crossover-c182e12d4417141b@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270226
+DTEND;VALUE=DATE:20270227
+SUMMARY:North Dakota — Crossover Deadline
+DESCRIPTION:North Dakota — Crossover Deadline\nSource: https://www.multis
+ tate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-f579bf91b8324dd7@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270430
+DTEND;VALUE=DATE:20270501
+SUMMARY:North Dakota — 2027 Session Adjournment Target
+DESCRIPTION:North Dakota — 2027 Session Adjournment Target\nSource: https
+ ://www.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:convene-5546e49e51653805@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270105
+SUMMARY:Ohio — 2027 Legislative Session Convenes
+DESCRIPTION:Ohio — 2027 Legislative Session Convenes\nSource: https://www
+ .multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-5a95b122cb2264ed@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20271231
+DTEND;VALUE=DATE:20280101
+SUMMARY:Ohio — 2027 Session Adjournment Target
+DESCRIPTION:Ohio — 2027 Session Adjournment Target\nSource: https://www.m
+ ultistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:convene-8cc37983d9637d62@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+SUMMARY:Oklahoma — 2027 Legislative Session Convenes
+DESCRIPTION:Oklahoma — 2027 Legislative Session Convenes\nNotes: Organiza
+ tion session 2027-01-05\nSource: https://www.multistate.us/resources/2027-
+ legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:hintro-28bd850135737626@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270114
+DTEND;VALUE=DATE:20270115
+SUMMARY:Oklahoma — House Bill Intro Deadline
+DESCRIPTION:Oklahoma — House Bill Intro Deadline\nNotes: Organization ses
+ sion 2027-01-05\nSource: https://www.multistate.us/resources/2027-legislat
+ ive-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:sintro-28bd850135737626@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270114
+DTEND;VALUE=DATE:20270115
+SUMMARY:Oklahoma — Senate Bill Intro Deadline
+DESCRIPTION:Oklahoma — Senate Bill Intro Deadline\nNotes: Organization se
+ ssion 2027-01-05\nSource: https://www.multistate.us/resources/2027-legisla
+ tive-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:crossover-cc5d48b0a8610954@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270325
+DTEND;VALUE=DATE:20270326
+SUMMARY:Oklahoma — Crossover Deadline
+DESCRIPTION:Oklahoma — Crossover Deadline\nNotes: Organization session 20
+ 27-01-05\nSource: https://www.multistate.us/resources/2027-legislative-ses
+ sion-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-fde9af57672014cf@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270528
+DTEND;VALUE=DATE:20270529
+SUMMARY:Oklahoma — 2027 Session Adjournment Target
+DESCRIPTION:Oklahoma — 2027 Session Adjournment Target\nNotes: Organizati
+ on session 2027-01-05\nSource: https://www.multistate.us/resources/2027-le
+ gislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:convene-b0ead8a9fae9ffa9@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270111
+DTEND;VALUE=DATE:20270112
+SUMMARY:Oregon — 2027 Legislative Session Convenes
+DESCRIPTION:Oregon — 2027 Legislative Session Convenes\nSource: https://w
+ ww.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-0ce7bc2dc8e57819@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270619
+DTEND;VALUE=DATE:20270620
+SUMMARY:Oregon — 2027 Session Adjournment Target
+DESCRIPTION:Oregon — 2027 Session Adjournment Target\nSource: https://www
+ .multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:convene-a2b2867b4712643e@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270105
+DTEND;VALUE=DATE:20270106
+SUMMARY:Pennsylvania — 2027 Legislative Session Convenes
+DESCRIPTION:Pennsylvania — 2027 Legislative Session Convenes\nSource: htt
+ ps://www.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-e8eb337db7d090d3@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20271231
+DTEND;VALUE=DATE:20280101
+SUMMARY:Pennsylvania — 2027 Session Adjournment Target
+DESCRIPTION:Pennsylvania — 2027 Session Adjournment Target\nSource: https
+ ://www.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:convene-694fe05f86a1d8c4@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270105
+DTEND;VALUE=DATE:20270106
+SUMMARY:Rhode Island — 2027 Legislative Session Convenes
+DESCRIPTION:Rhode Island — 2027 Legislative Session Convenes\nSource: htt
+ ps://www.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-354bef9354352402@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270630
+DTEND;VALUE=DATE:20270701
+SUMMARY:Rhode Island — 2027 Session Adjournment Target
+DESCRIPTION:Rhode Island — 2027 Session Adjournment Target\nSource: https
+ ://www.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:convene-da9dfb5707437330@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270112
+DTEND;VALUE=DATE:20270113
+SUMMARY:South Carolina — 2027 Legislative Session Convenes
+DESCRIPTION:South Carolina — 2027 Legislative Session Convenes\nSource: h
+ ttps://www.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-876e0ad6f6da9163@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270513
+DTEND;VALUE=DATE:20270514
+SUMMARY:South Carolina — 2027 Session Adjournment Target
+DESCRIPTION:South Carolina — 2027 Session Adjournment Target\nSource: htt
+ ps://www.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:convene-8446261e400620d0@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270112
+DTEND;VALUE=DATE:20270113
+SUMMARY:South Dakota — 2027 Legislative Session Convenes
+DESCRIPTION:South Dakota — 2027 Legislative Session Convenes\nNotes: Last
+  day before veto recess 2027-03-11\; Veto day 2027-03-31\nSource: https://
+ www.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:hintro-a6c5894c6b07fbe9@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270203
+DTEND;VALUE=DATE:20270204
+SUMMARY:South Dakota — House Bill Intro Deadline
+DESCRIPTION:South Dakota — House Bill Intro Deadline\nNotes: Last day bef
+ ore veto recess 2027-03-11\; Veto day 2027-03-31\nSource: https://www.mult
+ istate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:sintro-a6c5894c6b07fbe9@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270203
+DTEND;VALUE=DATE:20270204
+SUMMARY:South Dakota — Senate Bill Intro Deadline
+DESCRIPTION:South Dakota — Senate Bill Intro Deadline\nNotes: Last day be
+ fore veto recess 2027-03-11\; Veto day 2027-03-31\nSource: https://www.mul
+ tistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:crossover-65bddd959f1519ec@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270223
+DTEND;VALUE=DATE:20270224
+SUMMARY:South Dakota — Crossover Deadline
+DESCRIPTION:South Dakota — Crossover Deadline\nNotes: Last day before vet
+ o recess 2027-03-11\; Veto day 2027-03-31\nSource: https://www.multistate.
+ us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-7d5bf8f9e43af565@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270331
+DTEND;VALUE=DATE:20270401
+SUMMARY:South Dakota — 2027 Session Adjournment Target
+DESCRIPTION:South Dakota — 2027 Session Adjournment Target\nNotes: Last d
+ ay before veto recess 2027-03-11\; Veto day 2027-03-31\nSource: https://ww
+ w.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:convene-14a42c294f65c3eb@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270112
+DTEND;VALUE=DATE:20270113
+SUMMARY:Tennessee — 2027 Legislative Session Convenes
+DESCRIPTION:Tennessee — 2027 Legislative Session Convenes\nSource: https:
+ //www.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-1fbf0461bf57b0ac@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270422
+DTEND;VALUE=DATE:20270423
+SUMMARY:Tennessee — 2027 Session Adjournment Target
+DESCRIPTION:Tennessee — 2027 Session Adjournment Target\nSource: https://
+ www.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:convene-07749d8067900508@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270112
+DTEND;VALUE=DATE:20270113
+SUMMARY:Texas — 2027 Legislative Session Convenes
+DESCRIPTION:Texas — 2027 Legislative Session Convenes\nSource: https://ww
+ w.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:hintro-ddcaa7944fb7db14@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270312
+DTEND;VALUE=DATE:20270313
+SUMMARY:Texas — House Bill Intro Deadline
+DESCRIPTION:Texas — House Bill Intro Deadline\nSource: https://www.multis
+ tate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:sintro-ddcaa7944fb7db14@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270312
+DTEND;VALUE=DATE:20270313
+SUMMARY:Texas — Senate Bill Intro Deadline
+DESCRIPTION:Texas — Senate Bill Intro Deadline\nSource: https://www.multi
+ state.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:crossover-6fcc21b1355b4164@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270514
+DTEND;VALUE=DATE:20270515
+SUMMARY:Texas — Crossover Deadline
+DESCRIPTION:Texas — Crossover Deadline\nSource: https://www.multistate.us
+ /resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-2374524aa52fc9d5@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270531
+DTEND;VALUE=DATE:20270601
+SUMMARY:Texas — 2027 Session Adjournment Target
+DESCRIPTION:Texas — 2027 Session Adjournment Target\nSource: https://www.
+ multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:convene-0b3194fb8da0dbcf@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270119
+DTEND;VALUE=DATE:20270120
+SUMMARY:Utah — 2027 Legislative Session Convenes
+DESCRIPTION:Utah — 2027 Legislative Session Convenes\nSource: https://www
+ .multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:hintro-ee09a712bbe5b3fe@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270129
+DTEND;VALUE=DATE:20270130
+SUMMARY:Utah — House Bill Intro Deadline
+DESCRIPTION:Utah — House Bill Intro Deadline\nSource: https://www.multist
+ ate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:sintro-ee09a712bbe5b3fe@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270129
+DTEND;VALUE=DATE:20270130
+SUMMARY:Utah — Senate Bill Intro Deadline
+DESCRIPTION:Utah — Senate Bill Intro Deadline\nSource: https://www.multis
+ tate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:crossover-5090bb5519dfa133@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270302
+DTEND;VALUE=DATE:20270303
+SUMMARY:Utah — Crossover Deadline
+DESCRIPTION:Utah — Crossover Deadline\nSource: https://www.multistate.us/
+ resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-2ec9be6e9ded9fe5@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270305
+DTEND;VALUE=DATE:20270306
+SUMMARY:Utah — 2027 Session Adjournment Target
+DESCRIPTION:Utah — 2027 Session Adjournment Target\nSource: https://www.m
+ ultistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:convene-bf2009c1b6f56988@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270106
+DTEND;VALUE=DATE:20270107
+SUMMARY:Vermont — 2027 Legislative Session Convenes
+DESCRIPTION:Vermont — 2027 Legislative Session Convenes\nSource: https://
+ www.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-35dbc9b94b0acd0c@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270514
+DTEND;VALUE=DATE:20270515
+SUMMARY:Vermont — 2027 Session Adjournment Target
+DESCRIPTION:Vermont — 2027 Session Adjournment Target\nSource: https://ww
+ w.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:convene-86cd4d04eea0edea@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270113
+DTEND;VALUE=DATE:20270114
+SUMMARY:Virginia — 2027 Legislative Session Convenes
+DESCRIPTION:Virginia — 2027 Legislative Session Convenes\nNotes: 45-day s
+ ession\; bills can carry over from 2026\nSource: https://www.multistate.us
+ /resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-0e286a44141f8e40@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270227
+DTEND;VALUE=DATE:20270228
+SUMMARY:Virginia — 2027 Session Adjournment Target
+DESCRIPTION:Virginia — 2027 Session Adjournment Target\nNotes: 45-day ses
+ sion\; bills can carry over from 2026\nSource: https://www.multistate.us/r
+ esources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:convene-219f27bcf12988ab@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270111
+DTEND;VALUE=DATE:20270112
+SUMMARY:Washington — 2027 Legislative Session Convenes
+DESCRIPTION:Washington — 2027 Legislative Session Convenes\nSource: https
+ ://www.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-04374710d2ab8d48@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270426
+DTEND;VALUE=DATE:20270427
+SUMMARY:Washington — 2027 Session Adjournment Target
+DESCRIPTION:Washington — 2027 Session Adjournment Target\nSource: https:/
+ /www.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:convene-c2c5f87623d8775c@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270113
+DTEND;VALUE=DATE:20270114
+SUMMARY:West Virginia — 2027 Legislative Session Convenes
+DESCRIPTION:West Virginia — 2027 Legislative Session Convenes\nSource: ht
+ tps://www.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:hintro-8fe93cbaa8e0ce76@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270216
+DTEND;VALUE=DATE:20270217
+SUMMARY:West Virginia — House Bill Intro Deadline
+DESCRIPTION:West Virginia — House Bill Intro Deadline\nSource: https://ww
+ w.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:sintro-ebf996f11178017e@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270222
+DTEND;VALUE=DATE:20270223
+SUMMARY:West Virginia — Senate Bill Intro Deadline
+DESCRIPTION:West Virginia — Senate Bill Intro Deadline\nSource: https://w
+ ww.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:crossover-055796d0a71e12bb@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270303
+DTEND;VALUE=DATE:20270304
+SUMMARY:West Virginia — Crossover Deadline
+DESCRIPTION:West Virginia — Crossover Deadline\nSource: https://www.multi
+ state.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-fa2e573b6a31edd6@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270313
+DTEND;VALUE=DATE:20270314
+SUMMARY:West Virginia — 2027 Session Adjournment Target
+DESCRIPTION:West Virginia — 2027 Session Adjournment Target\nSource: http
+ s://www.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:convene-2f1debb0e5462436@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270105
+SUMMARY:Wisconsin — 2027 Legislative Session Convenes
+DESCRIPTION:Wisconsin — 2027 Legislative Session Convenes\nSource: https:
+ //www.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-fc6e00e554ca2baf@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20271231
+DTEND;VALUE=DATE:20280101
+SUMMARY:Wisconsin — 2027 Session Adjournment Target
+DESCRIPTION:Wisconsin — 2027 Session Adjournment Target\nSource: https://
+ www.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:convene-6ba470c4c70a1c6b@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270112
+DTEND;VALUE=DATE:20270113
+SUMMARY:Wyoming — 2027 Legislative Session Convenes
+DESCRIPTION:Wyoming — 2027 Legislative Session Convenes\nSource: https://
+ www.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:hintro-1a39579eee1bee52@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+SUMMARY:Wyoming — House Bill Intro Deadline
+DESCRIPTION:Wyoming — House Bill Intro Deadline\nSource: https://www.mult
+ istate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:sintro-d6e4f28997e297c9@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270127
+DTEND;VALUE=DATE:20270128
+SUMMARY:Wyoming — Senate Bill Intro Deadline
+DESCRIPTION:Wyoming — Senate Bill Intro Deadline\nSource: https://www.mul
+ tistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:crossover-c1a809e97a0f27eb@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270210
+DTEND;VALUE=DATE:20270211
+SUMMARY:Wyoming — Crossover Deadline
+DESCRIPTION:Wyoming — Crossover Deadline\nSource: https://www.multistate.
+ us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+BEGIN:VEVENT
+UID:adjourn-38b8efeea2959216@companion-animal-bills.local
+DTSTAMP:20270101T115043Z
+DTSTART;VALUE=DATE:20270308
+DTEND;VALUE=DATE:20270309
+SUMMARY:Wyoming — 2027 Session Adjournment Target
+DESCRIPTION:Wyoming — 2027 Session Adjournment Target\nSource: https://ww
+ w.multistate.us/resources/2027-legislative-session-dates
+URL:https://www.multistate.us/resources/2027-legislative-session-dates
+END:VEVENT
+END:VCALENDAR

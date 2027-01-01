@@ -57,6 +57,7 @@ import urllib.request
 import xml.etree.ElementTree as ET
 
 import gdelt_news
+import cluster_news
 from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -684,6 +685,7 @@ def run_auto(args, pdir, news_path, news, existing, log):
         items = kept + added
         news["items"] = sorted(items, key=lambda x: x.get("publishedDate", ""), reverse=True)
         news["updated"] = today_ct_label()
+        annotate_clusters(news.get('items') or [])
         write_private(news_path, news)
         try:
             import campaign_enrich
@@ -759,11 +761,28 @@ def retire_for_capacity(pdir, existing, count, log):
         return set()
 
 
+def annotate_clusters(items):
+    """Annotate items in-place with cluster_id, is_cluster_lead, cluster_ids, and also_covered_by."""
+    _, by_id = cluster_news.annotate_items_with_clusters(items)
+    for it in items:
+        info = by_id.get(it.get("id"))
+        if not info:
+            continue
+        it["cluster_id"] = info["cluster_id"]
+        it["is_cluster_lead"] = info["is_lead"]
+        it["cluster_ids"] = info["cluster_ids"]
+        if info["also_covered_by"]:
+            it["also_covered_by"] = info["also_covered_by"]
+        else:
+            it.pop("also_covered_by", None)
+
+
 def main():
     ap = argparse.ArgumentParser(description="Fetch companion-animal news for the News & Buzz tab.")
     ap.add_argument("--data-dir", help="Private data directory holding news.json (outside the repo).")
     ap.add_argument("--days", type=int, default=45, help="Only keep items published in the last N days.")
     ap.add_argument("--apply", metavar="SELECTION", help="Merge reviewed items from a selection JSON file into news.json.")
+    ap.add_argument("--cluster-only", action="store_true", help="Annotate duplicate story clusters in news.json without fetching")
     ap.add_argument("--auto", action="store_true", help="Daily mode: insert top filtered new items into news.json and prune old feed-added items.")
     ap.add_argument("--max-add", type=int, default=10, help="Auto mode: add at most this many new items per run (default 10).")
     ap.add_argument("--max-items", type=int, default=180, help="Auto mode: maximum news items (default 180).")
@@ -788,6 +807,13 @@ def main():
     news = load_json(news_path, {"updated": today_ct_label(), "items": [], "posts": []})
     existing = news.get("items") or []
     log = []
+
+    if args.cluster_only:
+        annotate_clusters(news.get("items") or [])
+        write_private(news_path, news)
+        multi = sum(1 for it in (news.get("items") or []) if it.get("also_covered_by"))
+        print("Annotated clusters on %d items (%d multi-article clusters)." % (len(news.get("items") or []), multi))
+        return
 
     if args.apply:
         sel = load_json(args.apply, [])
@@ -815,6 +841,7 @@ def main():
                 added += 1
         news["items"] = sorted(existing, key=lambda x: x.get("publishedDate", ""), reverse=True)
         news["updated"] = today_ct_label()
+        annotate_clusters(news.get('items') or [])
         write_private(news_path, news)
         print("Applied selection: %d added, %d total items." % (added, len(news["items"])))
         return
@@ -865,6 +892,7 @@ def main():
     print("news.json changed:", "yes" if changed else "no")
     if changed:
         news["updated"] = today_ct_label()
+        annotate_clusters(news.get('items') or [])
         write_private(news_path, news)
 
 

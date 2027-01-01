@@ -1191,6 +1191,10 @@
     if (monday) html += '<span class="badge monday-badge">&#128197; Discuss Monday</span>';
     html += positionBadgeHtml(bill);
     if (bill.manual_added) html += '<span class="badge manual-badge">Manually added</span>';
+    var campB = getCampaignBill(bill.id);
+    if (campB && campB.text_changes && campB.text_changes.length) {
+      html += '<span class="badge text-changed-badge">Text changed</span>';
+    }
     html += "</div>";
     html += '<h3 class="title">' + esc(bill.title) + "</h3>";
     html += '<p class="summary">' + esc(bill.summary) + "</p>";
@@ -1207,6 +1211,15 @@
     if (bill.stance_note && !/No Support or Oppose position has been set yet/.test(bill.stance_note)) html += '<p class="meta-line">' + esc(bill.stance_note) + "</p>";
     html += positionControlHtml(bill, "card");
     html += campaignStripHtml(bill);
+    if (campB && campB.text_changes && campB.text_changes.length) {
+      html += '<div class="text-changes-box"><div class="text-changes-head"><strong>Bill text changes (' + campB.text_changes.length + ')</strong></div><ul class="text-changes-list">' +
+        campB.text_changes.slice().reverse().map(function (tc) {
+          var link = tc.url ? ' <a href="' + esc(tc.url) + '" target="_blank" rel="noopener">View text &#8599;</a>' : "";
+          return '<li><span class="tc-label">' + esc(tc.label || "Update") + '</span>' +
+            (tc.date ? ' <span class="tc-date">(' + esc(tc.date) + ')</span>' : "") +
+            ': ' + esc(tc.summary || "Text version updated.") + link + "</li>";
+        }).join("") + "</ul></div>";
+    }
     html += billDetailsHtml(bill);
     html += notesHtml("bill", bill.id, getBillNotes(bill.id));
     html += '</div><aside class="card-rail" aria-label="Bill triage controls">';
@@ -1412,13 +1425,22 @@
     if (newsFilter.issue !== "all" && it.issue !== newsFilter.issue) return false;
     if (newsFilter.search) {
       var q = newsFilter.search.toLowerCase();
-      var hay = [it.title, it.source, it.issue, it.summary, getNewsNotes(it.id)].concat(it.feedSources || []).join(" ").toLowerCase();
+      var alsoHay = (it.also_covered_by || []).map(function (o) { return (o.source || "") + " " + (o.title || ""); });
+      var hay = [it.title, it.source, it.issue, it.summary, getNewsNotes(it.id)].concat(it.feedSources || []).concat(alsoHay).join(" ").toLowerCase();
       if (hay.indexOf(q) === -1) return false;
     }
     return true;
   }
+  function getClusterNewsState(it) {
+    if (!it) return "review";
+    var cids = Array.isArray(it.cluster_ids) && it.cluster_ids.length ? it.cluster_ids : [it.id];
+    for (var i = 0; i < cids.length; i++) {
+      if (getNewsState({ id: cids[i] }) === "saved") return "saved";
+    }
+    return getNewsState(it);
+  }
   function newsCard(it) {
-    var ns = getNewsState(it);
+    var ns = getClusterNewsState(it);
     var isKb = kbActiveId === it.id;
     var cls = ["card", "news-card", "triage-is-" + ns];
     if (isKb) cls.push("is-kb-active");
@@ -1439,6 +1461,12 @@
     if (it.summary) html += '<p class="summary">' + esc(it.summary) + "</p>";
     html += '<p class="meta-line"><strong>Published:</strong> ' + esc(it.publishedDate ? readableDate(it.publishedDate) : "Recent") +
       (it.url ? ' &middot; <a href="' + esc(it.url) + '" target="_blank" rel="noopener">Open article &#8599;</a>' : "") + "</p>";
+    if (Array.isArray(it.also_covered_by) && it.also_covered_by.length) {
+      var alsoLinks = it.also_covered_by.map(function (o) {
+        return '<a href="' + esc(o.url || "#") + '" target="_blank" rel="noopener" title="' + esc(o.title || o.source || "") + '">' + esc(o.source || "Related coverage") + "</a>";
+      }).join(", ");
+      html += '<p class="meta-line also-covered-line"><strong>Also covered by:</strong> ' + alsoLinks + "</p>";
+    }
     html += notesHtml("news", it.id, getNewsNotes(it.id));
     html += '</div><aside class="card-rail" aria-label="News triage controls">';
     html += '<div><p class="rail-section-label">Triage</p><div class="triage-btn-stack">' +
@@ -1459,10 +1487,10 @@
     else toast(msg);
   }
   function renderNewsBuzz() {
-    var items = newsItems();
+    var items = newsItems().filter(function (it) { return it.is_cluster_lead !== false; });
     var counts = { review: 0, saved: 0, skipped: 0, all: items.length };
     items.forEach(function (it) {
-      var s = getNewsState(it);
+      var s = getClusterNewsState(it);
       if (counts[s] != null) counts[s] += 1;
     });
     ["review", "saved", "skipped", "all"].forEach(function (k) {
@@ -1476,7 +1504,7 @@
     if (currentTab !== "news") { newsDirty = true; return; }
     newsDirty = false;
     var filtered = items.filter(function (it) {
-      if (newsFilter.tab !== "all" && getNewsState(it) !== newsFilter.tab) return false;
+      if (newsFilter.tab !== "all" && getClusterNewsState(it) !== newsFilter.tab) return false;
       return newsMatches(it);
     });
     var rc = document.getElementById("news-result-count");
@@ -1940,15 +1968,20 @@
       var tr = getTriage(b);
       var d = isoDate(b, "last_action_date_iso", "last_action_date");
       var isNew = ccInWindow(d, 7, today);
+      var cb = getCampaignBill(b.id);
+      var tcs = (cb && cb.text_changes) || [];
+      var latestTc = tcs.length ? tcs[tcs.length - 1] : null;
       return '<li class="cc-mover cc-mover-' + tr + '"><div class="cc-mover-top">' +
         '<span class="badge jurisdiction">' + esc(b.jurisdiction) + "</span>" +
         '<button type="button" class="jump-bill-btn cc-mover-num" data-jump-bill="' + esc(b.id) + '">' + esc(b.number) + "</button>" +
         (tr === "watch" ? '<span class="badge triage-badge triage-badge-watch">Watch</span>' : "") +
         positionBadgeHtml(b) +
         (isNew ? '<span class="cc-new-badge">New</span>' : "") +
+        (latestTc ? '<span class="cc-text-badge">Text changed</span>' : "") +
         '<span class="cc-mover-date">' + esc(d ? readableDate(d) : "") + "</span></div>" +
         '<div class="cc-mover-title">' + esc(b.title) + "</div>" +
-        '<div class="cc-mover-action">' + esc(b.last_action || b.status || "") + "</div></li>";
+        '<div class="cc-mover-action">' + esc(b.last_action || b.status || "") + "</div>" +
+        (latestTc ? '<div class="cc-mover-tc"><strong>Text change:</strong> ' + esc(latestTc.summary || latestTc.label || "") + "</div>" : "") + "</li>";
     }).join("") + "</ul>" + (list.length > 12 ? '<p class="cc-foot">Showing 12 of ' + list.length + '. <button type="button" class="cc-linkbtn" data-cc-kpi="' + (ccState.moversWatch ? "all-pw" : "priority-new") + '">Open the full list</button></p>' : "");
   }
 
@@ -1966,6 +1999,63 @@
     if (t) t.textContent = "Today is " + ccWeekday(todayCT()) + ", " + readableDate(todayCT()) + " · your at-a-glance view of bills, news, sessions, and deadlines.";
   }
 
+
+  function ccRenderApiUsage() {
+    var el = document.getElementById("cc-api-usage");
+    var upd = document.getElementById("cc-usage-updated");
+    if (!el) return;
+    var u = (data && data.meta && data.meta.api_usage) || null;
+    if (!u) {
+      el.innerHTML = '<p class="detail-muted">Usage stats appear after the next 50-state sweep.</p>';
+      return;
+    }
+    if (upd && u.updated_ct) upd.textContent = "As of " + u.updated_ct;
+    var ls = u.legiscan || {};
+    var os = u.openstates || {};
+    var lsUsed = Number(ls.month_used || 0);
+    var lsLim = Number(ls.month_limit || 10000);
+    var lsPct = Math.min(100, Math.round((lsUsed / lsLim) * 1000) / 10);
+    var osUsed = Number(os.today_used || 0);
+    var osLim = Number(os.daily_limit || 250);
+    var osPct = Math.min(100, Math.round((osUsed / osLim) * 1000) / 10);
+    var lsTone = lsPct >= 80 ? " is-warn" : "";
+    var osTone = osPct >= 80 ? " is-warn" : "";
+    el.innerHTML =
+      '<div class="cc-usage-grid">' +
+        '<div class="cc-usage-item">' +
+          '<div class="cc-usage-head"><strong>LegiScan (' + esc(u.month || "this month") + ')</strong><span>' + lsUsed.toLocaleString() + ' / ' + lsLim.toLocaleString() + ' (' + lsPct + '%)</span></div>' +
+          '<div class="cc-usage-bar"><div class="cc-usage-fill' + lsTone + '" style="width:' + Math.max(lsUsed ? 2 : 0, lsPct) + '%"></div></div>' +
+          '<div class="cc-usage-sub">Today: ' + Number(ls.today_used || 0).toLocaleString() + ' queries' + (ls.all_time_used ? ' &middot; Tracked total: ' + Number(ls.all_time_used).toLocaleString() : '') + '</div>' +
+        '</div>' +
+        '<div class="cc-usage-item">' +
+          '<div class="cc-usage-head"><strong>Open States (today)</strong><span>' + osUsed.toLocaleString() + ' / ' + osLim.toLocaleString() + ' (' + osPct + '%)</span></div>' +
+          '<div class="cc-usage-bar"><div class="cc-usage-fill' + osTone + '" style="width:' + Math.max(osUsed ? 2 : 0, osPct) + '%"></div></div>' +
+          '<div class="cc-usage-sub">Free daily cap: 250 req/day' + (os.month_used ? ' &middot; This month: ' + Number(os.month_used).toLocaleString() : '') + '</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function ccRenderIcsFeeds() {
+    var el = document.getElementById("cc-ics-feeds");
+    if (!el) return;
+    var feeds = (data && data.meta && data.meta.ics_feeds) || null;
+    if (!feeds || !feeds.priority) { el.innerHTML = ""; return; }
+    var rows = [
+      { key: "priority", label: "Priority hearings & deadlines", spec: feeds.priority },
+      { key: "watch", label: "Watch hearings", spec: feeds.watch },
+      { key: "all", label: "All Priority + Watch + 50-state deadlines", spec: feeds.all }
+    ].filter(function (r) { return r.spec && r.spec.url; });
+    el.innerHTML =
+      '<div class="cc-ics-box">' +
+        '<div class="cc-ics-head"><strong>Google Calendar feeds (ICS)</strong><span class="detail-muted">Anyone with a feed URL can subscribe; contains bill/date/link only.</span></div>' +
+        '<ul class="cc-ics-list">' + rows.map(function (r) {
+          return '<li class="cc-ics-row"><span><strong>' + esc(r.label) + '</strong> <span class="detail-muted">(' + Number(r.spec.events || 0) + ' events)</span></span>' +
+            '<span class="cc-ics-actions"><button type="button" class="btn secondary cc-ics-copy" data-copy-ics="' + esc(r.spec.url) + '">Copy URL</button> ' +
+            '<a class="cc-ics-dl" href="' + esc(r.spec.path) + '" download>Download .ics</a></span></li>';
+        }).join("") + '</ul>' +
+      '</div>';
+  }
+
   function renderCommandCenter() {
     if (!data || !document.getElementById("panel-command")) return;
     ccRenderStamp();
@@ -1977,6 +2067,8 @@
     ccRenderTopics();
     ccRenderMap();
     ccRenderMovers();
+    ccRenderApiUsage();
+    ccRenderIcsFeeds();
   }
 
   function ccShiftMonth(delta) {
@@ -2000,6 +2092,16 @@
     if (mw) mw.addEventListener("change", function () { ccState.moversWatch = mw.checked; ccRenderMovers(); });
     panel.addEventListener("click", function (e) {
       var t = e.target;
+      var icsBtn = t.closest("[data-copy-ics]");
+      if (icsBtn) {
+        var u = icsBtn.dataset.copyIcs;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(u).then(function () { toast("Calendar feed URL copied"); }, function () { toast("Copy failed"); });
+        } else {
+          toast(u);
+        }
+        return;
+      }
       var posBtn = t.closest("[data-cc-position]");
       if (posBtn) {
         ccGoBills("all", { position: posBtn.dataset.ccPosition, trackedOnly: true, sort: "updated-desc" });

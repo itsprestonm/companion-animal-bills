@@ -1499,3 +1499,29 @@ main.wrap { padding-top: 20px; padding-bottom: 48px; }
 
 /* Supplemental news source labels */
 .news-feed-gdelt { background: #e6f4f1; color: #115e59; }
+
+/* API Usage & Calendar Feeds + Bill Text Changes + Clustered News */
+.cc-ops-card { grid-column: 1 / -1; }
+.cc-usage-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.85rem; margin-bottom: 0.9rem; }
+.cc-usage-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.7rem 0.85rem; }
+.cc-usage-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; font-size: 0.86rem; margin-bottom: 0.35rem; }
+.cc-usage-bar { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+.cc-usage-fill { height: 100%; background: #1d4ed8; border-radius: 999px; transition: width 0.25s ease; }
+.cc-usage-fill.is-warn { background: #d97706; }
+.cc-usage-sub { font-size: 0.78rem; color: #52606d; margin-top: 0.35rem; }
+.cc-ics-box { border-top: 1px solid #e2e8f0; padding-top: 0.75rem; }
+.cc-ics-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.4rem; margin-bottom: 0.45rem; font-size: 0.88rem; }
+.cc-ics-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.45rem; }
+.cc-ics-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.45rem 0.7rem; font-size: 0.84rem; }
+.cc-ics-actions { display: inline-flex; align-items: center; gap: 0.55rem; }
+.cc-ics-copy { padding: 0.25rem 0.55rem; font-size: 0.78rem; }
+.cc-ics-dl { font-size: 0.78rem; }
+.badge.text-changed-badge, .cc-text-badge { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; font-weight: 700; font-size: 0.72rem; padding: 0.12rem 0.45rem; border-radius: 999px; }
+.text-changes-box { margin: 0.55rem 0; padding: 0.6rem 0.75rem; background: #fffbeb; border: 1px solid #fcd34d; border-radius: 8px; font-size: 0.85rem; }
+.text-changes-head { color: #92400e; margin-bottom: 0.3rem; }
+.text-changes-list { margin: 0; padding-left: 1.15rem; }
+.text-changes-list li { margin-bottom: 0.25rem; }
+.tc-label { font-weight: 600; }
+.tc-date { color: #64748b; }
+.cc-mover-tc { font-size: 0.8rem; color: #92400e; background: #fffbeb; border-left: 3px solid #f59e0b; padding: 0.25rem 0.5rem; margin-top: 0.3rem; border-radius: 4px; }
+.also-covered-line { color: #475569; }

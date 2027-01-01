@@ -33,6 +33,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 import api_sweep  # noqa: E402
+import bill_text_diff  # noqa: E402
+import generate_ics  # noqa: E402
 import session_filter  # noqa: E402
 
 CT = ZoneInfo("America/Chicago")
@@ -221,8 +223,39 @@ def _parse_legiscan_bill(b, jur):
         last_date = (hist[-1].get("date") or "")[:10]
         last_act = (hist[-1].get("action") or "").strip()
 
+    # 6. Text versions & amendments (for Priority bill text-change detection)
+    texts = []
+    for t in (b.get("texts") or []):
+        if not isinstance(t, dict) or not t.get("doc_id"):
+            continue
+        texts.append({
+            "doc_id": int(t["doc_id"]),
+            "date": (t.get("date") or "")[:10],
+            "type": (t.get("type") or "Text").strip(),
+            "mime": (t.get("mime") or "").strip(),
+            "state_link": (t.get("state_link") or "").strip(),
+            "url": (t.get("url") or "").strip(),
+            "text_hash": (t.get("text_hash") or "").strip(),
+        })
+    amendments = []
+    for a in (b.get("amendments") or []):
+        if not isinstance(a, dict) or not a.get("amendment_id"):
+            continue
+        amendments.append({
+            "amendment_id": int(a["amendment_id"]),
+            "date": (a.get("date") or "")[:10],
+            "title": (a.get("title") or "Amendment").strip(),
+            "description": (a.get("description") or "").strip(),
+            "adopted": bool(a.get("adopted")),
+            "state_link": (a.get("state_link") or "").strip(),
+            "url": (a.get("url") or "").strip(),
+            "amendment_hash": (a.get("amendment_hash") or "").strip(),
+        })
+
     return {
         "bill_id_ls": b.get("bill_id"),
+        "texts": texts,
+        "amendments": amendments,
         "change_hash": b.get("change_hash") or "",
         "hearings": hearings,
         "sponsors": sponsors,
@@ -860,6 +893,170 @@ def _build_legislator_scorecard(bills, enrich_bills, people_cache):
     return out
 
 
+
+def compute_api_usage(state):
+    """Build secret-free LegiScan (monthly/daily) and Open States (daily) usage metrics."""
+    today = now_ct().date().isoformat()
+    today_utc = api_sweep.utc_today()
+    ym = today[:7]
+    ls_map = (state or {}).get("legiscan_usage") or {}
+    os_map = (state or {}).get("openstates_usage") or {}
+    ls_month = sum(int(v or 0) for k, v in ls_map.items() if str(k).startswith(ym))
+    ls_today = int(ls_map.get(today_utc) or ls_map.get(today) or 0)
+    ls_all = sum(int(v or 0) for v in ls_map.values())
+    os_today = int(os_map.get(today_utc) or os_map.get(today) or 0)
+    os_month = sum(int(v or 0) for k, v in os_map.items() if str(k).startswith(ym))
+    return {
+        "month": ym,
+        "today": today,
+        "legiscan": {
+            "month_used": ls_month,
+            "month_limit": 10000,
+            "today_used": ls_today,
+            "all_time_used": ls_all,
+        },
+        "openstates": {
+            "today_used": os_today,
+            "daily_limit": 250,
+            "month_used": os_month,
+        },
+        "updated_ct": now_ct().strftime("%B %d, %Y %I:%M %p CT"),
+    }
+
+
+def _detect_priority_text_changes(bills, triage_map, state, log, daily_budget=250, run_budget=12):
+    """Detect new text versions or amendments on Priority bills and generate deterministic diff summaries.
+
+    Only fetches getBillText / getAmendment when a new doc_id or amendment_id appears
+    (which itself only happens when LegiScan change_hash changed). Caches extracted text permanently.
+    """
+    enrich_cache = state.get("bill_enrich_cache") or {}
+    ver_cache = state.setdefault("text_version_cache", {})
+    doc_cache = state.setdefault("text_doc_cache", {})
+    changes_log = state.setdefault("text_changes_log", {})
+
+    key = os.environ.get("LEGISCAN_API_KEY", "").strip()
+    today_utc = api_sweep.utc_today()
+    used_today = int(state.setdefault("legiscan_usage", {}).get(today_utc, 0))
+    remaining = max(0, min(daily_budget - used_today, run_budget))
+    queries_made = 0
+
+    def fetch_doc_text(op_name, id_val, cache_key):
+        nonlocal queries_made
+        if cache_key in doc_cache:
+            return doc_cache[cache_key]
+        if not key or queries_made >= remaining:
+            return ""
+        try:
+            res = api_sweep.legiscan_call(key, {"op": op_name, "id": id_val})
+            queries_made += 1
+            state["legiscan_usage"][today_utc] = int(state["legiscan_usage"].get(today_utc, 0)) + 1
+            obj = (res or {}).get("text") or (res or {}).get("amendment") or {}
+            txt = bill_text_diff.extract_plain_text(obj.get("doc") or "", obj.get("mime") or "")
+            if txt:
+                doc_cache[cache_key] = txt[:40000]
+            return doc_cache.get(cache_key, "")
+        except Exception as e:  # noqa: BLE001
+            log.append("campaign/text %s %s failed: %s" % (op_name, id_val, type(e).__name__))
+            return ""
+
+    detected = 0
+    for b in bills:
+        bid = b["id"]
+        if triage_map.get(bid, "inbox") != "priority":
+            continue
+        ec = enrich_cache.get(bid) or {}
+        texts = ec.get("texts") or []
+        amends = ec.get("amendments") or []
+        cur_doc_ids = [int(t["doc_id"]) for t in texts if t.get("doc_id")]
+        cur_am_ids = [int(a["amendment_id"]) for a in amends if a.get("amendment_id")]
+        if not cur_doc_ids and not cur_am_ids:
+            continue
+
+        prev = ver_cache.get(bid)
+        if prev is None:
+            # First observation: seed baseline without spending text queries or firing alerts.
+            ver_cache[bid] = {
+                "doc_ids": cur_doc_ids,
+                "amendment_ids": cur_am_ids,
+                "latest_doc_id": cur_doc_ids[-1] if cur_doc_ids else None,
+                "latest_doc_label": (texts[-1].get("type") or "Introduced") if texts else "",
+            }
+            continue
+
+        prev_docs = set(prev.get("doc_ids") or [])
+        prev_ams = set(prev.get("amendment_ids") or [])
+        new_texts = [t for t in texts if int(t["doc_id"]) not in prev_docs]
+        new_ams = [a for a in amends if int(a["amendment_id"]) not in prev_ams]
+
+        bill_changes = changes_log.setdefault(bid, [])
+        prev_latest_id = prev.get("latest_doc_id")
+        prev_latest_label = prev.get("latest_doc_label") or "Previous version"
+
+        for t in new_texts:
+            did = int(t["doc_id"])
+            old_txt = fetch_doc_text("getBillText", prev_latest_id, "doc:%s" % prev_latest_id) if prev_latest_id else ""
+            new_txt = fetch_doc_text("getBillText", did, "doc:%s" % did)
+            diff_info = bill_text_diff.summarize_text_diff(
+                old_txt, new_txt, new_label=t.get("type") or "New text", old_label=prev_latest_label
+            )
+            bill_changes.append({
+                "id": "doc:%s" % did,
+                "kind": "text",
+                "label": t.get("type") or "New text version",
+                "date": t.get("date") or now_ct().date().isoformat(),
+                "prev_label": prev_latest_label,
+                "summary": diff_info["summary"],
+                "words_added": diff_info["words_added"],
+                "words_removed": diff_info["words_removed"],
+                "added_phrases": diff_info["added_phrases"],
+                "removed_phrases": diff_info["removed_phrases"],
+                "url": t.get("state_link") or t.get("url") or b.get("official_url") or "",
+                "detected_at": now_ct().strftime("%Y-%m-%d %I:%M %p CT"),
+            })
+            prev_latest_id = did
+            prev_latest_label = t.get("type") or prev_latest_label
+            detected += 1
+
+        for a in new_ams:
+            aid = int(a["amendment_id"])
+            am_txt = fetch_doc_text("getAmendment", aid, "am:%s" % aid)
+            title = a.get("title") or "Amendment"
+            desc = a.get("description") or ""
+            status = "Adopted" if a.get("adopted") else "Proposed"
+            summary = "%s amendment (%s)%s" % (status, title, (": " + desc) if desc else "")
+            if am_txt:
+                lines = [l for l in am_txt.splitlines() if len(l) >= 18][:2]
+                if lines:
+                    summary += ' — "' + lines[0][:110] + '"'
+            bill_changes.append({
+                "id": "am:%s" % aid,
+                "kind": "amendment",
+                "label": "%s (%s)" % (title, status),
+                "date": a.get("date") or now_ct().date().isoformat(),
+                "prev_label": prev_latest_label,
+                "summary": summary,
+                "words_added": len(am_txt.split()) if am_txt else 0,
+                "words_removed": 0,
+                "added_phrases": [],
+                "removed_phrases": [],
+                "url": a.get("state_link") or a.get("url") or b.get("official_url") or "",
+                "detected_at": now_ct().strftime("%Y-%m-%d %I:%M %p CT"),
+            })
+            detected += 1
+
+        # Keep last 5 changes per bill
+        changes_log[bid] = bill_changes[-5:]
+        ver_cache[bid] = {
+            "doc_ids": cur_doc_ids,
+            "amendment_ids": cur_am_ids,
+            "latest_doc_id": cur_doc_ids[-1] if cur_doc_ids else prev.get("latest_doc_id"),
+            "latest_doc_label": (texts[-1].get("type") or prev_latest_label) if texts else prev_latest_label,
+        }
+
+    if detected or queries_made:
+        log.append("campaign/text: %d new Priority text/amendment change(s), %d LegiScan text call(s)" % (detected, queries_made))
+
 def _detect_and_send_alerts(bills, enrich_bills, triage_map, state, cfg, data, log):
     """Detect status changes on Priority (and optionally Watch) bills and send one digest per sweep."""
     include_watch = (
@@ -879,6 +1076,7 @@ def _detect_and_send_alerts(bills, enrich_bills, triage_map, state, cfg, data, l
             "last_action_date": ec.get("last_action_date") or b.get("last_action_date_iso") or "",
             "hearings": len(ec.get("hearings") or []),
             "votes": len(ec.get("votes") or []),
+            "text_changes": len(ec.get("text_changes") or []),
         }
         prev = snap.get(bid)
         if prev is None:
@@ -896,6 +1094,9 @@ def _detect_and_send_alerts(bills, enrich_bills, triage_map, state, cfg, data, l
             reasons.append("New hearing scheduled (%d total)" % cur["hearings"])
         if cur["votes"] > int(prev.get("votes") or 0):
             reasons.append("New roll-call vote recorded (%d total)" % cur["votes"])
+        if cur["text_changes"] > int(prev.get("text_changes") or 0):
+            latest_tc = (ec.get("text_changes") or [])[-1]
+            reasons.append("Bill text changed (%s): %s" % (latest_tc.get("label") or "New version", latest_tc.get("summary") or "Text updated"))
         snap[bid] = cur
 
         if reasons:
@@ -920,6 +1121,29 @@ def _detect_and_send_alerts(bills, enrich_bills, triage_map, state, cfg, data, l
 
     if not changes:
         return alert_meta
+
+    # Record any new text changes in Activity History (non-fatal if Apps Script not yet redeployed)
+    _wh_url = (cfg.get("syncWebhookUrl") or "").strip()
+    _wh_tok = (cfg.get("syncToken") or "").strip()
+    if _wh_url:
+        for ch in changes:
+            for r in ch.get("reasons") or []:
+                if r.startswith("Bill text changed"):
+                    try:
+                        _lp = json.dumps({
+                            "op": "log_activity",
+                            "token": _wh_tok,
+                            "itemType": "Bill",
+                            "item": "%s %s" % (ch["state"], ch["number"]),
+                            "action": "Text changed",
+                            "details": r[:450],
+                            "itemId": ch["bill_id"],
+                        }).encode("utf-8")
+                        _lr = urllib.request.Request(_wh_url, data=_lp, method="POST",
+                                                     headers={"Content-Type": "text/plain;charset=utf-8", "User-Agent": UA})
+                        urllib.request.urlopen(_lr, timeout=15).read()
+                    except Exception:
+                        pass
 
     # Send one digest via Apps Script Sync Bridge
     url = (cfg.get("syncWebhookUrl") or "").strip()
@@ -993,6 +1217,9 @@ def enrich_tracker(data, private_dir, log, backfill=False):
         daily_budget=180 if backfill else int(os.environ.get("OPENSTATES_DAILY_BUDGET") or 160),
         run_budget=45 if backfill else 25,
     )
+
+    # 2b: Detect text version / amendment changes on Priority bills
+    _detect_priority_text_changes(bills, triage_map, state, log)
 
     # Assemble per-bill campaign records
     enrich_cache = state.get("bill_enrich_cache") or {}
@@ -1101,6 +1328,10 @@ def enrich_tracker(data, private_dir, log, backfill=False):
             "related_news": [],
             "last_action": ec.get("last_action") or "",
             "last_action_date": ec.get("last_action_date") or "",
+            "texts_count": len(ec.get("texts") or []),
+            "amendments_count": len(ec.get("amendments") or []),
+            "latest_text": (ec.get("texts") or [None])[-1],
+            "text_changes": (state.get("text_changes_log") or {}).get(bid) or [],
         }
 
     # 6: News tied to each bill (0 API calls)
@@ -1117,6 +1348,9 @@ def enrich_tracker(data, private_dir, log, backfill=False):
 
     api_sweep.save_state(spath, state)
 
+    # Surface API usage counters (secret-free) for Command Center
+    data.setdefault("meta", {})["api_usage"] = compute_api_usage(state)
+
     # Store everything cleanly under data["meta"]["campaign"]
     data.setdefault("meta", {})
     data["meta"]["campaign"] = {
@@ -1127,6 +1361,12 @@ def enrich_tracker(data, private_dir, log, backfill=False):
         "session_deadlines": deadlines,
         "alerts": alert_meta,
     }
+
+    # Generate public unguessable-token ICS calendar feeds
+    try:
+        generate_ics.generate_ics_feeds(data, private_dir, triage_map, log)
+    except Exception as e:  # noqa: BLE001
+        log.append("ics feeds skipped (%s)" % type(e).__name__)
 
     # Summary stats
     with_sponsors = sum(1 for v in campaign_bills.values() if v["sponsors"])
