@@ -771,7 +771,7 @@
       var tv = (camp().text_versions || {})[id] || [];
       var bb = billById(id);
       if ((cb.texts_count || 0) > 0 || tv.length || (cb.text_changes || []).length || (bb && triage(bb) === "priority")) {
-        extra += '<p class="b5-redline-row"><button type="button" class="btn secondary b5-small" data-b5-redline="' + esc(id) + '">Redline versions (' + (tv.length || cb.texts_count || 0) + ')</button></p>';
+        extra += '<p class="b5-redline-row"><button type="button" class="btn secondary b5-small" data-b5-redline="' + esc(id) + '">Redline versions' + (tv.length ? ' (' + tv.length + ')' : '') + '</button></p>';
       }
       if (extra) {
         if (anchor) anchor.insertAdjacentHTML("beforebegin", extra); else card.insertAdjacentHTML("beforeend", extra);
