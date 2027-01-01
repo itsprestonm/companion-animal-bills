@@ -29,10 +29,10 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -49,7 +49,7 @@ jobs:
           python3 scripts/crypto_data.py decrypt
 
       - name: Restore 50-state API cache (LegiScan change_hash and daily usage)
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/tracker-private/api_sweep_state.json
           key: api-sweep-state-${{ github.run_id }}
@@ -115,7 +115,7 @@ jobs:
           fi
           git config user.name "itsprestonm"
           git config user.email "itsprestonm@users.noreply.github.com"
-          git add data/tracker.enc.json
+          git add data/tracker.enc.json feeds/
           if [ "$changed" = "bills" ]; then
             git commit -m "Add new bills from 50-state API sweep"
           else
